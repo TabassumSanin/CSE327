@@ -1,7 +1,7 @@
 # Database ERD — Smart Food Waste Exchange Platform
 
 **Phase:** 02.2 — Final database design after team approval (design only)
-**Status:** U1–U20 **formally approved by the team**. Nothing implemented.
+**Status:** U1–U20 and TQ1–TQ9 **formally approved by the team** (2 December 2026). Nothing implemented.
 **Companion documents:** `DATABASE_DESIGN_DECISIONS.md`, `DATABASE_DATA_DICTIONARY.md`,
 `ERD_REVIEW_CHECKLIST.md`
 
@@ -15,6 +15,11 @@
 - Status columns use native PostgreSQL enums. Category, unit and storage use `text` + `CHECK`
   because they may be extended.
 - `available_quantity` is a **generated column**, never written by clients or services.
+- `geography` columns assume the **PostGIS** extension (TQ5, approved): prefer PostGIS with
+  spatial (GIST) indexes where appropriate; **verify extension availability in the actual
+  Supabase project before implementation**; retain **Haversine** distance calculation as
+  the documented fallback. The extension is **not** claimed verified or enabled without
+  actual project evidence.
 - `impact_stats` is a **read-only view**, not a table (U4/U19). `auth_users` is
   **Supabase-managed** and external to the `public` schema; it is also the **only** email
   store (U11).
@@ -84,7 +89,7 @@ erDiagram
         uuid id PK
         uuid user_id FK "member (U7)"
         uuid organisation_id FK "organisation (U7)"
-        member_role member_role "owner, manager, staff (TQ3)"
+        member_role member_role "owner, manager, staff (U7/TQ3 approved)"
         membership_status status "pending, active, rejected, suspended, left (U7)"
         timestamptz requested_at
         uuid decided_by_user_id FK "approver"
@@ -269,7 +274,7 @@ erDiagram
         uuid id PK
         uuid notification_id FK "email copy of a notification (U12)"
         email_delivery_status status "queued, sent, failed, superseded"
-        text provider
+        text provider "Resend in V1; design stays provider-neutral (TQ9)"
         text provider_message_id
         smallint attempts "default 0"
         text last_error
@@ -577,18 +582,30 @@ BEGIN;
   -- remainder = quantity_reserved - quantity_collected
   -- IF remainder > 0 AND safe_until > now():
   --    create a NEW listing (SRS UC-11 A1): same food/safety/pickup data,
-  --    quantity_total = remainder, parent_listing_id = original, status = 'published',
-  --    review inherited from the approved original (TQ2);
-  --    close the original listing (proposed: status = 'cancelled',
-  --    cancellation_reason = 'remainder re-listed', TQ1);
+  --    quantity_total = remainder, parent_listing_id = original.
+  --    TQ2 (approved): inherit the parent's approved review ONLY when the
+  --    original was approved, the remaining food is still valid and safe,
+  --    the required storage conditions have been maintained and no
+  --    unresolved safety issue exists; then status = 'published'.
+  --    Otherwise create it unpublished (draft, review pending) for the
+  --    appropriate review.
+  --    TQ1 (approved): close the original listing with status = 'cancelled'
+  --    and a system-generated cancellation_reason ('remainder re-listed');
+  --    claim history and lineage survive via parent_listing_id.
   -- ELSE: the original listing keeps available_quantity = 0 until expiry/cancellation.
 COMMIT;
 ```
 
 The remainder is released **exactly once** (U1). Creating a new listing is the SRS UC-11 A1
 requirement; it is an SRS-derived requirement, **not** decision U13 (which covers
-organisation history only). Open implementation details are TQ1/TQ2 in the decisions
-document.
+organisation history only). TQ1 and TQ2 are **approved (2 December 2026)**: the original
+listing is closed as `cancelled` with a **system-generated** reason, preserving completed
+claim history and the `parent_listing_id` lineage (TQ1); the remainder listing inherits the
+parent's approved review **only conditionally** (TQ2) — original approved, remaining food
+still valid and safe, required storage conditions maintained, no unresolved safety issue.
+When any condition cannot be established, the remainder listing is created unpublished
+(`draft`, `review_status = 'pending'`) and receives the appropriate review. The exact
+conditions are stated identically in `DATABASE_DESIGN_DECISIONS.md` §10.3.
 
 ### 5.5 Impact view (conceptual definition, U4/U14/U19)
 
@@ -684,6 +701,14 @@ users ||--o{ organisation_members }o--|| organisations
   and status (U7).
 - Membership requires approval (`pending → active`, or `rejected`); approver and decision
   time are recorded; a member can be `suspended` or `left`.
+- **Member roles (TQ3, approved 2 December 2026):** `owner`, `manager`, `staff`, per
+  organisation. Every organisation retains **at least one active owner**; ownership transfer
+  is explicit, controlled and recorded in `activity_logs`. Responsibilities and permissions
+  are defined in `DATABASE_DESIGN_DECISIONS.md` §8.4.
+- **Selected organisation context (TQ4, approved 2 December 2026):** application-level
+  state only — **no** `users` column. The backend independently verifies the authenticated
+  user's membership, organisation context, role and permissions on every relevant request;
+  the frontend selection is never trusted alone.
 - Organisation verification is separate from membership approval.
 - Individuals can donate and receive **without any membership** (U18); `users` has no
   organisation column.
@@ -722,7 +747,7 @@ users ||--o{ organisation_members }o--|| organisations
 | AI matching | `matches` | One active suggestion; history; never auto-reserves |
 | Reservation and collection | `claims` | One active reservation; 15-min hold; pickup token; `collected_at` (U1/U2/U9/U16) |
 | Remaining food re-listing | `listings.parent_listing_id` | SRS UC-11 A1 new-listing behaviour preserved |
-| Notifications | `notifications`, `email_deliveries` | In-app primary; email tracked separately (U12) |
+| Notifications | `notifications`, `email_deliveries` | In-app primary; email tracked separately (U12); provider Resend with 30-day delivery retention (TQ9) |
 | Admin moderation and audit | `activity_logs`, review and override columns | Append-only; overrides audited (U17) |
 | Impact reporting | `impact_stats` view | All completed pickups counted (U4/U19) |
 | Platform configuration | `platform_settings` | Safety, matching, hold, retry limits |
@@ -784,10 +809,17 @@ for traceability:
 
 ## 12. Approval state
 
-All twenty decisions U1–U20 are **formally approved** and are reflected in this diagram.
-Implementation-level open details (remainder close state, inherited review for remainder
-listings, member-role vocabulary) are tracked as technical questions TQ1–TQ3 in
-`DATABASE_DESIGN_DECISIONS.md` §21; no approval is invented for them.
+All twenty decisions U1–U20 **and all nine technical questions TQ1–TQ9** are **formally
+approved** (2 December 2026) and are reflected in this diagram. The TQ approvals are
+recorded in `DATABASE_DESIGN_DECISIONS.md` §21: TQ1 — the original listing closes as
+`cancelled` with a system-generated reason when its remainder is re-listed; TQ2 —
+conditional review inheritance for remainder listings; TQ3 — member roles `owner`,
+`manager`, `staff`; TQ4 — application-level selected-organisation context with backend
+verification; TQ5 — PostGIS preferred with Haversine fallback, pending project
+verification; TQ6 — server-side HMAC secret management with controlled rotation; TQ7 —
+three-photo maximum enforced in the integration phase; TQ8 — verified SRS/UML PDFs
+committed at `docs/references/`; TQ9 — Resend with 30-day `email_deliveries` retention.
+Approving these questions is **not** implementation approval.
 
 ---
 

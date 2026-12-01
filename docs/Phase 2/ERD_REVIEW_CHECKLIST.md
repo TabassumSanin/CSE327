@@ -1,9 +1,9 @@
 # ERD Review Checklist — Smart Food Waste Exchange Platform
 
 **Phase:** 02.2 — Final database design after team approval (documentation only)
-**Purpose:** Records the team's formal approval of decisions U1–U20 and the documentation
-validation performed in this phase. It does **not** approve or record any implementation:
-no migration, policy, endpoint or test exists yet.
+**Purpose:** Records the team's formal approval of decisions U1–U20 **and technical questions
+TQ1–TQ9**, and the documentation validation performed in this phase. It does **not** approve
+or record any implementation: no migration, policy, endpoint or test exists yet.
 
 **Documents under review (after the Phase 02.2 reconciliation)**
 
@@ -82,8 +82,11 @@ label on remaining-quantity behaviour.
 - [x] SRS UC-11 A1 remainder behaviour (new Available listing) is preserved and labelled as an
       **SRS-derived requirement**, not as U13. — Confirmed by document/design
 - [x] Individual recipients without organisations are supported per U18. — Team-approved decision (U18)
-- [ ] Remainder-listing implementation details (close state, inherited review) are confirmed
-      by the team. — Needs team review (TQ1/TQ2)
+- [x] Remainder-listing implementation details are confirmed by the team: the original
+      listing closes as `cancelled` with a system-generated reason (TQ1), and review
+      inheritance is conditional — only when the original was approved, the remaining food
+      is still valid and safe, the required storage conditions have been maintained and no
+      unresolved safety issue exists (TQ2). — Team-approved decisions (TQ1/TQ2)
 
 ---
 
@@ -101,7 +104,7 @@ label on remaining-quantity behaviour.
 
 ## 4. Entity and relationship completeness
 
-- [x] All 14 proposed tables are listed: `organisations`, `users`, `organisation_members`,
+- [x] All 14 approved tables are listed: `organisations`, `users`, `organisation_members`,
       `organisation_documents`, `listings`, `listing_photos`, `ai_assessments`, `demands`,
       `matches`, `claims`, `notifications`, `email_deliveries`, `activity_logs`,
       `platform_settings`. — Confirmed by document/design
@@ -211,7 +214,10 @@ label on remaining-quantity behaviour.
 - [x] Administrators can override handover exceptions with a **mandatory reason**, recorded
       actor and timestamp, plus an `activity_logs` entry (U17). — Team-approved decision (U17)
 - [x] Both sides confirm the handover before completion. — Confirmed by document/design
-- [ ] The HMAC secret management mechanism is chosen (env/secret manager/KMS). — Needs team review (TQ6)
+- [x] HMAC secret management is approved (TQ6): `.env` excluded from Git for local
+      development; managed secret storage in production; secrets server-side only — never in
+      the database or frontend, never committed; pickup codes never logged; controlled
+      rotation documented with its effect on existing pickup codes. — Team-approved decision (TQ6)
 - [ ] Override and code-verification tests are implemented. — Future implementation task
 
 ---
@@ -233,8 +239,14 @@ label on remaining-quantity behaviour.
       `RESTRICT` (U13). — Team-approved decision (U13)
 - [x] Membership and organisation changes are recorded in `activity_logs`. — Confirmed by document/design
 - [x] Historical address snapshots remain out of scope for V1. — Confirmed by document/design
-- [ ] Exact member-role vocabulary is confirmed (`owner/manager/staff` proposed). — Needs team review (TQ3)
-- [ ] Selected-organisation-context storage is decided (application state proposed). — Needs team review (TQ4)
+- [x] Exact member-role vocabulary is approved: `owner`, `manager`, `staff`, with documented
+      responsibilities and permissions, at least one active owner per organisation and
+      controlled, audited ownership transfer (U7 membership model preserved; membership
+      approval separate from organisation verification). — Team-approved decision (TQ3)
+- [x] Selected-organisation-context storage is approved: application-level state only — no
+      `users` column; the backend independently verifies the authenticated user's membership,
+      organisation context, role and permissions on every relevant request, never trusting
+      the frontend selection alone. — Team-approved decision (TQ4)
 
 ---
 
@@ -293,7 +305,10 @@ label on remaining-quantity behaviour.
 - [x] Email delivery status and retries are tracked in a separate `email_deliveries` table;
       retries never create duplicate notifications. — Team-approved decision (U12)
 - [x] SMS and push are future scope. — Confirmed by document/design
-- [ ] Email provider is chosen and delivery retention is set. — Needs team review (TQ9)
+- [x] Email provider and delivery retention are approved: provider **Resend**, `email_deliveries`
+      retention **30 days**, in-app notifications preserved regardless of email delivery
+      failure, provider-neutral database design, safe retries and delivery tracking without
+      duplicate notifications. — Team-approved decision (TQ9)
 
 ---
 
@@ -306,24 +321,34 @@ label on remaining-quantity behaviour.
 - [x] `pickup_code_hash` / `pickup_code_used_at` naming is consistent. — Confirmed by document/design
 - [x] `recipient_organisation_id` / `donor_organisation_id` and name snapshots are consistent. — Confirmed by document/design
 - [x] Food category and storage condition are separate concepts with approved vocabularies. — Team-approved decision (U3)
-- [x] The photo limit is 3 (SRS); the frontend's 4 is a later integration correction. — Confirmed by document/design
+- [x] The photo limit is 3 (SRS); the frontend's 4 is corrected during the integration phase,
+      enforced consistently by frontend and backend (TQ7 approved — a future integration task,
+      not a completed code change). — Team-approved decision (TQ7)
+- [x] PostGIS is the approved preferred geospatial implementation, with spatial indexes where
+      appropriate, availability to be verified in the actual Supabase project before
+      implementation, and Haversine distance as the documented fallback; the extension is not
+      claimed verified or enabled without project evidence (TQ5). — Team-approved decision (TQ5)
 - [x] `organisations` uses British spelling consistently. — Confirmed by document/design
 
 ---
 
-## 15. Remaining open technical questions (no approval invented)
+## 15. Technical questions TQ1–TQ9 (all approved 2 December 2026)
 
-| # | Question | Default working assumption |
+All nine technical questions were formally reviewed and **approved** by the team on
+2 December 2026. No open technical question remains. Approving them is **not** implementation
+approval; TQ7 in particular remains a future integration task.
+
+| # | Question | Approved resolution |
 | --- | --- | --- |
-| TQ1 | Which U10 status closes the original listing when its remainder is re-listed (SRS UC-11 A1)? | `cancelled` with a system reason |
-| TQ2 | Does a remainder listing inherit the parent's approved review? | Inherit approval (same food) |
-| TQ3 | Exact `member_role` vocabulary for `organisation_members`. | `owner, manager, staff` |
-| TQ4 | Where the selected organisation context is stored (U7). | Application-level state |
-| TQ5 | PostGIS availability on the Supabase project. | Assumed enabled; fallback documented |
-| TQ6 | Pickup-code HMAC secret management mechanism. | Server env/secret manager, outside DB/repo |
-| TQ7 | Frontend 4-photo limit correction timing. | Integration phase |
-| TQ8 | Committing SRS/UML PDFs to `docs/references/`. | Open repository task |
-| TQ9 | Email provider and `email_deliveries` retention. | TBD; align with 30-day retention |
+| TQ1 | Which U10 status closes the original listing when its remainder is re-listed (SRS UC-11 A1)? | `cancelled` with a **system-generated** reason; completed claim history and lineage preserved via `parent_listing_id` |
+| TQ2 | Does a remainder listing inherit the parent's approved review? | **Conditionally** — only when the original was approved, the remaining food is still valid and safe, the required storage conditions have been maintained and no unresolved safety issue exists; otherwise do not publish automatically and require the appropriate review |
+| TQ3 | Exact `member_role` vocabulary for `organisation_members`. | `owner`, `manager`, `staff` — with responsibilities/permissions, at least one active owner per organisation and controlled ownership transfer |
+| TQ4 | Where the selected organisation context is stored (U7). | Application-level state only (no `users` column); the backend independently verifies membership, context, role and permissions on every relevant request |
+| TQ5 | Geospatial implementation. | Prefer PostGIS; verify availability in the actual Supabase project before implementation; spatial indexes where appropriate; Haversine distance fallback |
+| TQ6 | Pickup-code HMAC secret management. | `.env` (local, Git-excluded) / managed secret storage (production); server-side only; never committed or logged; controlled rotation invalidating existing unverified codes |
+| TQ7 | Photo limit. | Maximum **3**, enforced consistently by frontend and backend during the integration phase (future task — **not** done) |
+| TQ8 | SRS/UML PDF references. | Verified approved originals committed at `docs/references/` (`CSE327-UML-Diagram.pdf`, `SRS_Smart_Food_Waste_Exchange_Platform_v1.0.pdf`) |
+| TQ9 | Email provider and `email_deliveries` retention. | Provider **Resend**; retention **30 days**; in-app preserved on email failure; provider-neutral schema |
 
 ---
 
@@ -340,32 +365,45 @@ label on remaining-quantity behaviour.
 
 ---
 
-## 17. Validation evidence (completed in this phase)
+## 17. Validation evidence (re-run at Phase 02.2 closure, 2 December 2026)
 
 | Check | Result |
 | --- | --- |
-| All four documents exist at `docs/Phase 2/` | ☑ Yes |
-| Every ERD entity appears in the data dictionary | ☑ Yes (script check) |
+| All four documents exist at `docs/Phase 2/` | ☑ Yes (script check) |
+| Every ERD entity appears in the data dictionary | ☑ Yes (script check, 16/16) |
 | Every dictionary table appears in the ERD | ☑ Yes (script check) |
-| ERD attributes match dictionary columns | ☑ Yes (script check, 0 mismatches) |
-| Every FK names an existing table and column | ☑ Yes (script check, 0 bad) |
+| ERD attributes match dictionary columns | ☑ Yes (script check, 242 attributes, 0 mismatches) |
+| Every FK names an existing table and column | ☑ Yes (script check, 31 FKs, 0 bad) |
+| All ERD relationship endpoints declared; cardinality syntax valid | ☑ Yes (script check, 31 relationships) |
 | U1–U20 marked approved in decisions and checklist | ☑ Yes (20/20 in both) |
+| TQ1–TQ9 marked approved consistently; no open-question status remains | ☑ Yes (9/9 in both; stale-phrase scan clean) |
+| Status vocabularies agree across all four documents | ☑ Yes (5 vocabularies: listing, review, claim, member-role, membership) |
+| Remainder-listing rules (TQ1 `cancelled` + system reason; TQ2 conditional inheritance) agree across documents | ☑ Yes (script check) |
+| Organisation role definitions (TQ3) agree across documents | ☑ Yes (script check) |
+| PostGIS preference + Haversine fallback (TQ5) documented consistently | ☑ Yes (script check) |
+| HMAC secret handling (TQ6) documented consistently | ☑ Yes (script check) |
+| Resend + 30-day `email_deliveries` retention (TQ9) documented consistently | ☑ Yes (script check) |
+| Three-photo maximum (TQ7) documented consistently | ☑ Yes (script check) |
 | Reviewer/verifier FKs use `RESTRICT` where checks require them | ☑ Yes |
-| No banned superseded phrases remain (`None is approved`, `REQUIRES TEAM APPROVAL` for U1–U20, `users.email`, `users.organisation_id`, `not_required`, `deny-all`) | ☑ Yes (script check) |
+| No banned superseded phrases remain (`None is approved`, `REQUIRES TEAM APPROVAL` for U1–U20, `users.email`, `users.organisation_id`, `not_required`, `deny-all`) | ☑ Yes (script check; occurrences only inside labelled verified-removal rows) |
 | One active claim per listing (partial unique index documented) | ☑ Yes |
 | Impact view counts unknown-weight pickups | ☑ Yes (design + conceptual SQL) |
 | Mermaid fences balanced | ☑ Yes (script check) |
-| Mermaid syntax structurally checked (entities, relationships, attributes) | ☑ Yes — no renderer installed; GitHub/Mermaid preview still required |
+| Mermaid syntax structurally checked (entities, relationships, attributes) | ☑ Yes (script check, 16 entities, 31 relationships) |
+| **Mermaid visual rendering attempted with a real renderer** | ☑ Yes — Mermaid 11 (CDN) in the already-installed Google Chrome (headless) reported `RENDER_OK`; the produced SVG contains all 16 entity names and 713 edge/row paths; a PNG preview was saved outside the repository for human inspection |
 | Markdown tables consistent (pipe counts) | ☑ Yes (script check) |
-| No obvious secrets in the four documents | ☑ Yes |
+| No obvious secrets in the four documents | ☑ Yes (script check) |
 | No migration, table, policy or API created | ☑ Yes |
 | No implementation code or unrelated files changed | ☑ Yes (git diff review) |
 
 **Mermaid note:** the ER diagram is a standard Mermaid `erDiagram`. Structural validation
 confirmed balanced fences, valid entity blocks, attribute lines and relationship syntax
-including the `listings` self-relationship for remainder lineage. A renderer is not installed
-in this environment; **open `DATABASE_ERD.md` in GitHub or a Mermaid preview before freezing
-the schema.**
+including the `listings` self-relationship for remainder lineage. Visual rendering was then
+attempted without installing any package: the already-installed Google Chrome rendered the
+diagram with Mermaid 11 loaded from CDN and reported success (`RENDER_OK`, 16/16 entity names
+in the rendered SVG). The rendered preview (`erd_render.png`) is kept **outside the
+repository** and is available for human visual inspection; a final human look before
+freezing the schema remains recommended.
 
 ---
 
@@ -383,7 +421,8 @@ the schema.**
 - [ ] Implement the completion flow with the SRS UC-11 A1 remainder re-listing.
 - [ ] Integration tests: reservation races, quantity invariants, idempotency, pickup security,
       impact counting, RLS policy coverage.
-- [ ] Correct the frontend photo limit from 4 to 3 during integration.
+- [ ] Correct the frontend photo limit from 4 to 3 during integration, enforced consistently
+      by frontend and backend (TQ7 approved as the target; the work itself is not started).
 
 **None of the above has been started.** This phase is documentation only.
 
@@ -398,9 +437,9 @@ the schema.**
 | Project lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
 | Instructor/reviewer (if required) | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
 
-**Approval means:** the design is good enough to write migrations from, once TQ1–TQ3 (and the
-other technical questions where blocking) are settled. It does **not** mean the database has
-been implemented, and it does not approve any future-phase task in §18 as done.
+**Approval means:** the design — including the approved technical questions TQ1–TQ9 — is good
+enough to write migrations from, in a **separately approved phase**. It does **not** mean the
+database has been implemented, and it does not approve any future-phase task in §18 as done.
 
 ---
 

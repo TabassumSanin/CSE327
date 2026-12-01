@@ -1,7 +1,7 @@
 # Database Data Dictionary — Smart Food Waste Exchange Platform
 
 **Phase:** 02.2 — Final database design after team approval (design only)
-**Status:** U1–U20 **formally approved by the team**. Nothing implemented.
+**Status:** U1–U20 and TQ1–TQ9 **formally approved by the team** (2 December 2026). Nothing implemented.
 **Database:** PostgreSQL 15+ on Supabase
 **Companion documents:** `DATABASE_DESIGN_DECISIONS.md`, `DATABASE_ERD.md`,
 `ERD_REVIEW_CHECKLIST.md`
@@ -37,7 +37,7 @@ CREATE TYPE account_status AS ENUM ('active', 'suspended', 'deactivated');
 CREATE TYPE org_verification_status AS ENUM
   ('pending', 'under_review', 'verified', 'rejected', 'changes_requested');
 CREATE TYPE document_review_status AS ENUM ('pending', 'approved', 'rejected');
-CREATE TYPE member_role AS ENUM ('owner', 'manager', 'staff');        -- vocabulary: TQ3
+CREATE TYPE member_role AS ENUM ('owner', 'manager', 'staff');        -- vocabulary approved (TQ3)
 CREATE TYPE membership_status AS ENUM
   ('pending', 'active', 'rejected', 'suspended', 'left');             -- U7
 CREATE TYPE listing_status AS ENUM
@@ -88,7 +88,7 @@ matching, verification decision, soft-deactivation state (U6/U13).
 | `address_line` | `text` | — | NOT NULL | — | Street/building |
 | `city` | `text` | — | NOT NULL | — | City |
 | `area` | `text` | — | NULL | — | Neighbourhood/zone |
-| `location` | `geography(Point,4326)` | — | NULL | — | PostGIS point; required for good matching (TQ5) |
+| `location` | `geography(Point,4326)` | — | NULL | — | PostGIS point; required for good matching (TQ5 approved: prefer PostGIS, verify availability in the actual Supabase project before implementation, Haversine fallback) |
 | `verification_status` | `org_verification_status` | — | NOT NULL | `'pending'` | Lifecycle below |
 | `verified_at` | `timestamptz` | — | NULL | — | Set when verified |
 | `verified_by_user_id` | `uuid` | FK → `users.id` | NULL | — | Admin; `ON DELETE RESTRICT` (`ck_org_verified_fields` requires it) |
@@ -166,7 +166,7 @@ requires approval before access.
 | `id` | `uuid` | PK | NOT NULL | `gen_random_uuid()` | — |
 | `user_id` | `uuid` | FK → `users.id` | NOT NULL | — | `ON DELETE RESTRICT`; membership history |
 | `organisation_id` | `uuid` | FK → `organisations.id` | NOT NULL | — | `ON DELETE RESTRICT` |
-| `member_role` | `member_role` | — | NOT NULL | — | `owner`, `manager`, `staff`; vocabulary is TQ3 |
+| `member_role` | `member_role` | — | NOT NULL | — | `owner`, `manager`, `staff`; approved vocabulary (TQ3) |
 | `status` | `membership_status` | — | NOT NULL | `'pending'` | `pending`, `active`, `rejected`, `suspended`, `left` (U7) |
 | `requested_at` | `timestamptz` | — | NOT NULL | `now()` | When the user requested/invited |
 | `decided_by_user_id` | `uuid` | FK → `users.id` | NULL | — | Approver; `ON DELETE RESTRICT` (approval audit) |
@@ -193,8 +193,25 @@ requires approval before access.
 - Access is granted only for `active` memberships; `pending`, `rejected` and `suspended`
   members have no organisation-scoped access.
 - Users operate within a **selected organisation context** — an application-level choice of one
-  of their active memberships (TQ4).
+  of their active memberships (TQ4, approved: application-level state only, **no** `users`
+  column). The backend independently verifies the authenticated user's membership,
+  organisation context, role and permissions on **every relevant request**; the frontend
+  selection is never trusted alone.
 - Membership changes (approve, reject, suspend, leave) are written to `activity_logs`.
+
+**Member roles (TQ3, approved 2 December 2026)**
+
+| Role | Responsibilities and permissions |
+| --- | --- |
+| `owner` | Full organisation control: membership decisions, organisation profile, verification documents, organisation listings/demands/claims; controls ownership transfer |
+| `manager` | Day-to-day management: membership approval (not of owners), profile edits, organisation listings, demands and claims |
+| `staff` | Operational access: listings and demands on behalf of the organisation, claim participation |
+
+- Every organisation retains **at least one active owner**; the last active owner cannot be
+  removed, suspended or demoted.
+- **Ownership transfer is controlled:** an explicit transfer by an active owner to an existing
+  active member of that organisation, recorded in `activity_logs`; the organisation is never
+  without an active owner during the transition.
 
 **Indexes:** `(organisation_id, status)`, `(user_id, status)`, `(status, requested_at)` for the
 approval queue.
@@ -346,9 +363,14 @@ available_quantity numeric(10,2)
   child rows.
 
 **Remainder listings (SRS UC-11 A1):** created by the completion service with
-`parent_listing_id` set, `quantity_total = remainder`, inherited safety/pickup data and
-(proposed, TQ2) the parent's approved review. The original listing is then closed
-(proposed `cancelled` with a system reason, TQ1).
+`parent_listing_id` set, `quantity_total = remainder` and inherited safety/pickup data. The
+remainder inherits the parent's approved review **only conditionally** (TQ2, approved): the
+original listing was approved, the remaining food is still valid and safe, the required
+storage conditions have been maintained and no unresolved safety issue exists. When any
+condition cannot be established, the remainder listing is created unpublished (`draft`,
+`review_status = 'pending'`) and receives the appropriate review. The original listing is
+then closed as `cancelled` with a **system-generated** reason (TQ1, approved); completed
+claim history and the lineage survive through `parent_listing_id`.
 
 **Indexes:** browse `(status, review_status, safe_until)`; donor `(donor_user_id, created_at DESC)`;
 organisation `(organisation_id, created_at DESC)`; `(category)`; GIST `(pickup_location)`;
@@ -378,8 +400,9 @@ counters/status/review fields service-written.
 `uq_listing_photo_path (listing_id, storage_path)`; `ck_listing_photo_order`.
 
 **Rules:** maximum **3** photos per listing (SRS M-02/UC-03); a draft may have 0; publication
-requires at least 1. The existing frontend's 4-photo allowance is a later integration
-correction (TQ7), not a database change.
+requires at least 1. TQ7 (approved) fixes the maximum at **3**, to be enforced consistently
+by frontend and backend during the integration phase — a future integration task, not a
+completed code change and not a database change.
 
 **RLS:** readable exactly with the parent listing's visibility; upload/replace by the owner
 before any claim.
@@ -576,6 +599,13 @@ stores `HMAC-SHA256(token, server_secret)`; the secret lives in server environme
 management outside the database and repository; verification is constant-time and scoped to
 the claim; the hash is never returned by an API.
 
+**Secret management (TQ6, approved 2 December 2026):** local development keeps the secret in
+`.env` (excluded from Git); production uses managed secret storage. The secret is
+**server-side only** — never stored in the database, never in the frontend, never committed;
+secrets and pickup codes are never logged. Rotation is controlled and audited
+(`activity_logs`): rotating the secret invalidates existing unverified pickup-code hashes, so
+affected claims must rotate their codes; rotation is scheduled and announced, never silent.
+
 **Indexes:** partial unique hash; unique match; **partial unique active claim**;
 `(listing_id, status)`; `(recipient_user_id, created_at DESC)`;
 `(recipient_organisation_id, created_at DESC)`; `(donor_organisation_id, created_at DESC)`;
@@ -630,7 +660,7 @@ consequence of approved U12, not a new team decision.
 | `id` | `uuid` | PK | NOT NULL | `gen_random_uuid()` | — |
 | `notification_id` | `uuid` | FK → `notifications.id` | NOT NULL | — | `ON DELETE CASCADE`; one email delivery per notification |
 | `status` | `email_delivery_status` | — | NOT NULL | `'queued'` | `queued, sent, failed, superseded` |
-| `provider` | `text` | — | NULL | — | Email provider identifier (TQ9) |
+| `provider` | `text` | — | NULL | — | Email provider identifier; **Resend** in V1 (TQ9 approved); the schema stays **provider-neutral** |
 | `provider_message_id` | `text` | — | NULL | — | Provider's message id for tracing |
 | `attempts` | `smallint` | — | NOT NULL | `0` | `>= 0`; bounded by `platform_settings.email_max_retries` |
 | `last_error` | `text` | — | NULL | — | Required when `failed` |
@@ -650,6 +680,12 @@ consequence of approved U12, not a new team decision.
 
 **Rules:** `superseded` marks a delivery abandoned (e.g., the notification was superseded or
 the user disabled email); the in-app record is unaffected.
+
+**Retention and provider (TQ9, approved 2 December 2026):** delivery rows are deleted after
+**30 days** by a scheduled job, aligned with `notification_retention_days`; in-app
+notifications are preserved **regardless of email delivery failure**; the provider is
+**Resend** in V1 while the design remains provider-neutral — safe retries update the same
+row and never create duplicate notifications (U12).
 
 **Indexes:** `(status, next_retry_at)` for the retry worker; `(queued_at)`.
 
@@ -867,12 +903,14 @@ dispatch, audited admin functions) with secrets kept server-side and every use w
 | --- | --- |
 | U1–U20 | **Formally approved by the team (2 December 2026)** — reflected throughout |
 | `email_deliveries` table | TECHNICAL DESIGN consequence of approved U12 |
-| Member-role vocabulary (`owner/manager/staff`) | TECHNICAL QUESTION TQ3 — needs confirmation |
-| Remainder-listing close state and inherited review | TECHNICAL QUESTIONS TQ1/TQ2 — SRS UC-11 A1 behaviour preserved, implementation detail open |
-| PostGIS availability | ASSUMPTION (TQ5) |
-| Pickup-code HMAC secret management | TECHNICAL QUESTION TQ6 — secret outside DB and repo |
-| Frontend 4-photo limit | Later integration correction (TQ7); database stays at 3 |
-| Email provider and delivery retention | TECHNICAL QUESTION TQ9 |
+| Member-role vocabulary (`owner/manager/staff`) | **Approved (TQ3, 2 December 2026)** — responsibilities, at-least-one-active-owner and controlled ownership transfer in §4 |
+| Selected organisation context | **Approved (TQ4)** — application-level state only; backend verifies membership, context, role and permissions on every relevant request (§4) |
+| Remainder-listing close state and inherited review | **Approved (TQ1/TQ2)** — `cancelled` with a system-generated reason; **conditional** review inheritance — see §6 |
+| PostGIS availability | **Approved (TQ5)** — prefer PostGIS; verify availability in the actual Supabase project **before implementation**; spatial indexes where appropriate; Haversine fallback; not claimed enabled without project evidence |
+| Pickup-code HMAC secret management | **Approved (TQ6)** — `.env` (local, Git-excluded) / managed secret storage (production); server-side only; controlled rotation (§11) |
+| Frontend 4-photo limit | **Approved (TQ7)** — integration-phase correction to a 3-photo maximum, enforced by frontend and backend; database stays at 3 |
+| SRS/UML PDF references | **Approved (TQ8)** — verified approved originals committed at `docs/references/` |
+| Email provider and delivery retention | **Approved (TQ9)** — Resend; 30-day `email_deliveries` retention; provider-neutral schema (§13) |
 
 Nothing in this data dictionary has been executed against a database.
 

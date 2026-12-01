@@ -3,7 +3,7 @@
 **Phase:** 02.2 — Final database design reconciliation after team approval (design only)
 **Prepared:** 2 December 2026
 **Author:** Backend/database workstream (Nasib)
-**Status:** Decisions **U1–U20 are formally approved by the team**. Nothing has been implemented.
+**Status:** Decisions **U1–U20** and technical questions **TQ1–TQ9** are **formally approved by the team (2 December 2026)**. Nothing has been implemented.
 **Supersedes:** the Phase 02 and Phase 02.1 versions of this document.
 
 > This phase records the team's formal approval of U1–U20 and reconciles the four database
@@ -17,8 +17,8 @@
 
 | Document | Location | Availability |
 | --- | --- | --- |
-| `CSE327-UML-Diagram.pdf` (9 pages) | Local Downloads folder (outside the repository) | Read with permission; **not committed** |
-| SRS v1.0, 31 Oct 2026 (46 pages) | Local Downloads folder (outside the repository) | Read with permission; **not committed** |
+| `docs/references/CSE327-UML-Diagram.pdf` (9 pages) | Repository (TQ8) | Verified original, byte-identical to the approved UML; committed 2 December 2026 |
+| `docs/references/SRS_Smart_Food_Waste_Exchange_Platform_v1.0.pdf` (46 pages, v1.0, 31 Oct 2026) | Repository (TQ8) | Verified original, byte-identical to the approved SRS v1.0; committed 2 December 2026 |
 | `docs/Phase 1/BACKEND_AUDIT.md` | Repository | Read |
 | `docs/Phase 1/BACKEND_ARCHITECTURE.md` | Repository | Read |
 | `docs/Phase 1/API_IMPLEMENTATION_PLAN.md` | Repository | Read |
@@ -26,8 +26,12 @@
 | Phase 02.1 documents | `docs/Phase 2/` | Read and reconciled in this phase |
 | Team decision review | U1–U20 formally approved, 2 December 2026 | Recorded in `ERD_REVIEW_CHECKLIST.md` |
 
-> **Repository note:** the four database documents live at `docs/Phase 2/`. `docs/references/`
-> does not yet exist; committing the SRS/UML PDFs there remains an open item (TQ8).
+> **Repository note:** the four database documents live at `docs/Phase 2/`. The verified
+> approved SRS and UML PDFs are committed at `docs/references/` (TQ8, closed 2 December 2026).
+> The SRS is byte-identical to the approved v1.0 source (31 Oct 2026); it was renamed from
+> the local download artifact `SRS_Smart_Food_Waste_Exchange_Platform-2.pdf` — a
+> browser-generated duplicate suffix that would be confusing in the repository — to record
+> the document's own approved version label. No PDF content was modified.
 
 ### 0.1 UML evidence
 
@@ -69,7 +73,7 @@ decisions. UC-11 A1 (remainder becomes a new Available listing) is treated as an
 | **SRS/UML REQUIREMENT** | Stated in the SRS or the approved UML. Followed unless an approved U# supersedes it; the supersession is recorded. |
 | **SRS-DERIVED REQUIREMENT** | A requirement carried from the SRS that no U# covers. Followed and clearly labelled, not invented. |
 | **TECHNICAL DESIGN** | An implementation-shape choice derived from approved decisions, not itself a team decision. |
-| **TECHNICAL QUESTION (TQ#)** | An unresolved implementation detail. Listed in §21; no approval is invented for it. |
+| **APPROVED TQ (TQ#)** | A technical question formally approved by the team (TQ1–TQ9, 2 December 2026). Recorded in §21; approving one is **not** implementation approval. |
 
 ---
 
@@ -334,8 +338,10 @@ estimated/rule safe time`).
 
 SRS M-02/UC-03 allow **1–3 photos**. `sort_order` is `0..2`; a draft may have 0 photos;
 publication requires at least 1 (service-enforced, because a table `CHECK` cannot count child
-rows). The existing frontend's 4-photo allowance is a later integration correction
-(TQ7), not a database change.
+rows). TQ7 (approved) fixes the maximum at **3**; the existing frontend's 4-photo allowance
+must be corrected during the integration phase, enforced consistently by frontend and
+backend. That is a **future integration task, not a completed code change** — and not a
+database change.
 
 ---
 
@@ -413,6 +419,30 @@ users ||--o{ organisation_members }o--|| organisations
   reservation workflow (U1).
 - Organisation-based claims preserve organisation IDs and name snapshots (U13).
 
+### 8.4 Member roles and selected organisation context (TQ3/TQ4, approved 2 December 2026)
+
+**Role vocabulary (TQ3):** `owner`, `manager`, `staff` — one role per membership, per
+organisation (U7 preserved: a user may hold different roles in different organisations).
+
+| Role | Responsibilities and permissions |
+| --- | --- |
+| `owner` | Full control of the organisation: approves/rejects/suspends memberships, invites members, edits the organisation profile, uploads verification documents, manages organisation listings, demands and claims; controls ownership transfer. |
+| `manager` | Day-to-day management: approves memberships (but cannot add, remove, suspend or demote owners), edits the organisation profile, manages organisation listings, demands and claims. |
+| `staff` | Operational access: creates and manages listings and demands on behalf of the organisation and participates in its claims; no membership-approval or organisation-management permissions. |
+
+- Every organisation must retain **at least one active owner**. The design prevents removing,
+  suspending or demoting the last active owner of an organisation.
+- **Ownership transfer is controlled:** an active owner transfers ownership explicitly to an
+  existing active member of that organisation; the transfer is recorded in `activity_logs`;
+  the organisation is never left without an active owner during the transition.
+- Membership approval (U7) remains **separate from organisation verification**.
+
+**Selected organisation context (TQ4):** stored in **application-level state** only. No
+selected-organisation column is added to `users` for this purpose. The backend must
+independently verify, on every relevant request, the authenticated user's membership, the
+organisation context, the role and the permissions — the frontend selection is **never
+trusted alone**.
+
 ---
 
 ## 9. U8/U15 — Matching and claims
@@ -460,15 +490,24 @@ therefore preserves the SRS behaviour:
   the food is still valid and safe (`safe_until > now()`), the completion service creates a
   **new listing** for the remainder (same food/safety/pickup data, `quantity_total =
   remainder`, `parent_listing_id` = the original listing) and closes the original listing.
-- The new listing is `published` with the same approved review decision, because it is the
-  same already-approved food with a reduced quantity (TECHNICAL DESIGN; confirm in TQ2).
+- **Review inheritance is conditional (TQ2, approved 2 December 2026).** The remainder
+  listing may inherit the parent's approved review **only when all** of the following hold:
+  1. the original listing was approved (`review_status = 'approved'` at completion);
+  2. the remaining food is still valid and safe (`safe_until > now()` at completion);
+  3. the required storage conditions have been maintained (cold-chain evidence current for
+     `refrigerated`/`frozen` storage);
+  4. no unresolved safety issue exists (no current blocking rule/AI/admin assessment).
+  If any condition cannot be established, the remainder listing must **not** be published
+  automatically: it is created in `draft` with `review_status = 'pending'` so it receives
+  the appropriate review. These conditions are identical in all four documents.
 - If the remainder is unsafe or zero, no new listing is created; the original listing keeps
   `available_quantity = 0` until expiry or cancellation.
 - The uncollected remainder is released **exactly once** in the same completion transaction
   (U1).
 - Within the approved U10 vocabulary there is no dedicated "fully collected" listing status;
-  closing the original listing when its remainder is re-listed uses `cancelled` with a system
-  reason (TECHNICAL DESIGN; confirm in TQ1).
+  closing the original listing when its remainder is re-listed uses `cancelled` with a
+  **system-generated** reason (TQ1, approved 2 December 2026). Completed claim history and
+  the parent relationship are preserved through `parent_listing_id`.
 
 **Traceability note:** this behaviour is an SRS-derived requirement. If the team later
 prefers same-listing reuse, that must be an explicit new decision superseding SRS UC-11 A1;
@@ -526,6 +565,13 @@ it must not be introduced silently.
 ## 13. U12 — Notifications and email delivery
 
 - V1 channels: in-app (primary) and email (important updates and selected reminders).
+- **Email provider (TQ9, approved 2 December 2026):** **Resend**. The database design stays
+  **provider-neutral** — `email_deliveries.provider` merely records the identifier — so a
+  provider swap must not require a schema change.
+- **`email_deliveries` retention (TQ9):** **30 days**, aligned with notification retention;
+  a scheduled job deletes delivery rows older than 30 days.
+- In-app notifications are **preserved regardless of email delivery failure** (restates U12):
+  a failed or superseded email never removes or blocks the in-app record.
 - Users may manage optional email preferences (`users.notify_email`); important in-app
   notifications remain available regardless.
 - `notifications` holds one record per user per event (in-app record always exists).
@@ -574,6 +620,15 @@ Approved scope (organisation history **only**):
 - Attempt limits lock verification until the recipient rotates the code or an admin
   intervenes; rotation issues a fresh token and invalidates the old one immediately.
 - The stored hash is never exposed through an API, and no token value is logged.
+- **Secret management (TQ6, approved 2 December 2026):** local development keeps the HMAC
+  secret in `.env` (excluded from Git); production uses **managed secret storage**. The
+  secret remains **server-side only** — never stored in the database, never in the frontend,
+  never committed; secrets and pickup codes are **never logged**.
+- **Secret rotation (TQ6):** rotation is a controlled operation recorded in
+  `activity_logs`. Rotating the HMAC secret means existing unverified pickup-code hashes can
+  no longer be verified — existing pickup codes are effectively invalidated and affected
+  claims must rotate their codes. Rotation must therefore be scheduled and announced, never
+  silent.
 
 ---
 
@@ -738,40 +793,46 @@ participates in, `all` all rows.
 | # | Assumption | Impact if wrong |
 | --- | --- | --- |
 | A1 | `kg_per_meal = 0.4` (SRS default) and unknown weight is reported, never guessed. | Non-kg units need a conversion policy; U5 forbids automatic conversion. |
-| A2 | Supabase PostGIS is enabled. | Fall back to numeric lat/lng + Haversine (TQ5). |
+| A2 | **Superseded by approved TQ5 (2 December 2026):** prefer **PostGIS** for geospatial queries; **verify PostGIS availability in the actual Supabase project before implementation**; use spatial indexes where appropriate; retain **Haversine** distance as the fallback. The extension is **not** claimed verified or enabled without actual project evidence. Historical assumption (PostGIS assumed enabled) retained for traceability. | If PostGIS is unavailable, matching falls back to numeric lat/lng + Haversine with b-tree indexes. |
 | A3 | Admin accounts are seeded/invited; no self-registration. | Registration rules and RLS change. |
 | A4 | Photos/documents live in private buckets with signed URLs. | If public, remove signed-URL logic but keep access rules. |
 | A5 | Timestamps are UTC; display uses `platform_settings.timezone`. | Reporting "today" boundaries must use a configured timezone. |
-| A6 | The pickup-code HMAC secret is stored in server environment/secret management. | If unavailable, a KMS or equivalent must be chosen before implementation (TQ6). |
-| A7 | The selected organisation context is application-level state over an active membership. | If it must be persistent, a small preference column is needed (TQ4). |
+| A6 | **Superseded by approved TQ6 (2 December 2026):** the HMAC secret lives in server-side configuration — `.env` excluded from Git for local development, managed secret storage in production; never in the database or frontend. Rotation effects are documented in §15. Historical assumption retained for traceability. | Rotation invalidates existing unverified pickup codes; affected claims rotate their codes. |
+| A7 | **Superseded by approved TQ4 (2 December 2026):** the selected organisation context is application-level state; no `users` column is added for it. The backend independently verifies membership, context, role and permissions on every relevant request (§8.4). Historical assumption retained for traceability. | None for the database; backend authorization becomes mandatory per §8.4. |
 
 ---
 
-## 21. Technical questions (implementation-level, no approval invented)
+## 21. Technical questions TQ1–TQ9 — all approved (2 December 2026)
 
-| # | Question | Default working assumption |
+All nine technical questions were formally reviewed and **approved** by the team on
+2 December 2026. They are implementation-shape decisions layered on top of the approved
+U1–U20 design. **Approving them is not implementation approval.**
+
+| # | Question | Approved resolution |
 | --- | --- | --- |
-| TQ1 | Which U10 status closes the original listing when its remainder is re-listed (SRS UC-11 A1)? There is no "fully collected" status. | `cancelled` with a system reason (`remainder re-listed`). Needs confirmation before migrations. |
-| TQ2 | Does a remainder listing inherit the original's approved review, or does it re-enter review (same food, reduced quantity)? | Inherit approval. Needs confirmation. |
-| TQ3 | Exact `organisation_members.member_role` vocabulary (approved: roles are per organisation). | `owner`, `manager`, `staff`. Needs confirmation. |
-| TQ4 | Where is the selected organisation context stored (U7)? | Application-level session state over an active membership; no database column in V1. |
-| TQ5 | Is PostGIS enabled on the Supabase project? | Assumed yes (A2); fallback documented. |
-| TQ6 | Pickup-code HMAC secret management mechanism (env var vs KMS). | Server environment variable/secret manager, never in repo or DB. |
-| TQ7 | Frontend 4-photo limit correction (SRS says 3). | Integration-phase frontend work; database stays at 3. |
-| TQ8 | Commit SRS/UML PDFs to `docs/references/`. | Open repository-hygiene task. |
-| TQ9 | Email provider choice and `email_deliveries` retention period. | Provider TBD; retention aligned with notification retention (30 days). |
+| TQ1 | Which U10 status closes the original listing when its remainder is re-listed (SRS UC-11 A1)? | `cancelled` with a **system-generated** reason. Completed claim history and the lineage are preserved through `parent_listing_id` (§10.3). |
+| TQ2 | Does a remainder listing inherit the parent's approved review? | **Conditionally.** Inherit only when the original listing was approved, the remaining food is still valid and safe, the required storage conditions have been maintained and no unresolved safety issue exists. Otherwise do not publish automatically; require the appropriate review (§10.3). |
+| TQ3 | Exact `organisation_members.member_role` vocabulary. | `owner`, `manager`, `staff` — responsibilities and permissions in §8.4, including at least one active owner per organisation and controlled ownership transfer. U7's multi-organisation membership model is preserved; membership approval stays separate from organisation verification. |
+| TQ4 | Where is the selected organisation context stored (U7)? | Application-level state; **no** `users` column. The backend independently verifies the authenticated user's membership, organisation context, role and permissions on every relevant request — never trusting the frontend selection alone (§8.4). |
+| TQ5 | Geospatial implementation. | Prefer **PostGIS**; **verify availability in the actual Supabase project before implementation**; use spatial indexes where appropriate; retain **Haversine** distance calculation as the fallback. The extension is not claimed verified or enabled without project evidence. |
+| TQ6 | Pickup-code HMAC secret management. | Local: `.env` excluded from Git. Production: managed secret storage. Secrets stay **server-side** — never in the database or frontend, never committed; pickup codes never logged. Controlled rotation and its effect on existing pickup codes: §15. |
+| TQ7 | Photo limit. | Maximum **3** listing photos, enforced consistently by frontend **and** backend during the integration phase — a future integration task, **not** a completed code change. The database stays at 3 now. |
+| TQ8 | SRS/UML PDF references. | Verified approved originals committed to `docs/references/` (§0); closed by this commit. |
+| TQ9 | Email provider and `email_deliveries` retention. | Provider: **Resend**. Retention: **30 days**. In-app notifications preserved regardless of email delivery failure; the database design stays provider-neutral; safe retries and delivery tracking without duplicate notifications (§13). |
 
 ---
 
 ## 22. What must happen before implementation
 
-1. Confirm TQ1–TQ3 (remainder close state, inherited approval, member-role vocabulary); the
-   other technical questions can be resolved during implementation planning.
-2. Freeze this design as the basis for migrations.
-3. Commit the SRS/UML PDFs to `docs/references/` (TQ8).
+1. ~~Confirm TQ1–TQ3~~ — **done**: all technical questions TQ1–TQ9 are approved (§21).
+2. Freeze this design as the basis for migrations. Before writing geospatial migrations,
+   verify PostGIS availability in the actual Supabase project (TQ5).
+3. ~~Commit the SRS/UML PDFs to `docs/references/`~~ — **done** (TQ8, §0).
 4. Write SQL migrations, RLS policies and FastAPI models in a **separately approved phase**.
 5. Run integration tests for reservation races, one-active-reservation, exactly-once
    release, food-safety rules, pickup-code security and impact counting.
+6. Enforce the 3-photo maximum consistently in frontend and backend during the integration
+   phase (TQ7).
 
 **Nothing in this phase creates a table, migration, policy or API.**
 
@@ -794,6 +855,14 @@ participates in, `all` all rows.
   snapshots, and admin actions are audited.
 - **RLS knows who you are**: the database sees the user's identity on every ordinary request;
   the service role is only for audited background work.
+- **All nine technical questions are approved too** (TQ1–TQ9): the original listing closes
+  as `cancelled` with a system reason when its remainder is re-listed, remainder review
+  inheritance is conditional on continued safety, member roles are `owner`/`manager`/
+  `staff` with at least one active owner, the selected organisation is application state
+  verified by the backend every request, PostGIS is preferred with a Haversine fallback
+  pending project verification, the pickup-code secret stays server-side with controlled
+  rotation, the photo maximum is 3 (integration-phase enforcement), Resend sends email with
+  30-day delivery retention, and the approved SRS/UML PDFs are now in `docs/references/`.
 
 ---
 
