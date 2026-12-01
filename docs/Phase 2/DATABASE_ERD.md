@@ -1,7 +1,7 @@
 # Database ERD — Smart Food Waste Exchange Platform
 
-**Phase:** 02.1 — Database design correction (design only)
-**Status:** Proposed for team review. **Not approved.**
+**Phase:** 02.2 — Final database design after team approval (design only)
+**Status:** U1–U20 **formally approved by the team**. Nothing implemented.
 **Companion documents:** `DATABASE_DESIGN_DECISIONS.md`, `DATABASE_DATA_DICTIONARY.md`,
 `ERD_REVIEW_CHECKLIST.md`
 
@@ -11,21 +11,24 @@
 
 - This is a **PostgreSQL / Supabase logical model**. It is not a migration.
 - `PK` = primary key, `FK` = foreign key, `UK` = unique key.
-- `uuid` keys default to `gen_random_uuid()`. All timestamps are `timestamptz` stored in UTC.
+- `uuid` keys default to `gen_random_uuid()`. All timestamps are `timestamptz` in UTC.
 - Status columns use native PostgreSQL enums. Category, unit and storage use `text` + `CHECK`
   because they may be extended.
-- `available_quantity` is a **generated column**, not a stored value that people edit.
-- `impact_stats` is a **read-only view**, not a table. `auth_users` is **Supabase-managed** and
-  external to the `public` schema.
-- Relationship cardinality follows Crow's Foot: `||` = exactly one, `|o` = zero or one,
-  `}o` = zero or many, `}|` = one or many.
-- Draft listings may have null business fields. `submitted_at` is the completeness gate and
-  `published_at` is the public-availability gate. See §4.
+- `available_quantity` is a **generated column**, never written by clients or services.
+- `impact_stats` is a **read-only view**, not a table (U4/U19). `auth_users` is
+  **Supabase-managed** and external to the `public` schema; it is also the **only** email
+  store (U11).
+- Relationship cardinality follows Crow's Foot: `||` exactly one, `|o` zero or one,
+  `}o` zero or many, `}|` one or many.
+- Listing lifecycle (`draft/published/expired/cancelled`) and review state
+  (`pending/approved/rejected`) are **separate columns** (U10).
+- Draft listings may have null business fields; `submitted_at` is the completeness gate and
+  `published_at` the public-availability gate (U3).
 
-> **The diagram is intentionally normalised but not over-normalised.** Service classes from the
-> UML (`NotificationService`, `MatchingService`, `DonationService`, `ReservationService`) are
-> application code and do not appear as entities. Donor, Recipient and Administrator are
-> `users.role` values, not separate tables. `matches` and `claims` remain separate entities.
+> Service classes from the UML (`NotificationService`, `MatchingService`,
+> `DonationService`, `ReservationService`) are application code and do not appear as
+> entities. Donor, Recipient and Administrator are `users.role` values, not tables.
+> `matches` (suggestions) and `claims` (quantity holds) remain separate entities (U8/U15).
 
 ---
 
@@ -35,13 +38,13 @@
 erDiagram
     AUTH_USERS {
         uuid id PK "managed by Supabase Auth"
-        text email "login identifier"
+        text email "login identifier - only email store (U11)"
     }
 
     ORGANISATIONS {
         uuid id PK "gen_random_uuid()"
         text name "NOT NULL"
-        text org_type "ngo, shelter, community, business, other"
+        text org_type "ngo, shelter, community, business, other (U6)"
         text registration_number "optional"
         text description
         text contact_email "NOT NULL"
@@ -54,7 +57,7 @@ erDiagram
         timestamptz verified_at
         uuid verified_by_user_id FK "admin user"
         text rejection_reason
-        timestamptz deactivated_at "soft delete; NULL means active"
+        timestamptz deactivated_at "soft delete; NULL means active (U13)"
         uuid deactivated_by_user_id FK "admin user"
         timestamptz created_at
         timestamptz updated_at
@@ -62,19 +65,33 @@ erDiagram
 
     USERS {
         uuid id PK "equals auth.users.id"
-        text email UK "synced from Auth"
         text full_name "NOT NULL"
         text phone
         user_role role "donor, recipient, admin"
         account_status account_status "active, suspended, deactivated"
-        uuid organisation_id FK "nullable; one org per user in v1"
         text avatar_path
-        boolean notify_email "default true"
-        boolean notify_in_app "default true"
+        boolean notify_email "default true (U12)"
+        boolean notify_in_app "default true (U12)"
         time quiet_hours_start
         time quiet_hours_end
         timestamptz last_login_at
         timestamptz anonymised_at "set when PII is removed"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ORGANISATION_MEMBERS {
+        uuid id PK
+        uuid user_id FK "member (U7)"
+        uuid organisation_id FK "organisation (U7)"
+        member_role member_role "owner, manager, staff (TQ3)"
+        membership_status status "pending, active, rejected, suspended, left (U7)"
+        timestamptz requested_at
+        uuid decided_by_user_id FK "approver"
+        timestamptz decided_at
+        timestamptz joined_at "set when active"
+        timestamptz left_at "set when left"
+        text decision_note
         timestamptz created_at
         timestamptz updated_at
     }
@@ -97,35 +114,36 @@ erDiagram
     LISTINGS {
         uuid id PK
         uuid donor_user_id FK "accountable person"
-        uuid organisation_id FK "nullable donor business or charity"
+        uuid organisation_id FK "nullable; individuals may donate (U6)"
+        uuid parent_listing_id FK "remainder lineage (SRS UC-11 A1)"
         text title "nullable in draft"
         text description
-        text category "food type, not storage"
+        text category "food type, not storage (U3)"
         numeric quantity_total "nullable in draft; > 0 when submitted"
-        text unit "kg, portion, box, litre, item"
-        numeric total_weight_kg "optional, for impact"
-        numeric reserved_quantity "default 0; active claim holds"
-        numeric collected_quantity "default 0; completed claims"
+        text quantity_unit "kg, g, litre, ml, pieces, packs, boxes, bags, trays (U5)"
+        numeric total_weight_kg "optional, for impact (U5)"
+        numeric reserved_quantity "default 0; active claim hold cache"
+        numeric collected_quantity "default 0; completed claims cache"
         numeric available_quantity "GENERATED, never written"
-        text storage_condition "ambient, hot_holding, refrigerated, frozen"
+        text storage_condition "ambient, hot_holding, refrigerated, frozen (U3)"
         numeric temperature_c
         timestamptz temperature_checked_at
         text_array allergens "empty allowed in draft; declared on submit"
         boolean food_safety_declared "default false"
         timestamptz prepared_at "nullable in draft"
         timestamptz rule_safe_until "nullable in draft"
-        timestamptz safe_until "nullable in draft; min rule and AI"
+        timestamptz safe_until "nullable in draft; min of rule and AI"
         timestamptz pickup_start "nullable in draft"
         timestamptz pickup_end "nullable in draft"
-        text pickup_address "nullable in draft"
+        text pickup_address "nullable in draft; hidden before claim"
         geography pickup_location "Point 4326"
         text pickup_instructions
         text transport_notes
-        listing_status status "default draft"
-        review_status review_status "default not_required"
+        listing_status status "draft, published, expired, cancelled (U10)"
+        review_status review_status "pending, approved, rejected (U10)"
         uuid reviewed_by_user_id FK
         timestamptz reviewed_at
-        text rejection_reason
+        text rejection_reason "required when rejected (U10)"
         timestamptz submitted_at "completeness gate; NULL while draft"
         timestamptz published_at "public availability gate"
         timestamptz cancelled_at
@@ -139,7 +157,7 @@ erDiagram
         uuid listing_id FK
         text storage_path "private bucket path"
         text caption
-        smallint sort_order "0 to 2; max 3 photos"
+        smallint sort_order "0 to 2; max 3 photos (SRS)"
         uuid uploaded_by_user_id FK
         timestamptz created_at
     }
@@ -155,7 +173,7 @@ erDiagram
         text model_name
         text model_version
         timestamptz estimated_safe_until
-        timestamptz final_safe_until
+        timestamptz final_safe_until "never extends the rule limit (U3)"
         boolean is_current "one current per listing"
         uuid assessed_by_user_id FK "admin override"
         timestamptz created_at
@@ -163,8 +181,8 @@ erDiagram
 
     DEMANDS {
         uuid id PK
-        uuid recipient_user_id FK
-        uuid organisation_id FK
+        uuid recipient_user_id FK "individual or member (U18)"
+        uuid organisation_id FK "nullable for individuals (U18)"
         text title
         text description
         text category
@@ -191,7 +209,7 @@ erDiagram
         numeric distance_km
         integer eta_minutes
         jsonb score_breakdown "food, distance, urgency, capacity"
-        match_status status "default suggested"
+        match_status status "default suggested (U15)"
         text decline_reason
         timestamptz expires_at
         timestamptz responded_at
@@ -202,27 +220,30 @@ erDiagram
         uuid id PK
         uuid listing_id FK "history must survive"
         uuid recipient_user_id FK "accountable person"
-        uuid recipient_organisation_id FK "snapshot at claim time"
-        uuid donor_organisation_id FK "snapshot at claim time"
-        text recipient_organisation_name "display snapshot"
-        text donor_organisation_name "display snapshot"
-        uuid match_id FK "nullable for direct claim"
+        uuid recipient_organisation_id FK "nullable for individuals (U13/U18)"
+        uuid donor_organisation_id FK "snapshot at claim time (U13)"
+        text recipient_organisation_name "display snapshot (U13)"
+        text donor_organisation_name "display snapshot (U13)"
+        uuid match_id FK "nullable for direct claim (U8)"
         numeric quantity_reserved "CHECK > 0"
-        numeric quantity_collected "nullable until completion"
-        numeric collected_weight_kg "nullable impact snapshot"
-        claim_status status "default provisional"
-        text pickup_code_hash UK "hashed one-time token"
+        numeric quantity_collected "actual collected (U9)"
+        numeric collected_weight_kg "nullable actual weight (U14)"
+        claim_status status "default provisional (U1/U2)"
+        text pickup_code_hash UK "keyed hash, never plaintext (U16)"
         timestamptz pickup_code_issued_at
         timestamptz pickup_code_expires_at
-        timestamptz pickup_code_used_at "NULL means unused"
+        timestamptz pickup_code_used_at "NULL means unused (U16)"
         smallint pickup_code_attempts "default 0"
         timestamptz pickup_code_last_attempt_at
         timestamptz reserved_at
-        timestamptz expires_at "current hold or pickup deadline"
+        timestamptz expires_at "15 min while provisional (U1)"
         timestamptz on_the_way_at
         timestamptz recipient_confirmed_at
         timestamptz donor_confirmed_at
-        timestamptz completed_at
+        timestamptz collected_at "collection time (U9)"
+        uuid admin_override_by_user_id FK "audited override (U17)"
+        timestamptz admin_override_at
+        text admin_override_reason "mandatory with override (U17)"
         timestamptz cancelled_at
         text cancellation_reason
         timestamptz created_at
@@ -235,13 +256,28 @@ erDiagram
         text type "listing, claim, match, verification, system"
         text title
         text body
-        notification_channel channel "in_app, email"
+        notification_channel channel "in_app, email (U12)"
         text related_entity_type
         uuid related_entity_id
         boolean is_read "default false"
         timestamptz read_at
         timestamptz sent_at
         timestamptz created_at
+    }
+
+    EMAIL_DELIVERIES {
+        uuid id PK
+        uuid notification_id FK "email copy of a notification (U12)"
+        email_delivery_status status "queued, sent, failed, superseded"
+        text provider
+        text provider_message_id
+        smallint attempts "default 0"
+        text last_error
+        timestamptz queued_at
+        timestamptz sent_at
+        timestamptz next_retry_at
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     ACTIVITY_LOGS {
@@ -259,9 +295,9 @@ erDiagram
     PLATFORM_SETTINGS {
         smallint id PK "single row, CHECK id = 1"
         numeric kg_per_meal "default 0.4"
-        smallint claim_hold_minutes "default 15"
+        smallint claim_hold_minutes "default 15 (U1)"
         smallint pickup_grace_minutes "default 15"
-        smallint max_photos_per_listing "default 3"
+        smallint max_photos_per_listing "default 3 (SRS)"
         smallint draft_retention_hours "default 24"
         numeric default_match_radius_km "default 5"
         numeric match_min_score "default 50"
@@ -270,6 +306,7 @@ erDiagram
         smallint max_open_demands "default 3"
         smallint demand_expiry_hours "default 24"
         smallint notification_retention_days "default 30"
+        smallint email_max_retries "default 3 (U12)"
         text timezone "default Asia/Dhaka"
         uuid updated_by_user_id FK
         timestamptz created_at
@@ -281,7 +318,7 @@ erDiagram
         uuid owner_organisation_id "view column, no FK"
         text owner_side "donor or recipient"
         date period_month
-        bigint pickups "all completed claims"
+        bigint pickups "all completed claims (U4)"
         bigint pickups_with_known_weight
         bigint pickups_with_unknown_weight
         numeric kg_rescued "known weight only; nullable"
@@ -290,15 +327,16 @@ erDiagram
     }
 
     AUTH_USERS ||--|| USERS : "authenticates"
-    ORGANISATIONS |o--o{ USERS : "employs or hosts"
-    USERS |o--o{ ORGANISATIONS : "verifies as admin"
-    USERS |o--o{ ORGANISATIONS : "deactivates as admin"
+    USERS ||--o{ ORGANISATION_MEMBERS : "joins"
+    ORGANISATIONS ||--o{ ORGANISATION_MEMBERS : "has members"
+    USERS |o--o{ ORGANISATION_MEMBERS : "approves membership"
     ORGANISATIONS ||--o{ ORGANISATION_DOCUMENTS : "submits"
     USERS ||--o{ ORGANISATION_DOCUMENTS : "uploads"
     USERS |o--o{ ORGANISATION_DOCUMENTS : "reviews"
     USERS ||--o{ LISTINGS : "donor creates"
     ORGANISATIONS |o--o{ LISTINGS : "hosts"
     USERS |o--o{ LISTINGS : "admin reviews"
+    LISTINGS |o--o| LISTINGS : "remainder re-listed from"
     LISTINGS ||--o{ LISTING_PHOTOS : "has"
     USERS ||--o{ LISTING_PHOTOS : "uploads"
     LISTINGS ||--o{ AI_ASSESSMENTS : "is assessed by"
@@ -312,7 +350,9 @@ erDiagram
     USERS ||--o{ CLAIMS : "recipient claims"
     ORGANISATIONS |o--o{ CLAIMS : "organisation attribution snapshot"
     MATCHES |o--o| CLAIMS : "leads to at most one"
+    USERS |o--o{ CLAIMS : "admin overrides (U17)"
     USERS ||--o{ NOTIFICATIONS : "receives"
+    NOTIFICATIONS ||--o| EMAIL_DELIVERIES : "tracks email delivery"
     USERS |o--o{ ACTIVITY_LOGS : "performs"
     USERS |o--o| PLATFORM_SETTINGS : "updates"
     USERS |o--o{ IMPACT_STATS : "owns informational"
@@ -325,104 +365,112 @@ erDiagram
 
 | # | Entity | Type | Primary key | Main purpose |
 | --- | --- | --- | --- | --- |
-| 1 | `auth_users` | Supabase-managed external table | `id` | Credentials and sessions. Never duplicated in `public`. |
-| 2 | `organisations` | table | `id` | Donor businesses and recipient NGOs/shelters, verification, location, soft deactivation. |
-| 3 | `users` | table | `id` (same as `auth.users.id`) | Profile, role, account status, organisation link, preferences. |
-| 4 | `organisation_documents` | table | `id` | Private verification documents for admin review. |
-| 5 | `listings` | table | `id` | Surplus food offer, safety evidence, pickup details, inventory counters, draft/publish gates. |
-| 6 | `listing_photos` | table | `id` | 0–3 private photos per listing (at least 1 required to publish). |
-| 7 | `ai_assessments` | table | `id` | Append-only history of rule/AI/admin risk assessments. |
-| 8 | `demands` | table | `id` | Verified recipient food requests. |
-| 9 | `matches` | table | `id` | Explainable donor–recipient suggestions with score and expiry. |
-| 10 | `claims` | table | `id` | Reservation hold, pickup token and handover record. |
-| 11 | `notifications` | table | `id` | Per-user in-app/email messages and read state. |
-| 12 | `activity_logs` | table | `id` | Append-only audit trail. |
-| 13 | `platform_settings` | table | `id` (always `1`) | Configurable safety, matching and impact parameters. |
-| 14 | `impact_stats` | **view** | none (derived) | Aggregated completed-claim impact per owner and month. |
+| 1 | `auth_users` | Supabase-managed external table | `id` | Credentials, **email** and sessions. Never duplicated in `public` (U11) |
+| 2 | `organisations` | table | `id` | Donor businesses and recipient NGOs/shelters; verification, location, soft deactivation |
+| 3 | `users` | table | `id` (same as `auth.users.id`) | Profile, role, account status, preferences. **No email column** (U11) |
+| 4 | `organisation_members` | table | `id` | Approved multi-organisation memberships with per-organisation roles (U7) |
+| 5 | `organisation_documents` | table | `id` | Private verification documents for admin review |
+| 6 | `listings` | table | `id` | Food offer, safety evidence, pickup details, inventory counters, draft/publish gates |
+| 7 | `listing_photos` | table | `id` | 0–3 private photos per listing (at least 1 required to publish) |
+| 8 | `ai_assessments` | table | `id` | Append-only rule/AI/admin risk assessment history |
+| 9 | `demands` | table | `id` | Recipient food requests; organisation optional (U18) |
+| 10 | `matches` | table | `id` | Explainable suggestions with score and expiry |
+| 11 | `claims` | table | `id` | Reservation hold, pickup token, handover record, collected quantity and weight |
+| 12 | `notifications` | table | `id` | Per-user in-app (primary) and email notifications (U12) |
+| 13 | `email_deliveries` | table | `id` | Email delivery status and retries, separate from notification records (U12) |
+| 14 | `activity_logs` | table | `id` | Append-only audit trail |
+| 15 | `platform_settings` | table | `id` (always `1`) | Configurable safety, matching, notification and impact parameters |
+| 16 | `impact_stats` | **view** | none (derived) | Aggregated completed-claim impact per owner and month (U4/U19) |
 
 ---
 
-## 4. Listing lifecycle and draft/publish relationships
+## 4. Listing lifecycle (U10) and draft/publish relationships
 
-### 4.1 Two gates
+### 4.1 Two gates, two status columns
 
-| Gate | Column | Meaning |
+| Concept | Column | Values / meaning |
 | --- | --- | --- |
-| Completeness | `submitted_at` | Set when the donor submits. From here, completeness and safety-field checks apply. |
-| Public availability | `published_at` | Set when the listing becomes discoverable. `NULL` for drafts and pending review. |
+| Completeness gate | `submitted_at` | Set when the donor submits; completeness checks apply from then |
+| Public availability gate | `published_at` | Set when an approved listing becomes public |
+| Listing lifecycle | `status` | `draft`, `published`, `expired`, `cancelled` |
+| Admin review | `review_status` | `pending`, `approved`, `rejected` |
 
-A **draft** has `status = 'draft'`, `submitted_at NULL`, `published_at NULL`, and may have null
-title/category/quantity/allergens/safety fields. A **pending-review** listing has
-`submitted_at` set, `published_at NULL`, and availability 0. An **available** listing has both
-gates passed and all publication checks satisfied.
-
-### 4.2 Listing status (proposed enum)
+Lifecycle and review never mix. Review decisions are additionally preserved in
+`activity_logs` (U10).
 
 ```text
-draft → pending_review → available → reserved → picked_up
-  │           │              │           │
-  │           └──────────────┴───────────┴──→ cancelled / expired
+draft ──submit──► review pending ──approve──► published ──safe time passes──► expired
+  ▲                    │                                        │
+  │                    │ reject (reason + reviewer + time)     │ donor/admin cancels
+  └──── edit & resubmit ┘                                        ▼
+                                                             cancelled
 ```
 
-- `draft`: incomplete, private to donor.
-- `pending_review`: submitted but not public; availability 0; admin decision required.
-- `available`: discoverable; has available quantity. A listing with a partial claim can remain
-  `available` while quantity remains.
-- `reserved`: no available quantity because active claims hold the remainder.
-- `picked_up`: all quantity has been collected or written off; terminal.
-- `expired`: safe time passed; terminal; never reactivated.
-- `cancelled`: donor/admin cancelled; terminal.
+- `draft`: incomplete allowed, private to the donor (U3).
+- submitted: still `draft` with `review_status = 'pending'`; completeness enforced.
+- `published`: public; discoverable only while approved, safe and quantity is available.
+- `expired`: terminal; set by the scheduler at `safe_until`; never reactivated.
+- `cancelled`: terminal; cancels any active claim, releases its hold, notifies.
 
-### 4.3 Listing relationships
+A published listing with an active claim keeps `status = 'published'`; the one-active-
+reservation rule (U1) prevents a second claim. A fully collected published listing keeps
+`available_quantity = 0` (undiscoverable) until expiry/cancellation — see §5.4 for the
+SRS UC-11 A1 remainder rule.
 
-- `users ||--o{ listings`: one accountable donor user; a donor has many listings.
-- `organisations |o--o{ listings`: optional attribution for a business/charity.
-- `listings ||--o{ listing_photos`: photos are child rows; a draft can have none.
-- `listings ||--o{ ai_assessments`: assessment history.
-- `listings ||--o{ matches`: suggestions for this listing.
-- `listings ||--o{ claims`: quantity holds and handovers.
+### 4.2 Listing relationships
 
-### 4.4 Invalid listings cannot be public
+- `users ||--o{ listings` — one accountable donor user (a donor may be an individual, U6/U18).
+- `organisations |o--o{ listings` — optional attribution for a business/charity.
+- `listings |o--o| listings` — remainder lineage: a listing created from the uncollected
+  remainder of a parent listing stores `parent_listing_id` (SRS UC-11 A1). Each listing has at
+  most one parent and at most one remainder child.
+- `listings ||--o{ listing_photos / ai_assessments / matches / claims` — child rows.
 
-Three protections:
+### 4.3 Invalid or unapproved listings cannot be public
 
-1. Generated `available_quantity` is 0 for draft, pending review, rejected, expired, cancelled
-   and picked-up listings.
-2. Conditional database checks reject `status = 'available'` without the publication gates,
-   safety declaration, review state and cold-chain evidence.
-3. The browse query and RLS only expose `status = 'available'` with available quantity and a
-   future `safe_until`.
+1. Generated `available_quantity` is 0 unless `status = 'published'` **and**
+   `review_status = 'approved'`.
+2. Conditional database checks reject `published` without `submitted_at`, `published_at`,
+   `review_status = 'approved'`, the safety declaration and cold-chain evidence (U3).
+3. RLS and the API expose only published, approved, safe listings to recipients; drafts are
+   owner/admin only (U20).
 
 ---
 
 ## 5. Key database constraints (summary)
 
-The full column-level rules are in `DATABASE_DATA_DICTIONARY.md`. The critical ones are:
+Full column-level rules are in `DATABASE_DATA_DICTIONARY.md`.
 
 | Constraint | Table | Rule |
 | --- | --- | --- |
 | `ck_listing_draft_gate` | `listings` | `status <> 'draft' OR (submitted_at IS NULL AND published_at IS NULL)` |
-| `ck_listing_quantities` | `listings` | counters `>= 0`; `quantity_total IS NULL OR quantity_total > 0`; when `quantity_total IS NULL` both counters must be 0; `reserved + collected <= total` when total is present |
+| `ck_listing_quantities` | `listings` | counters `>= 0`; `quantity_total IS NULL OR quantity_total > 0`; when total is null both counters are 0; `reserved + collected <= total` when total is present |
 | `ck_listing_submitted_required` | `listings` | when `submitted_at IS NOT NULL`: title/category/quantity/unit/storage/safe window/pickup window/address present; allergens declared; safety declaration true |
-| `ck_listing_safe_window` | `listings` | when both are present: `prepared_at < safe_until`; `rule_safe_until >= prepared_at`; `safe_until <= rule_safe_until` |
-| `ck_listing_pickup_window` | `listings` | when both are present: `pickup_start < pickup_end`; `pickup_end <= safe_until` when safe time is present |
-| `ck_listing_cold_chain` | `listings` | a listing cannot be `available`, `reserved` or `picked_up` with `refrigerated`/`frozen` storage unless temperature and checked time are present |
+| `ck_listing_safe_window` | `listings` | when present: `prepared_at < safe_until`; `rule_safe_until >= prepared_at`; `safe_until <= rule_safe_until` |
+| `ck_listing_pickup_window` | `listings` | when present: `pickup_start < pickup_end`; `pickup_end <= safe_until` |
+| `ck_listing_cold_chain` | `listings` | a listing cannot be `published` with `refrigerated`/`frozen` storage unless temperature and checked time are present (U3) |
 | `ck_listing_temp_pair` | `listings` | temperature value and checked time are both null or both set |
 | `ck_listing_allergens` | `listings` | `submitted_at IS NULL OR cardinality(allergens) >= 1`; `{"None"}` is valid |
-| `ck_listing_publish` | `listings` | `status <> 'available' OR (submitted_at IS NOT NULL AND published_at IS NOT NULL AND review_status IN ('approved','not_required') AND food_safety_declared)` |
-| `ck_listing_pending_review` | `listings` | `status <> 'pending_review' OR (review_status = 'pending' AND submitted_at IS NOT NULL)` |
-| `ck_listing_rejected` | `listings` | `review_status <> 'rejected' OR (rejection_reason IS NOT NULL AND status = 'cancelled')` |
+| `ck_listing_publish` | `listings` | `status <> 'published' OR (review_status = 'approved' AND submitted_at IS NOT NULL AND published_at IS NOT NULL AND food_safety_declared)` (U10) |
+| `ck_listing_review_pending` | `listings` | `review_status <> 'pending' OR (submitted_at IS NOT NULL AND published_at IS NULL)` |
+| `ck_listing_rejected` | `listings` | `review_status <> 'rejected' OR (rejection_reason IS NOT NULL AND reviewed_by_user_id IS NOT NULL AND reviewed_at IS NOT NULL AND status = 'draft')` (U10) |
 | `ck_listing_cancelled` | `listings` | `status <> 'cancelled' OR (cancelled_at IS NOT NULL AND cancellation_reason IS NOT NULL)` |
-| `available_quantity` | `listings` | Generated: 0 for draft/pending/rejected/expired/cancelled/picked up, else `total - reserved - collected` |
-| `ck_claim_quantity` | `claims` | `quantity_reserved > 0`; `quantity_collected` null or `0 < collected <= reserved` |
-| `ck_claim_completion` | `claims` | `completed` requires `quantity_collected > 0`, `completed_at`, both confirmations |
+| `ck_listing_parent` | `listings` | `parent_listing_id IS NULL OR parent_listing_id <> id` |
+| `available_quantity` | `listings` | Generated: 0 unless `published` and review-approved, else `total - reserved - collected` |
+| `ck_claim_quantity` | `claims` | `quantity_reserved > 0`; `quantity_collected` null or `0 < collected <= reserved` (U9) |
+| `ck_claim_completion` | `claims` | `completed` requires `quantity_collected > 0`, `collected_at`, both confirmations (U9) |
 | `ck_claim_cancelled` | `claims` | `cancelled` requires `cancelled_at` and reason |
-| `ck_claim_pickup_code` | `claims` | hash length, issue/expiry ordering, used time not after expiry when both exist |
+| `ck_claim_pickup_code` | `claims` | keyed-hash length, issue/expiry ordering, used time not after expiry (U16) |
+| `ck_claim_override` | `claims` | override columns are all null or all set, reason mandatory (U17) |
 | `uq_claim_pickup_code_hash` | `claims` | pickup hash unique when not null |
 | `uq_claim_match` | `claims` | one claim per match when `match_id` is present |
-| `ck_match_score` | `matches` | `score BETWEEN 0 AND 100`; service recommends `>= 50` |
+| `uq_active_claim_listing` | `claims` | **one active claim per listing** (U1) |
+| `ck_match_score` | `matches` | `score BETWEEN 0 AND 100`; service suggests `>= 50` |
 | `uq_current_assessment` | `ai_assessments` | one `is_current` row per listing |
-| `uq_suggested_match` | `matches` | one `suggested` match per listing at a time |
+| `uq_suggested_match` | `matches` | one `suggested` match per listing at a time (U15) |
+| `uq_member` | `organisation_members` | one membership row per (user, organisation) |
+| `ck_member_decision` | `organisation_members` | decided/active/left states require their decision timestamps and approver |
+| `ck_email_delivery` | `email_deliveries` | status-specific timestamp rules (U12) |
 | `ck_notification_read` | `notifications` | `is_read = (read_at IS NOT NULL)` |
 | `ck_settings_single_row` | `platform_settings` | `id = 1` |
 
@@ -431,124 +479,118 @@ The full column-level rules are in `DATABASE_DATA_DICTIONARY.md`. The critical o
 ```text
 available_quantity =
   CASE
-    WHEN status IN ('draft', 'pending_review', 'expired', 'cancelled', 'picked_up')
-      OR review_status = 'rejected'
+    WHEN status <> 'published' OR review_status <> 'approved'
       THEN 0
     ELSE COALESCE(quantity_total, 0) - reserved_quantity - collected_quantity
   END
 ```
 
-This formula implements UML BR-05 and prevents negative or double-counted stock. It is a
-**generated column**: no client, service or admin may write it.
+The quantity checks guarantee this cannot go negative. It is a **generated column**: no
+client, service or admin may write it.
 
-### 5.2 Reservation transaction (implementation rule, not a migration)
+### 5.2 Reservation creation (implementation rule, not a migration)
 
 ```text
 BEGIN;
-  SELECT id, quantity_total, reserved_quantity, collected_quantity,
-         status, review_status, safe_until, pickup_end
-    FROM listings
-   WHERE id = :listing_id
-     FOR UPDATE;
+  SELECT * FROM listings WHERE id = :listing_id FOR UPDATE;
 
-  -- service checks:
-  --   status = 'available', review not rejected, safe_until > now()
+  -- service checks (U1/U8/U18):
+  --   status = 'published', review approved, safe_until > now()
   --   requested quantity > 0 and <= available_quantity
-  --   recipient verified and active
-  --   active claims for recipient < max_active_claims
+  --   recipient eligible (individual or approved member context)
+  --   NO active claim exists for this listing (one active reservation rule)
   --   match, if supplied, is suggested and owned by this recipient
 
   UPDATE listings
-     SET reserved_quantity = reserved_quantity + :qty,
-         updated_at = now()
+     SET reserved_quantity = reserved_quantity + :qty, updated_at = now()
    WHERE id = :listing_id;
 
   INSERT INTO claims (listing_id, recipient_user_id, recipient_organisation_id,
                       donor_organisation_id, recipient_organisation_name,
                       donor_organisation_name, match_id, quantity_reserved,
                       status, pickup_code_hash, pickup_code_issued_at,
-                      pickup_code_expires_at, expires_at)
+                      pickup_code_expires_at, reserved_at, expires_at)
   VALUES (:listing_id, :recipient_user_id, :recipient_org_id,
           :donor_org_id, :recipient_org_name, :donor_org_name, :match_id, :qty,
           'provisional', :code_hash, now(), now() + :hold_interval,
-          now() + :hold_interval);
+          now(), now() + :hold_interval);
 
   UPDATE matches SET status = 'accepted', responded_at = now()
    WHERE id = :match_id AND status = 'suggested';
 COMMIT;
 ```
 
-The row lock is what stops two recipients from taking the same quantity. The service returns
-HTTP 409 on a lost race, not a generic 500. `CHECK` constraints are the backstop.
+The listing row lock serializes competing requests; the partial unique index
+`uq_active_claim_listing` is the structural guarantee that **only one active reservation can
+exist**. A losing concurrent request receives HTTP 409, never a partial hold (U1).
 
-### 5.3 Cancel/expire release rule
+Confirmation (U2) is a guarded `provisional → reserved` transition that only extends
+`expires_at` to `pickup_end + pickup_grace_minutes`; it creates no claim and changes no
+counter.
+
+### 5.3 Cancel/expire release — exactly once (U1)
 
 ```text
 BEGIN;
   SELECT * FROM listings WHERE id = :listing_id FOR UPDATE;
-
   UPDATE claims
-     SET status = :terminal_status,          -- cancelled or expired
-         cancelled_at = CASE WHEN :terminal_status = 'cancelled' THEN now() ELSE cancelled_at END,
-         cancellation_reason = :reason,
+     SET status = :terminal_status,           -- cancelled or expired
+         cancelled_at = ..., cancellation_reason = ...,
          pickup_code_expires_at = now()
    WHERE id = :claim_id
      AND status IN ('provisional','reserved','on_the_way','awaiting_confirmation')
   RETURNING quantity_reserved;
 
-  -- ONLY if the guarded UPDATE returned a row:
+  -- ONLY if a row was returned:
   UPDATE listings
-     SET reserved_quantity = reserved_quantity - :quantity_reserved,
-         updated_at = now()
+     SET reserved_quantity = reserved_quantity - :quantity_reserved, updated_at = now()
    WHERE id = :listing_id;
 COMMIT;
 ```
 
-A repeated cancel/expiry matches zero rows and changes nothing. A completed claim is never in
-the allowed status set. This is the exactly-once release rule.
+A repeated cancel/expiry matches zero rows and changes nothing. Completed claims are never in
+the allowed set. The expiry worker uses `FOR UPDATE SKIP LOCKED`.
 
-### 5.4 Completion rule
+### 5.4 Completion and the SRS UC-11 A1 remainder (U9, SRS-derived)
 
 ```text
 BEGIN;
   SELECT * FROM listings WHERE id = :listing_id FOR UPDATE;
   SELECT * FROM claims WHERE id = :claim_id FOR UPDATE;
 
-  -- require active claim, both confirmations, valid used pickup token,
-  -- 0 < collected <= reserved
-
+  -- require active claim, both confirmations, verified pickup token
+  --   (or an audited admin override, U17), 0 < collected <= reserved
   UPDATE claims
-     SET status = 'completed',
-         completed_at = now(),
+     SET status = 'completed', collected_at = now(),
          quantity_collected = :collected,
-         collected_weight_kg = :known_weight_or_null,
-         pickup_code_used_at = COALESCE(pickup_code_used_at, now())
+         collected_weight_kg = :known_weight_or_null, ...
    WHERE id = :claim_id
      AND status IN ('provisional','reserved','on_the_way','awaiting_confirmation')
   RETURNING quantity_reserved;
 
-  -- ONLY if the guarded UPDATE returned a row:
+  -- ONLY if a row was returned:
   UPDATE listings
      SET reserved_quantity = reserved_quantity - :quantity_reserved,
-         collected_quantity = collected_quantity + :collected,
-         updated_at = now()
+         collected_quantity = collected_quantity + :collected, ...
    WHERE id = :listing_id;
 
-  -- if no active claim remains and availability is 0: status = 'picked_up'
-  -- if remainder is safe: status = 'available'
-  -- if remainder is no longer safe: status = 'expired'
+  -- remainder = quantity_reserved - quantity_collected
+  -- IF remainder > 0 AND safe_until > now():
+  --    create a NEW listing (SRS UC-11 A1): same food/safety/pickup data,
+  --    quantity_total = remainder, parent_listing_id = original, status = 'published',
+  --    review inherited from the approved original (TQ2);
+  --    close the original listing (proposed: status = 'cancelled',
+  --    cancellation_reason = 'remainder re-listed', TQ1);
+  -- ELSE: the original listing keeps available_quantity = 0 until expiry/cancellation.
 COMMIT;
 ```
 
-The remainder (`quantity_reserved - quantity_collected`) returns to availability automatically.
-SRS UC-11 A1 literally says the rest becomes a **new** Available listing; using the same
-listing is a proposed simplification (U13). Either way, the quantity must not be lost.
+The remainder is released **exactly once** (U1). Creating a new listing is the SRS UC-11 A1
+requirement; it is an SRS-derived requirement, **not** decision U13 (which covers
+organisation history only). Open implementation details are TQ1/TQ2 in the decisions
+document.
 
-### 5.5 Impact view (conceptual definition)
-
-The view uses a nullable `claims.collected_weight_kg` snapshot so later listing edits cannot
-rewrite history. It counts every completed claim and only uses known weights for kilograms and
-meals.
+### 5.5 Impact view (conceptual definition, U4/U14/U19)
 
 ```sql
 WITH completed AS (
@@ -557,15 +599,15 @@ WITH completed AS (
     c.recipient_user_id,
     c.recipient_organisation_id,
     l.donor_user_id,
-    l.organisation_id AS donor_organisation_id,
-    date_trunc('month', c.completed_at)::date AS period_month,
+    c.donor_organisation_id,
+    date_trunc('month', c.collected_at)::date AS period_month,
     c.collected_weight_kg,
     ps.kg_per_meal
   FROM claims c
   JOIN listings l ON l.id = c.listing_id
   CROSS JOIN platform_settings ps
   WHERE c.status = 'completed'
-    AND c.completed_at IS NOT NULL
+    AND c.collected_at IS NOT NULL
     AND ps.id = 1
 ),
 owners AS (
@@ -596,70 +638,69 @@ FROM owners
 GROUP BY owner_side, owner_user_id, owner_organisation_id, period_month;
 ```
 
-**Rules:**
+**Rules (U4/U14/U19):**
 
-- `pickups` counts every completed claim, including unknown weight.
-- `kg_rescued` sums only non-null weights; it is null when all weights in the group are unknown.
-- `meals_saved` is null when there is no valid kg value.
-- Each claim appears once per owner side. Platform totals must query `claims` directly, not sum
-  donor and recipient rows.
+- Only `status = 'completed'` claims with `collected_at` count; cancelled and expired claims
+  are excluded.
+- `pickups` counts every completed claim, **including unknown weight**.
+- `kg_rescued` sums only known `claims.collected_weight_kg`; the original listing weight is
+  never a substitute for actual collected weight.
+- `meals_saved` is null when the group has no known weight.
+- Each claim appears once per owner side; platform totals query `claims` directly, never the
+  sum of donor + recipient rows.
 - No join to `matches` or `demands`, so no row multiplication.
-- A materialized view may replace this later; it must refresh from the same definition.
+- Materialized view / caching only if performance later requires it (U19).
 
-This SQL is illustrative only; it is not executed in Phase 02.1. See decisions U4 and U14.
+This SQL is illustrative; it is not executed in this phase.
 
 ---
 
-## 6. Matching and claim separation
+## 6. Matching and claim separation (U8/U15)
 
 | Concept | Table | Meaning | Quantity effect |
 | --- | --- | --- | --- |
-| Suggestion | `matches` | The matching service recommends a listing to a recipient, with score, route and expiry | None |
+| Suggestion | `matches` | The matching service recommends a listing, with score, route and expiry | None — **AI never reserves** |
 | Commitment | `claims` | The recipient holds a quantity and receives a pickup token | Reserves quantity |
 
-- A listing has at most one **active suggested** match at a time (SRS UC-08), enforced by a
-  partial unique index on `matches(listing_id) WHERE status = 'suggested'`.
-- A listing can have many historical matches (declined/expired/accepted) over time.
-- A recipient can receive many suggestions across listings.
-- A claim may be direct (`match_id NULL`) or from a match. `claims.match_id` is unique when
-  present, so one match leads to at most one claim.
-- A match expires; a new match may replace it only after the old one leaves `suggested`.
-- `matches` and `claims` are not merged. A suggestion must never reserve stock, and a claim must
-  not be used as an audit log of declined suggestions.
+- One **active suggested** match per listing (U15), enforced by
+  `UNIQUE (listing_id) WHERE status = 'suggested'`.
+- Rejected/expired/invalid suggestions can be replaced; previous suggestions stay in history.
+- A claim may be direct (`match_id NULL`) or from a match; one match leads to at most one
+  claim (`claims.match_id` unique).
+- Both paths use the same claim workflow and U1 concurrency rules; the backend rechecks
+  availability before every reservation.
 
 ---
 
-## 7. Organisation membership and history
+## 7. Organisation membership and history (U7/U13/U18)
 
-### 7.1 Proposed v1 model (Option A)
+### 7.1 Membership model
 
 ```text
-organisations |o--o{ users
+users ||--o{ organisation_members }o--|| organisations
 ```
 
-- A user has **at most one** organisation (`users.organisation_id`, nullable).
-- An organisation has **many** users (staff/volunteers).
-- Donors may be individuals; recipients need a verified organisation for claim/demand actions.
-- This is a proposed extension of the SRS's singular `Organisation.user id` and needs approval
-  (U7). Option B would add `organisation_members` and remove `users.organisation_id`.
+- One user may belong to **multiple** organisations; each membership row carries its own role
+  and status (U7).
+- Membership requires approval (`pending → active`, or `rejected`); approver and decision
+  time are recorded; a member can be `suspended` or `left`.
+- Organisation verification is separate from membership approval.
+- Individuals can donate and receive **without any membership** (U18); `users` has no
+  organisation column.
 
-### 7.2 Historical attribution
+### 7.2 Historical attribution (U13 — organisation history only)
 
-- `claims.recipient_organisation_id` and `claims.donor_organisation_id` are nullable FKs with
-  `ON DELETE RESTRICT`.
-- `claims.recipient_organisation_name` and `claims.donor_organisation_name` are display
-  snapshots taken when the claim is created. They preserve attribution if an organisation is
-  renamed or deactivated.
-- `organisations.deactivated_at` marks soft deletion. Deactivated organisations remain readable
-  for history but cannot be used for new listings/demands/claims.
-- No organisation with claims, listings, demands, users or documents is hard-deleted.
-- `claims.listing_id`, `claims.recipient_user_id` and `claims.match_id` are `RESTRICT`; completed
-  history cannot disappear.
-- Users are deactivated/anonymised rather than hard-deleted when they have history.
+- `claims.recipient_organisation_id` / `claims.donor_organisation_id` are nullable FKs with
+  `ON DELETE RESTRICT` (nullable for individual recipients, U18).
+- `claims.recipient_organisation_name` / `claims.donor_organisation_name` are display
+  snapshots taken at claim creation; they never change automatically after a rename.
+- Organisations are soft-deactivated (`deactivated_at`), never hard-deleted with history.
+- Organisation changes and deactivations are recorded in `activity_logs`.
+- **U13 does not govern remaining-quantity re-listing**; that is SRS UC-11 A1 (§5.4).
 
 ### 7.3 Impact ownership
 
-- Donor impact rows use `listings.donor_user_id` and `listings.organisation_id`.
+- Donor impact rows use `listings.donor_user_id` and the claim's donor organisation snapshot.
 - Recipient impact rows use `claims.recipient_user_id` and
   `claims.recipient_organisation_id`.
 - The view's relationships to `users` and `organisations` are informational, not foreign keys.
@@ -670,19 +711,22 @@ organisations |o--o{ users
 
 | SRS area | Covered by | Notes |
 | --- | --- | --- |
-| User registration, roles, profiles | `users`, `auth_users` | Three roles; no custom password storage |
-| Organisation registration and verification | `organisations`, `organisation_documents` | Document review, rejection reason, soft deactivation |
-| Food listing and photos | `listings`, `listing_photos` | Draft/publish gates; private photo storage; max 3 |
-| Food safety and AI risk | `listings`, `ai_assessments` | Rule limit, AI history, confidence |
-| Browse and search | `listings` + indexes | Status, category, safe window, location |
-| Demand | `demands` | 24-hour default expiry; dietary needs/transport |
-| AI matching | `matches` | Score, breakdown, distance, ETA, expiry, decline reason |
-| Reservation and collection | `claims` | Pickup token, both confirmations, collected quantity, weight snapshot |
-| Notifications | `notifications` | Per-user, read/unread, email/in-app |
-| Admin moderation and audit | `activity_logs`, review columns | Append-only history |
-| Impact reporting | `impact_stats` view | All completed claims counted; unknown weight reported |
-| Platform configuration | `platform_settings` | kg per meal, matching limits, hold/grace/photo limits |
-| Security and privacy | RLS + private storage + `auth_users` | No plaintext secrets in `public` |
+| User registration, roles, profiles | `users`, `auth_users` | Three roles; email only in Auth (U11) |
+| Organisation registration and verification | `organisations`, `organisation_documents` | Review, rejection reason, soft deactivation |
+| Multi-organisation membership | `organisation_members` | Approved U7 |
+| Individual recipients | `users`, `claims`, `demands` | No organisation required (U18) |
+| Food listing and photos | `listings`, `listing_photos` | Draft/publish gates; private photos; max 3 |
+| Food safety and AI risk | `listings`, `ai_assessments` | Rule limit; AI may only shorten (U3) |
+| Browse and search | `listings` + indexes | Published + approved + safe + available |
+| Demand | `demands` | 24-hour expiry; organisation optional |
+| AI matching | `matches` | One active suggestion; history; never auto-reserves |
+| Reservation and collection | `claims` | One active reservation; 15-min hold; pickup token; `collected_at` (U1/U2/U9/U16) |
+| Remaining food re-listing | `listings.parent_listing_id` | SRS UC-11 A1 new-listing behaviour preserved |
+| Notifications | `notifications`, `email_deliveries` | In-app primary; email tracked separately (U12) |
+| Admin moderation and audit | `activity_logs`, review and override columns | Append-only; overrides audited (U17) |
+| Impact reporting | `impact_stats` view | All completed pickups counted (U4/U19) |
+| Platform configuration | `platform_settings` | Safety, matching, hold, retry limits |
+| Security and privacy | user-based RLS + private storage | JWT identity; no service-role user path (U20) |
 
 ---
 
@@ -690,15 +734,15 @@ organisations |o--o{ users
 
 | UML rule | Where it lives in the ERD |
 | --- | --- |
-| BR-01 safe-until after preparation | `listings.ck_listing_safe_window`; submission gate |
-| BR-02 temperature evidence for cold food | `listings.ck_listing_cold_chain`; pending-review path |
+| BR-01 safe-until after preparation | `ck_listing_safe_window`; submission gate |
+| BR-02 temperature evidence for cold food | `ck_listing_cold_chain` on `published`; drafts may lack it |
 | BR-03 allergens explicitly declared | `listings.allergens` + submission gate |
 | BR-04 at least one photo and safety declaration | `listing_photos` + `food_safety_declared` + publish service |
-| BR-05 flagged food has zero availability | generated `available_quantity` + `review_status` |
+| BR-05 flagged/unapproved food has zero availability | generated `available_quantity` + `review_status` |
 | BR-06 only verified available food is discoverable | browse query + generated availability |
-| Atomic reservation hold | row lock transaction in §5.2 |
-| Provisional hold then confirmation | `claims.status = provisional` → `reserved` |
-| `collectedQty <= reservedQty` | `claims.ck_claim_quantity` |
+| Atomic reservation hold | row-lock transaction in §5.2 |
+| Provisional hold then confirmation | `claims.status = provisional → reserved` (U2) |
+| `collectedQty <= reservedQty` | `claims.ck_claim_quantity` (U9) |
 | Completing a claim updates inventory and impact | §5.4 + `impact_stats` view |
 | Pending review queue and donor notification | `listings.review_status`, `notifications`, `activity_logs` |
 
@@ -706,37 +750,44 @@ organisations |o--o{ users
 
 ## 10. Deliberate omissions
 
-| Not modelled as a table | Why |
+| Not modelled | Why |
 | --- | --- |
-| `Donor`, `Recipient`, `Administrator` | They add no attributes beyond `users`; role column is enough |
-| `NotificationService`, `MatchingService`, `DonationService`, `ReservationService` | Behaviour, not data; implemented in application code |
-| Password, OTP, refresh token | Supabase Auth owns credentials and sessions |
-| Food category lookup | Fixed list for v1; see U3. Add a lookup table if admins must extend it |
-| Organisation membership roles | One organisation per user for v1; see U7. Option B would add a table |
-| Stored impact totals | Derived view to avoid drift; see U4 |
-| Chat/messages | Not in the SRS or UML scope |
-| Pickup code plaintext | Only a hash is stored; see §5 of the decisions document |
+| `Donor`, `Recipient`, `Administrator` tables | Role values on `users`; no extra attributes |
+| UML service classes | Behaviour, not data |
+| Password, OTP, refresh token, **email** | Supabase Auth owns credentials, sessions and email (U11) |
+| `users.organisation_id` | Superseded by `organisation_members` (U7) |
+| Food category lookup table | Fixed approved vocabulary (U3); add a lookup table only if admins must extend it |
+| Physical `impact_stats` table | Approved as a normal view (U4/U19) |
+| Historical address snapshots | Future scope beyond approved U13 (names only in V1) |
+| Chat/messages | Not in SRS/UML scope |
+| Pickup code plaintext | Only a keyed hash is stored (U16) |
 
 ---
 
-## 11. Approval points visible in this diagram
+## 11. Superseded vocabulary (traceability)
 
-The diagram depends on these team decisions (full list in `DATABASE_DESIGN_DECISIONS.md` §13):
+These Phase 02.1 values are **superseded** by the approved U10/U9 vocabulary and appear only
+for traceability:
 
-1. **U1** partial claims vs one active claim per listing.
-2. **U2** provisional claim state.
-3. **U3** final food-category list (the UI mixes food type and storage).
-4. **U4** impact as a view (deviates from the SRS "ImpactStat" table).
-5. **U5** weight conversion for non-kg units.
-6. **U6** organisation types.
-7. **U7** one organisation per user for v1.
-8. **U9** listing `picked_up` vs claim `completed` naming.
-9. **U13** organisation name snapshots and same-listing remainder.
-10. **U14** `collected_weight_kg` snapshot.
-11. **U16** hashed pickup token.
-12. **U18** recipient organisation requirement.
+| Superseded | Final |
+| --- | --- |
+| listing `pending_review` | `draft` + `review_status = 'pending'` |
+| listing `available` | `published` (approved, safe, quantity available) |
+| listing `reserved` | `published` while an active claim holds quantity |
+| listing `picked_up` | `published` with `available_quantity = 0` |
+| review `not_required` | superseded — every publication requires `approved` |
+| claim `completed_at` | renamed `collected_at` (U9) |
+| `users.email` | removed — Supabase Auth only (U11) |
+| `users.organisation_id` | removed — `organisation_members` (U7) |
 
-Until those are approved, this ERD is a **proposal**, not a frozen schema.
+---
+
+## 12. Approval state
+
+All twenty decisions U1–U20 are **formally approved** and are reflected in this diagram.
+Implementation-level open details (remainder close state, inherited review for remainder
+listings, member-role vocabulary) are tracked as technical questions TQ1–TQ3 in
+`DATABASE_DESIGN_DECISIONS.md` §21; no approval is invented for them.
 
 ---
 

@@ -1,11 +1,11 @@
 # ERD Review Checklist — Smart Food Waste Exchange Platform
 
-**Phase:** 02.1 — Database design correction (design only)
-**Purpose:** A practical approval checklist for the three-member team. It records what the
-documents now say; it does **not** approve implementation and does **not** create any database
-object.
+**Phase:** 02.2 — Final database design after team approval (documentation only)
+**Purpose:** Records the team's formal approval of decisions U1–U20 and the documentation
+validation performed in this phase. It does **not** approve or record any implementation:
+no migration, policy, endpoint or test exists yet.
 
-**Documents under review (after the Phase 02.1 correction)**
+**Documents under review (after the Phase 02.2 reconciliation)**
 
 - [x] `docs/Phase 2/DATABASE_DESIGN_DECISIONS.md` — Confirmed by document/design
 - [x] `docs/Phase 2/DATABASE_ERD.md` — Confirmed by document/design
@@ -16,499 +16,391 @@ object.
 
 | Mark | Status | Meaning |
 | --- | --- | --- |
-| `[x]` | **Confirmed by document/design** | The documents consistently state this. It is not a team approval. |
-| `[ ]` | **Needs team review** | A recommendation, assumption or open decision. The team must decide. |
+| `[x]` | **Confirmed by document/design** | The documents consistently state this. |
+| `[x]` | **Team-approved decision (U#)** | Formally approved by the team, 2 December 2026. |
+| `[ ]` | **Needs team review** | A remaining open technical question (TQ#). |
+| `[ ]` | **Future implementation task** | Pending work for a later, separately approved phase. |
 | `[ ]` | **Needs correction** | A defect remains. Do not start migrations. |
 
-**How to use this checklist:** read the item, open the referenced section, then tick only if the
-documents support it. Anything marked **REQUIRES TEAM APPROVAL** must be decided before
-migrations. Do not mark a recommendation approved just because the database workstream
-recommends it.
+**Distinguish carefully:**
+
+- **Team-approved design decisions** — U1–U20, approved 2 December 2026.
+- **Documentation validation completed in this phase** — structural checks listed in §17.
+- **Implementation work still pending** — §18; nothing there is done.
 
 ---
 
-## 1. SRS alignment
+## 1. Formal approval of decisions U1–U20
+
+All twenty decisions were formally reviewed and **approved** by the team on 2 December 2026.
+They are recorded as approved consistently in all four documents.
+
+| # | Approved decision | Team decision |
+| --- | --- | --- |
+| U1 | Partial claims; one active reservation per listing; 15-minute provisional hold; exactly-once, idempotent, concurrency-safe releases | ☑ Approved |
+| U2 | Provisional claim holds quantity immediately; confirmation moves to `reserved` without re-reserving | ☑ Approved |
+| U3 | Food categories separate from storage conditions; drafts may be incomplete; publication validates; AI never extends rule-based safe time | ☑ Approved |
+| U4 | Impact statistics from a normal database VIEW over completed claims | ☑ Approved |
+| U5 | Quantity + `quantity_unit` + optional `total_weight_kg`; controlled unit list; no automatic conversion to kg | ☑ Approved |
+| U6 | Organisation types `ngo, shelter, community, business, other` | ☑ Approved |
+| U7 | Multiple organisation memberships via `organisation_members` with per-organisation roles and approval | ☑ Approved |
+| U8 | Both direct claims (`match_id NULL`) and AI-recommended claims; AI never reserves automatically | ☑ Approved |
+| U9 | `completed` final claim status; collection time in `collected_at`; actual quantity in `quantity_collected` | ☑ Approved |
+| U10 | Listing statuses `draft/published/expired/cancelled` separate from review statuses `pending/approved/rejected` | ☑ Approved |
+| U11 | Email stored only in Supabase Auth; no duplicate in `public.users` | ☑ Approved |
+| U12 | In-app (primary) + email notifications; email delivery tracked separately with safe retries | ☑ Approved |
+| U13 | Historical organisation IDs and name snapshots on claims; `RESTRICT` deletion; soft deactivation — **organisation history only** | ☑ Approved |
+| U14 | Nullable `collected_weight_kg` on claims; actual collected weight, never guessed | ☑ Approved |
+| U15 | One active AI suggestion per listing; history preserved; AI never reserves | ☑ Approved |
+| U16 | Pickup code stored as a keyed hash only; single use; issue/expiry/used/attempt tracking | ☑ Approved |
+| U17 | Controlled administrator override with mandatory reason, actor and audit | ☑ Approved |
+| U18 | Both individuals and organisations can receive food; no forced organisation membership | ☑ Approved |
+| U19 | Confirms U4: normal VIEW for V1; no physical `impact_stats` table | ☑ Approved |
+| U20 | User-based RLS with JWT identity; FastAPI authorization; service role never the user path | ☑ Approved |
+
+**Superseded recommendations removed:** one-organisation-per-user, organisation-only
+recipients, deny-all RLS with service-role user access, `not_required` review status,
+`pending_review/available/reserved/picked_up` listing statuses, `users.email`, and the U13
+label on remaining-quantity behaviour.
+
+---
+
+## 2. SRS alignment
 
 - [x] User registration, login and role rules match SRS §3.5. — Confirmed by document/design
 - [x] Organisation verification and document review match UC-01/UC-02. — Confirmed by document/design
-- [x] Listing creation, safety evidence and review match UC-03/UC-04. — Confirmed by document/design
+- [x] Listing creation, safety evidence and review match UC-03/UC-04, with the approved U10
+      approval-before-publication rule recorded as a supersession of the SRS automatic-publish
+      path. — Team-approved decision (U10) + traceability note
 - [x] Browse, reservation and collection match UC-07/UC-09/UC-11. — Confirmed by document/design
 - [x] Demand posting and 24-hour expiry match UC-06. — Confirmed by document/design
 - [x] Matching score, distance, urgency and 10–15 minute expiry match UC-08. — Confirmed by document/design
 - [x] Notification read/unread and 30-day retention match UC-12. — Confirmed by document/design
 - [x] Impact reporting matches UC-13 and counts only confirmed pickups. — Confirmed by document/design
 - [x] Admin moderation and audit match UC-14/UC-15. — Confirmed by document/design
-- [x] The ten SRS §4.5 entities are accounted for. — Confirmed by document/design
-- [ ] The SRS requirement that a **partial collection remainder becomes a new Available listing**
-      (UC-11 A1) is reconciled with the proposed same-listing remainder. — Needs team review (U13)
-- [ ] The SRS "ImpactStat" entity is accepted as a read-only reporting view rather than a
-      physical table. — Needs team review (U4/U19)
-- [ ] The SRS singular `Organisation.user id` is accepted as "many users per organisation,
-      one organisation per user" for v1. — Needs team review (U7)
-- [ ] The SRS requirement that recipients are organisations (not individuals) is confirmed for
-      the claim/demand flow. — Needs team review (U18)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] The SRS §4.5 entities are accounted for. — Confirmed by document/design
+- [x] SRS UC-11 A1 remainder behaviour (new Available listing) is preserved and labelled as an
+      **SRS-derived requirement**, not as U13. — Confirmed by document/design
+- [x] Individual recipients without organisations are supported per U18. — Team-approved decision (U18)
+- [ ] Remainder-listing implementation details (close state, inherited review) are confirmed
+      by the team. — Needs team review (TQ1/TQ2)
 
 ---
 
-## 2. UML alignment
+## 3. UML alignment
 
 - [x] `User` maps to `users`; Donor/Recipient/Administrator are role values. — Confirmed by document/design
-- [x] `Donation` maps to `listings`; the UI may keep the word "donation". — Confirmed by document/design
-- [x] `FoodPhoto` maps to `listing_photos`. — Confirmed by document/design
-- [x] `Reservation` maps to `claims`; the UI may keep "reservation". — Confirmed by document/design
-- [x] `Notification` maps to `notifications`. — Confirmed by document/design
-- [x] `ActivityLog` maps to `activity_logs`. — Confirmed by document/design
+- [x] `Donation` maps to `listings`; `FoodPhoto` maps to `listing_photos`;
+      `Reservation` maps to `claims`; `Notification` and `ActivityLog` map to their tables. — Confirmed by document/design
 - [x] Service classes are application code, not tables. — Confirmed by document/design
-- [x] UML BR-01…BR-06 traceability is present in the ERD and decisions documents. — Confirmed by document/design
-- [x] The UML's provisional-reservation sequence is represented. — Confirmed by document/design
-- [ ] The provisional state itself is approved for v1. — Needs team review (U2)
-- [ ] The UML "insufficient evidence → pending review with quantity 0" path is approved as the
-      chosen behaviour for missing cold-chain evidence (vs. blocking the submit). — Needs team review
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] UML BR-01…BR-06 traceability is present. — Confirmed by document/design
+- [x] The UML's provisional-reservation sequence is the approved U2 flow. — Team-approved decision (U2)
+- [x] `collectedQty ≤ reservedQty` is enforced (`ck_claim_quantity`). — Confirmed by document/design
 
 ---
 
-## 3. Entity and relationship completeness
+## 4. Entity and relationship completeness
 
-- [x] All 12 proposed tables are listed: `organisations`, `users`, `organisation_documents`,
-      `listings`, `listing_photos`, `ai_assessments`, `demands`, `matches`, `claims`,
-      `notifications`, `activity_logs`, `platform_settings`. — Confirmed by document/design
-- [x] `impact_stats` is documented as a **view**, not a stored table. — Confirmed by document/design
-- [x] `auth.users` is the only credential store; no password column exists in `public`. — Confirmed by document/design
-- [x] Every entity in the ERD appears in the data dictionary. — Confirmed by document/design
-- [x] No orphaned entity exists in the ERD. — Confirmed by document/design
-- [x] No many-to-many relationship is missing a join table. — Confirmed by document/design
-- [x] `matches` and `claims` are separate entities with different purposes. — Confirmed by document/design
-- [x] A listing can have multiple photos and multiple assessments. — Confirmed by document/design
-- [x] A listing has exactly one accountable donor user and an optional organisation. — Confirmed by document/design
-- [x] A claim has exactly one listing and one recipient user. — Confirmed by document/design
-- [x] A claim may be direct or from a match; `match_id` is nullable and unique. — Confirmed by document/design
-- [x] A match has one listing and one recipient, with an optional demand. — Confirmed by document/design
-- [x] A demand belongs to one recipient user and an optional organisation. — Confirmed by document/design
-- [x] A notification belongs to exactly one user. — Confirmed by document/design
-- [x] Activity log actors may be null for system jobs. — Confirmed by document/design
-- [ ] `organisation_members` (Option B) is not needed for v1. — Needs team review (U7)
-- [ ] One active suggested match per listing is the intended rule. — Needs team review (U15)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] All 14 proposed tables are listed: `organisations`, `users`, `organisation_members`,
+      `organisation_documents`, `listings`, `listing_photos`, `ai_assessments`, `demands`,
+      `matches`, `claims`, `notifications`, `email_deliveries`, `activity_logs`,
+      `platform_settings`. — Confirmed by document/design
+- [x] `impact_stats` is documented as a **view**, not a table (U4/U19). — Team-approved decision (U4/U19)
+- [x] `email_deliveries` is documented as the technical-design consequence of approved U12. — Confirmed by document/design
+- [x] `auth.users` is the only credential **and email** store (U11). — Team-approved decision (U11)
+- [x] Every entity in the ERD appears in the data dictionary (script check). — Confirmed by document/design
+- [x] Every dictionary foreign key appears in the ERD as a relationship or documented FK. — Confirmed by document/design
+- [x] `organisation_members` exists and represents multiple memberships per user with
+      per-organisation roles and approval (U7). — Team-approved decision (U7)
+- [x] Individual recipients with no organisation are supported (U18); recipient organisation
+      references are nullable. — Team-approved decision (U18)
+- [x] Claims keep organisation IDs and name snapshots (U13). — Team-approved decision (U13)
+- [x] `listings.parent_listing_id` represents the SRS UC-11 A1 remainder lineage. — Confirmed by document/design
+- [x] `matches` and `claims` are separate; AI never reserves (U8/U15). — Team-approved decision (U8/U15)
+- [x] No many-to-many relationship is missing a join table (memberships use
+      `organisation_members`). — Confirmed by document/design
+- [x] No orphaned entity exists in the ERD (script check). — Confirmed by document/design
 
 ---
 
-## 4. Primary and foreign keys
+## 5. Primary and foreign keys
 
 - [x] Every table has a primary key. — Confirmed by document/design
-- [x] UUID primary keys are used for all tables except `platform_settings` (`smallint`). — Confirmed by document/design
-- [x] Every foreign key references an existing table and column. — Confirmed by document/design
-- [x] `users.id` is the same UUID as `auth.users.id`. — Confirmed by document/design
+- [x] `users.id` is the same UUID as `auth.users.id`, `ON DELETE RESTRICT`. — Confirmed by document/design
+- [x] Every foreign key references an existing table and column (script check, 0 bad). — Confirmed by document/design
+- [x] `organisation_members` has correct FKs to `users` and `organisations` with `RESTRICT`. — Confirmed by document/design
+- [x] Reviewer/verifier FKs that a `CHECK` requires use `RESTRICT` (verified_by,
+      deactivated_by, reviewed_by, assessed_by, decided_by). — Confirmed by document/design
 - [x] `claims.match_id` and `claims.pickup_code_hash` uniqueness is correct. — Confirmed by document/design
-- [x] One current AI assessment per listing is enforced by a partial unique index. — Confirmed by document/design
-- [x] One suggested match per listing is enforced by a partial unique index. — Confirmed by document/design
-- [x] `claims.recipient_organisation_id` and `claims.donor_organisation_id` use `RESTRICT`. — Confirmed by document/design
-- [x] `claims.listing_id`, `claims.recipient_user_id` and `claims.match_id` use `RESTRICT`. — Confirmed by document/design
-- [x] `listing_photos` and `ai_assessments` cascade from a deleted draft/listing. — Confirmed by document/design
-- [x] `notifications` cascade from user deletion; business history does not. — Confirmed by document/design
-- [x] Circular FKs (`users.organisation_id` ↔ `organisations.verified_by_user_id`) are understood
-      as a migration detail. — Confirmed by document/design
-- [x] Reviewer/verifier foreign keys that a `CHECK` requires use `RESTRICT`, so removing an admin
-      cannot invalidate a completed review, verification or deactivation. — Confirmed by document/design
-- [ ] No FK relies on a column that a client can edit freely. — Needs team review (service/RLS implementation)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] One current AI assessment per listing (partial unique index). — Confirmed by document/design
+- [x] One suggested match per listing (partial unique index, U15). — Team-approved decision (U15)
+- [x] **One active claim per listing** (partial unique index, U1). — Team-approved decision (U1)
+- [x] Historical FKs (`claims.listing_id/recipient_user_id/match_id`, organisation snapshots,
+      `listings.parent_listing_id`) use `RESTRICT`. — Confirmed by document/design
+- [x] `listing_photos` and `ai_assessments` cascade from a deleted listing; `notifications`
+      and `email_deliveries` cascade from their parents. — Confirmed by document/design
+- [x] `users` has **no email column** (U11) and **no organisation column** (U7). — Team-approved decisions (U7/U11)
 
 ---
 
-## 5. Constraint correctness
+## 6. Status vocabulary (U10/U9)
 
-- [x] Availability is a generated column, never hand-edited. — Confirmed by document/design
-- [x] `reserved_quantity >= 0`, `collected_quantity >= 0`. — Confirmed by document/design
-- [x] `reserved_quantity + collected_quantity <= quantity_total` when total is present. — Confirmed by document/design
-- [x] A listing with `quantity_total IS NULL` must have zero reserved and collected counters. — Confirmed by document/design
-- [x] `quantity_collected <= quantity_reserved`. — Confirmed by document/design
-- [x] Pending review, rejected, expired, cancelled and picked-up listings return zero
-      availability. — Confirmed by document/design
-- [x] `safe_until > prepared_at` when both are present. — Confirmed by document/design
-- [x] `safe_until <= rule_safe_until` when both are present. — Confirmed by document/design
-- [x] Pickup window cannot end after `safe_until`. — Confirmed by document/design
-- [x] Temperature value and checked timestamp are stored together or both null. — Confirmed by document/design
-- [x] Cold-chain evidence is required for every published state (`available`, `reserved`,
-      `picked_up`), not only `available`. — Confirmed by document/design
-- [x] The rule-based limit and final safe time are both stored. — Confirmed by document/design
-- [x] AI may shorten, never extend, the rule-based safe time. — Confirmed by document/design
-- [x] Risk 67–100 blocks publication / requires review. — Confirmed by document/design
-- [x] Expired food cannot be reactivated. — Confirmed by document/design
-- [ ] The exact `CHECK` expressions are reviewed against PostgreSQL syntax before migration. — Needs team review
-- [ ] The nullable draft fields and the `submitted_at` gate are approved as the draft model. — Needs team review
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] Listing statuses are exactly `draft, published, expired, cancelled`. — Team-approved decision (U10)
+- [x] Review statuses are exactly `pending, approved, rejected`. — Team-approved decision (U10)
+- [x] Listing lifecycle and review status are never mixed. — Confirmed by document/design
+- [x] Only `published` + `review_status = 'approved'` listings are public/claimable. — Confirmed by document/design
+- [x] Rejection requires reason, reviewer and timestamp; donors can correct and resubmit;
+      previous decisions preserved in `activity_logs`. — Team-approved decision (U10)
+- [x] Claim statuses are `provisional, reserved, on_the_way, awaiting_confirmation,
+      completed, cancelled, expired`; `completed` is the only successful final status (U9). — Team-approved decision (U9)
+- [x] Collection time is stored in `claims.collected_at`; actual quantity in
+      `claims.quantity_collected`. — Team-approved decision (U9)
+- [x] Superseded Phase 02.1 values are shown only in a clearly labelled mapping table. — Confirmed by document/design
 
 ---
 
-## 6. Draft/publish validation
+## 7. Draft/publish validation (U3)
 
-- [x] A donor can save an incomplete listing as a draft. — Confirmed by document/design
-- [x] Draft listings are not visible to recipients. — Confirmed by document/design
-- [x] Required information is validated when the donor submits/publishes. — Confirmed by document/design
-- [x] Food safety requirements are enforced before publication. — Confirmed by document/design
-- [x] Invalid listings cannot become publicly available. — Confirmed by document/design
-- [x] Database constraints and application publication validation are clearly separated. — Confirmed by document/design
-- [x] At least one photo is required before publish. — Confirmed by document/design
+- [x] A donor can save an incomplete listing as a draft (nullable fields while
+      `submitted_at IS NULL`). — Team-approved decision (U3)
+- [x] Drafts are private to their owners and authorized admins. — Confirmed by document/design
+- [x] Required fields are validated on submission and before publication. — Confirmed by document/design
+- [x] Food category and storage condition are separate approved vocabularies. — Team-approved decision (U3)
+- [x] Cold-chain evidence is required for `published` refrigerated/frozen listings, not for
+      every draft. — Confirmed by document/design
+- [x] AI may shorten, never extend, the rule-based safe time. — Team-approved decision (U3)
+- [x] At least one photo required to publish; maximum 3 (SRS); the frontend 4-photo limit is a
+      later integration correction, not a database change. — Confirmed by document/design
 - [x] `{"None"}` is a valid allergen declaration. — Confirmed by document/design
-- [x] Missing cold-chain evidence may enter admin review but never becomes `available`. — Confirmed by document/design
-- [ ] The team accepts "missing temperature → pending review" rather than "block submit". — Needs team review
-- [ ] The service-layer photo-count check is implemented in a later phase. — Needs team review (implementation)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
 
 ---
 
-## 7. Inventory consistency
+## 8. Reservation lifecycle and inventory (U1/U2/U5)
 
-- [x] Total, reserved, collected and available quantities are defined. — Confirmed by document/design
-- [x] `available_quantity = total - reserved - collected` for discoverable listings. — Confirmed by document/design
-- [x] `reserved_quantity` is the sum of active claim holds. — Confirmed by document/design
-- [x] `collected_quantity` is the sum of completed collected quantities. — Confirmed by document/design
-- [x] Claim rows are the authoritative facts; listing counters are a cache. — Confirmed by document/design
-- [x] Completion subtracts the whole hold and adds the collected amount. — Confirmed by document/design
-- [x] The uncollected remainder returns to availability. — Confirmed by document/design
-- [x] A completed or cancelled claim cannot change inventory again. — Confirmed by document/design
-- [x] A reconciliation query exists. — Confirmed by document/design
-- [ ] The same-listing remainder is approved instead of creating a new listing per SRS UC-11 A1. — Needs team review (U13)
-- [ ] The team accepts partial claims (U1). — Needs team review (U1)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
-
----
-
-## 8. Reservation concurrency
-
-- [x] Reservation creation uses one transaction and a row lock. — Confirmed by document/design
-- [x] Two recipients cannot reserve more than available. — Confirmed by document/design
-- [x] Listing quantity cannot become negative. — Confirmed by document/design
-- [x] A lost race returns a conflict (HTTP 409). — Confirmed by document/design
-- [x] Cancellation and expiry release the hold exactly once. — Confirmed by document/design
-- [x] Completion updates collected quantity correctly. — Confirmed by document/design
-- [x] Repeated requests do not release or subtract twice. — Confirmed by document/design
-- [x] Expiry uses `FOR UPDATE SKIP LOCKED`. — Confirmed by document/design
-- [x] Lock order is documented (listing first, then claim). — Confirmed by document/design
-- [x] Notifications are sent after commit. — Confirmed by document/design
-- [x] Concurrency, repeated-cancel, expiry and completion tests are listed. — Confirmed by document/design
-- [ ] The service implements the guarded transitions exactly as designed. — Needs team review (implementation)
-- [ ] The active-claim limit and verification checks are tested under concurrency. — Needs team review (implementation)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] A provisional claim holds the requested quantity immediately on creation. — Team-approved decision (U2)
+- [x] The 15-minute timer applies only while `provisional`; confirmation stops it and extends
+      the deadline to the pickup window plus grace. — Team-approved decision (U1/U2)
+- [x] Confirmation never creates another claim or reserves quantity twice. — Confirmed by document/design
+- [x] Only one active reservation per listing (partial unique index + row lock). — Team-approved decision (U1)
+- [x] Near-simultaneous competing requests: exactly one succeeds; the loser gets HTTP 409. — Confirmed by document/design
+- [x] `reserved + collected <= quantity_total` when total is present; zero counters when total
+      is null; no negative availability. — Confirmed by document/design
+- [x] `quantity_collected <= quantity_reserved`; partial collection can complete a claim. — Team-approved decision (U9)
+- [x] Expiry, cancellation and completion each release exactly once and are idempotent
+      (guarded transitions). — Team-approved decision (U1)
+- [x] The uncollected remainder is released once and becomes a new Available listing while the
+      food remains valid and safe (SRS UC-11 A1, SRS-derived). — Confirmed by document/design
+- [x] Quantity unit vocabulary is the approved U5 list; no automatic piece-to-kg conversion. — Team-approved decision (U5)
+- [x] Listing counters are a cache of claim facts; a reconciliation query exists. — Confirmed by document/design
+- [x] Concurrency, repeated-cancel, expiry and completion tests are specified. — Confirmed by document/design
+- [ ] The service implements the guarded transitions exactly as designed. — Future implementation task
+- [ ] Reconciliation runs as a monitored admin job. — Future implementation task
 
 ---
 
-## 9. Pickup-code security
+## 9. Pickup-code security and admin override (U16/U17)
 
-- [x] A pickup token/hash field exists. — Confirmed by document/design
-- [x] `pickup_code_used_at` records when the token was used. — Confirmed by document/design
-- [x] `pickup_code_expires_at` records invalidation. — Confirmed by document/design
-- [x] The token belongs to exactly one claim. — Confirmed by document/design
-- [x] Reusing an already-used code is rejected. — Confirmed by document/design
-- [x] Using an expired code is rejected. — Confirmed by document/design
-- [x] Using a code from another claim is rejected. — Confirmed by document/design
-- [x] Unauthorized collection confirmation is rejected. — Confirmed by document/design
-- [x] Both sides must confirm the handover. — Confirmed by document/design
-- [x] No plaintext code or password is stored. — Confirmed by document/design
-- [x] The hash is never returned by an API. — Confirmed by document/design
-- [ ] The hashing/rotation approach is approved. — Needs team review (U16)
-- [ ] The admin override path for handover disputes is decided. — Needs team review (U17)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] Only a keyed hash (`HMAC-SHA256` with a server-side secret) is stored — never plaintext;
+      a plain unsalted SHA-256 is explicitly rejected for low-entropy codes. — Team-approved decision (U16)
+- [x] Issue, expiry, used state/timestamp and failed attempts are tracked. — Confirmed by document/design
+- [x] Verification is scoped to the claim (ownership + listing + claim id); a code from another
+      claim is rejected. — Confirmed by document/design
+- [x] Single use: a used or expired code is rejected; cancel/expire/completion invalidate it. — Confirmed by document/design
+- [x] Attempt limits and lockout; rotation invalidates the old token immediately. — Confirmed by document/design
+- [x] The hash is never exposed through an API; no token values are logged. — Confirmed by document/design
+- [x] Administrators can override handover exceptions with a **mandatory reason**, recorded
+      actor and timestamp, plus an `activity_logs` entry (U17). — Team-approved decision (U17)
+- [x] Both sides confirm the handover before completion. — Confirmed by document/design
+- [ ] The HMAC secret management mechanism is chosen (env/secret manager/KMS). — Needs team review (TQ6)
+- [ ] Override and code-verification tests are implemented. — Future implementation task
 
 ---
 
-## 10. Organisation history
+## 10. Organisation membership and history (U6/U7/U13/U18)
 
-- [x] Organisations are soft-deactivated, not hard-deleted when they have history. — Confirmed by document/design
-- [x] `claims.recipient_organisation_id` and `claims.donor_organisation_id` use `RESTRICT`. — Confirmed by document/design
-- [x] Claims store recipient and donor organisation name snapshots. — Confirmed by document/design
-- [x] A completed claim keeps its historical attribution. — Confirmed by document/design
-- [x] A deactivated organisation cannot be used for new business. — Confirmed by document/design
-- [x] Users with history are deactivated/anonymised, not hard-deleted. — Confirmed by document/design
-- [x] Admin deactivation/override is audited. — Confirmed by document/design
-- [ ] The name-snapshot approach is approved. — Needs team review (U13)
-- [ ] One-organisation-per-user (Option A) is approved. — Needs team review (U7)
-- [ ] The recipient-organisation requirement is approved. — Needs team review (U18)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
-
----
-
-## 11. RLS coverage
-
-- [x] RLS is planned for every table. — Confirmed by document/design
-- [x] A matrix exists for `users`. — Confirmed by document/design
-- [x] A matrix exists for `organisations`. — Confirmed by document/design
-- [x] A matrix exists for `organisation_documents`. — Confirmed by document/design
-- [x] A matrix exists for `listings`. — Confirmed by document/design
-- [x] A matrix exists for `listing_photos`. — Confirmed by document/design
-- [x] A matrix exists for `ai_assessments`. — Confirmed by document/design
-- [x] A matrix exists for `demands`. — Confirmed by document/design
-- [x] A matrix exists for `matches`. — Confirmed by document/design
-- [x] A matrix exists for `claims`. — Confirmed by document/design
-- [x] A matrix exists for `notifications`. — Confirmed by document/design
-- [x] A matrix exists for `activity_logs`. — Confirmed by document/design
-- [x] A matrix exists for `platform_settings`. — Confirmed by document/design
-- [x] A matrix exists for the `impact_stats` view and external `auth.users`. — Confirmed by document/design
-- [x] A user cannot change their own role to administrator. — Confirmed by document/design
-- [x] Admin assignment is controlled by a trusted server-side process. — Confirmed by document/design
-- [x] Donors cannot access another donor's private information. — Confirmed by document/design
-- [x] Recipients cannot see exact pickup addresses before an authorized claim. — Confirmed by document/design
-- [x] Private organisation documents are not publicly accessible. — Confirmed by document/design
-- [x] Users cannot directly manipulate reserved/collected counters. — Confirmed by document/design
-- [x] AI assessment history is not editable by ordinary users. — Confirmed by document/design
-- [x] Users only access their own notifications. — Confirmed by document/design
-- [x] Activity logs are protected against unauthorized modification. — Confirmed by document/design
-- [x] Service-role access is never exposed to the frontend. — Confirmed by document/design
-- [ ] The deny-by-default RLS posture (service-layer authorization) is approved for v1. — Needs team review (U20)
-- [ ] The implementation phase adds the actual policies and tests. — Needs team review (implementation)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] Approved organisation types: `ngo, shelter, community, business, other`; businesses
+      cover restaurants/supermarkets/event hosts in V1 (U6). — Team-approved decision (U6)
+- [x] `organisation_members` supports multiple organisations per user with per-organisation
+      roles and approval; statuses `pending, active, rejected, suspended, left` (U7). — Team-approved decision (U7)
+- [x] The superseded `users.organisation_id` single-membership model is removed. — Confirmed by document/design
+- [x] Membership approval is separate from organisation verification. — Confirmed by document/design
+- [x] Individuals can donate and receive without an organisation (U18); no fake organisation is
+      required. — Team-approved decision (U18)
+- [x] Claims keep organisation IDs and **name snapshots** at claim time; snapshots never change
+      automatically after a rename (U13). — Team-approved decision (U13)
+- [x] **U13 is not used for remaining-quantity behaviour**; that is SRS UC-11 A1. — Confirmed by document/design
+- [x] Organisations with history are deactivated, not deleted; historical organisation FKs use
+      `RESTRICT` (U13). — Team-approved decision (U13)
+- [x] Membership and organisation changes are recorded in `activity_logs`. — Confirmed by document/design
+- [x] Historical address snapshots remain out of scope for V1. — Confirmed by document/design
+- [ ] Exact member-role vocabulary is confirmed (`owner/manager/staff` proposed). — Needs team review (TQ3)
+- [ ] Selected-organisation-context storage is decided (application state proposed). — Needs team review (TQ4)
 
 ---
 
-## 12. Impact statistics
+## 11. User-based RLS (U20)
 
-- [x] Every completed claim contributes to the pickup count. — Confirmed by document/design
-- [x] Weight totals include only completed claims with known weight. — Confirmed by document/design
-- [x] Meal equivalents use only valid known weight. — Confirmed by document/design
-- [x] Unknown weight does not remove a completed pickup from the count. — Confirmed by document/design
-- [x] Unknown-weight pickups are reported separately. — Confirmed by document/design
-- [x] Duplicate impact counting is prevented (one claim, one row; platform totals not summed
-      from donor + recipient rows). — Confirmed by document/design
-- [x] A completed claim with missing weight is explained. — Confirmed by document/design
-- [x] `ImpactStat` is documented as a conceptual entity mapped to a view. — Confirmed by document/design
-- [ ] The view approach is approved instead of a physical table. — Needs team review (U4/U19)
-- [ ] The `collected_weight_kg` snapshot is approved. — Needs team review (U14)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
-
----
-
-## 13. Data privacy
-
-- [x] No plaintext password, OTP, refresh token or service key is stored in `public`. — Confirmed by document/design
-- [x] Supabase Auth is the only authentication mechanism. — Confirmed by document/design
-- [x] Exact address and phone are revealed only after a claim. — Confirmed by document/design
-- [x] Photos, avatars and organisation documents use private buckets. — Confirmed by document/design
-- [x] Activity logs are append-only. — Confirmed by document/design
-- [x] Notifications are readable only by their intended user. — Confirmed by document/design
-- [x] Impact reports do not expose another user's private claim details. — Confirmed by document/design
-- [x] Personal data is limited to what the service needs. — Confirmed by document/design
-- [x] No secrets or credentials are committed to the repository. — Confirmed by document/design
-- [ ] Account deletion/anonymisation is tested against history retention. — Needs team review (implementation)
-- [ ] The private-bucket configuration is verified in the implementation phase. — Needs team review (implementation)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] RLS is user-based: policies evaluate the authenticated user's identity and permissions
+      from the JWT (`auth.uid()` + membership/permission helpers). — Team-approved decision (U20)
+- [x] The access matrix covers all required objects: `users`, `organisations`,
+      `organisation_documents`, `organisation_members`, `listings`, `listing_photos`,
+      `ai_assessments`, `demands`, `matches`, `claims`, `notifications`, `activity_logs`,
+      `platform_settings`, `impact_stats` view, `email_deliveries` and the Supabase Auth
+      identity relationship. — Confirmed by document/design
+- [x] Each object documents anonymous, authenticated, donor, individual recipient,
+      organisation member, admin and trusted service access with least privilege. — Confirmed by document/design
+- [x] The ordinary user-request path preserves the user's JWT identity to the database — it
+      never switches to a service-role connection. — Team-approved decision (U20)
+- [x] Service-role access is reserved for tightly controlled trusted operations with secrets
+      server-side and use recorded in `activity_logs`. — Confirmed by document/design
+- [x] Users cannot change their own role to admin; admin assignment is trusted and audited. — Confirmed by document/design
+- [x] Users cannot manipulate inventory counters, statuses or review fields directly. — Confirmed by document/design
+- [x] Draft listings are private to owners and authorized admins. — Confirmed by document/design
+- [x] Exact pickup addresses are not exposed before an authorized claim. — Confirmed by document/design
+- [x] Organisation documents remain private. — Confirmed by document/design
+- [x] Users access only their own notifications. — Confirmed by document/design
+- [x] Activity logs and AI assessment history cannot be modified by ordinary users. — Confirmed by document/design
+- [x] Claim access follows donor/recipient ownership and approved membership context. — Confirmed by document/design
+- [x] The service-role key never appears in frontend code. — Confirmed by document/design
+- [ ] Actual RLS policies and policy tests are written and applied. — Future implementation task
 
 ---
 
-## 14. Naming consistency
+## 12. Impact statistics (U4/U14/U19)
 
-- [x] `listings`, not `donations`, is the technical table name. — Confirmed by document/design
-- [x] `claims`, not `reservations`, is the technical table name. — Confirmed by document/design
-- [x] `listing_photos`, not `food_photos`, is the technical table name. — Confirmed by document/design
-- [x] `organisations` uses British spelling consistently. — Confirmed by document/design
+- [x] `impact_stats` is a normal database VIEW; no physical table (U4/U19). — Team-approved decision (U4/U19)
+- [x] Every completed claim counts as a pickup, **including unknown weight**. — Team-approved decision (U4)
+- [x] Cancelled and expired claims are excluded. — Confirmed by document/design
+- [x] `kg_rescued` sums only known **actual collected** weights (`claims.collected_weight_kg`);
+      the original listing weight is never a substitute (U14). — Team-approved decision (U14)
+- [x] `meals_saved` uses only valid known weight with the documented conversion
+      (`kg_per_meal`). — Confirmed by document/design
+- [x] Unknown weight is distinct from zero weight and is reported separately. — Confirmed by document/design
+- [x] No duplicate counting: one claim, one row per owner side; platform totals query `claims`
+      directly; no join to `matches`/`demands`. — Confirmed by document/design
+- [x] Materialized view/caching is a later performance option only (U19). — Confirmed by document/design
+- [ ] Impact view tests are implemented. — Future implementation task
+
+---
+
+## 13. Notifications and email (U11/U12)
+
+- [x] Email is stored only in Supabase Auth; no duplicate email column in `public.users`. — Team-approved decision (U11)
+- [x] The backend retrieves email from Auth only after an authorization check. — Confirmed by document/design
+- [x] In-app is the primary channel; email is for important updates/reminders; users manage
+      optional email preferences (U12). — Team-approved decision (U12)
+- [x] Failed email delivery never removes the in-app notification. — Confirmed by document/design
+- [x] Email delivery status and retries are tracked in a separate `email_deliveries` table;
+      retries never create duplicate notifications. — Team-approved decision (U12)
+- [x] SMS and push are future scope. — Confirmed by document/design
+- [ ] Email provider is chosen and delivery retention is set. — Needs team review (TQ9)
+
+---
+
+## 14. Naming and vocabulary consistency
+
+- [x] `listings`, `claims`, `listing_photos`, `organisation_members`, `email_deliveries`
+      naming is consistent across all four documents. — Confirmed by document/design
+- [x] `collected_at` (not `completed_at`) is the claim collection timestamp (U9). — Confirmed by document/design
+- [x] `quantity_unit` (not `unit`) is used consistently. — Confirmed by document/design
 - [x] `pickup_code_hash` / `pickup_code_used_at` naming is consistent. — Confirmed by document/design
-- [x] `recipient_organisation_id` / `donor_organisation_id` naming is consistent. — Confirmed by document/design
-- [x] Food category and storage condition are separate concepts. — Confirmed by document/design
-- [x] The photo limit is documented as **3**, following the SRS. — Confirmed by document/design
-- [ ] The frontend's 4-photo limit will be changed to 3 during integration. — Needs team review (frontend work)
-- [ ] The final category vocabulary is approved. — Needs team review (U3)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+- [x] `recipient_organisation_id` / `donor_organisation_id` and name snapshots are consistent. — Confirmed by document/design
+- [x] Food category and storage condition are separate concepts with approved vocabularies. — Team-approved decision (U3)
+- [x] The photo limit is 3 (SRS); the frontend's 4 is a later integration correction. — Confirmed by document/design
+- [x] `organisations` uses British spelling consistently. — Confirmed by document/design
 
 ---
 
-## 15. Additional design reviews
+## 15. Remaining open technical questions (no approval invented)
 
-- [x] Matching cardinality is documented: one active suggestion per listing, many suggestions
-      over time, many suggestions per recipient. — Confirmed by document/design
-- [x] A match can expire and be replaced after it leaves `suggested`. — Confirmed by document/design
-- [x] A claim can originate from a match or directly. — Confirmed by document/design
-- [x] `matches` and `claims` are not combined. — Confirmed by document/design
-- [x] Food category and storage condition are separate. — Confirmed by document/design
-- [x] The maximum number of photos is 3 (SRS), not 4. — Confirmed by document/design
-- [x] Administrator permissions cannot be self-assigned. — Confirmed by document/design
-- [x] `ImpactStat` is explained as concept/table/view/report. — Confirmed by document/design
-- [x] Recipients and donors are not both forced into organisations without SRS support. — Confirmed by document/design
-- [ ] Parallel suggestions to several recipients are decided. — Needs team review (U15)
-- [ ] The frontend 4-photo limit is formally corrected. — Needs team review
-- [ ] The recipient-organisation requirement is formally approved. — Needs team review (U18)
-
-**Reviewer notes:**
-
-```text
-(Write corrections here.)
-```
+| # | Question | Default working assumption |
+| --- | --- | --- |
+| TQ1 | Which U10 status closes the original listing when its remainder is re-listed (SRS UC-11 A1)? | `cancelled` with a system reason |
+| TQ2 | Does a remainder listing inherit the parent's approved review? | Inherit approval (same food) |
+| TQ3 | Exact `member_role` vocabulary for `organisation_members`. | `owner, manager, staff` |
+| TQ4 | Where the selected organisation context is stored (U7). | Application-level state |
+| TQ5 | PostGIS availability on the Supabase project. | Assumed enabled; fallback documented |
+| TQ6 | Pickup-code HMAC secret management mechanism. | Server env/secret manager, outside DB/repo |
+| TQ7 | Frontend 4-photo limit correction timing. | Integration phase |
+| TQ8 | Committing SRS/UML PDFs to `docs/references/`. | Open repository task |
+| TQ9 | Email provider and `email_deliveries` retention. | TBD; align with 30-day retention |
 
 ---
 
-## 16. Unresolved decisions (must be decided before migrations)
+## 16. Superseded content verification
 
-Mark each decision **APPROVED**, **CHANGED** or **REJECTED**. Do not leave blank. **None is
-approved by this document.**
-
-| # | Decision | Recommendation | Team decision |
-| --- | --- | --- | --- |
-| U1 | Partial claims vs one active claim per listing | Partial claims | ☐ Approved ☐ Changed ☐ Rejected |
-| U2 | Provisional claim state | `provisional → reserved` | ☐ Approved ☐ Changed ☐ Rejected |
-| U3 | Food category vocabulary | SRS types; storage separated | ☐ Approved ☐ Changed ☐ Rejected |
-| U4 | Impact storage | Read-only view now | ☐ Approved ☐ Changed ☐ Rejected |
-| U5 | Weight for non-kg units | Optional `total_weight_kg` + unknown reporting | ☐ Approved ☐ Changed ☐ Rejected |
-| U6 | Organisation types | `ngo, shelter, community, business, other` | ☐ Approved ☐ Changed ☐ Rejected |
-| U7 | Multi-user organisations | One organisation per user for v1 | ☐ Approved ☐ Changed ☐ Rejected |
-| U8 | Claim from match or direct | Both paths allowed | ☐ Approved ☐ Changed ☐ Rejected |
-| U9 | `picked_up` vs `completed` naming | Listing `picked_up`, claim `completed` | ☐ Approved ☐ Changed ☐ Rejected |
-| U10 | Rejection representation | `review_status = rejected` + `status = cancelled` | ☐ Approved ☐ Changed ☐ Rejected |
-| U11 | Store email in `users` | Keep a synced copy | ☐ Approved ☐ Changed ☐ Rejected |
-| U12 | Notification channels | In-app + email for v1 | ☐ Approved ☐ Changed ☐ Rejected |
-| U13 | Historical organisation snapshots / remainder | Name snapshots; same-listing remainder | ☐ Approved ☐ Changed ☐ Rejected |
-| U14 | `collected_weight_kg` on claims | Nullable snapshot | ☐ Approved ☐ Changed ☐ Rejected |
-| U15 | Suggested match cardinality | One active per listing | ☐ Approved ☐ Changed ☐ Rejected |
-| U16 | Pickup code storage | Hash + rotation | ☐ Approved ☐ Changed ☐ Rejected |
-| U17 | Admin handover override | No override without code for v1 | ☐ Approved ☐ Changed ☐ Rejected |
-| U18 | Recipient organisation requirement | Required for claim/demand | ☐ Approved ☐ Changed ☐ Rejected |
-| U19 | Physical ImpactStat table | No; view (or cache only) | ☐ Approved ☐ Changed ☐ Rejected |
-| U20 | RLS implementation posture | Deny-all + FastAPI auth | ☐ Approved ☐ Changed ☐ Rejected |
-
-**Additional open items**
-
-- [ ] The UML PDF and SRS are committed to `docs/references/` so the approved sources live with
-      the code. — Needs team review
-- [ ] PostGIS is enabled on the Supabase project (or the fallback is approved). — Needs team review
-- [ ] The final notification provider (email) is chosen. — Needs team review
-- [ ] The final photo limit is confirmed as 3 and the frontend is changed. — Needs team review
-- [ ] The team accepts that `impact_stats` may need a materialized view later if reports are slow. — Needs team review
-- [ ] The team accepts the `submitted_at`/`published_at` draft model. — Needs team review
-- [ ] The team accepts name snapshots and soft-deleted organisations. — Needs team review
-- [ ] The team accepts hashed pickup tokens and rotation. — Needs team review
+- [x] "None is approved" / "Requires team approval" labels for U1–U20 are removed. — Confirmed by document/design
+- [x] One-organisation-per-user (old Option A) is removed and replaced by `organisation_members`. — Confirmed by document/design
+- [x] Organisation-only recipients are removed (U18). — Confirmed by document/design
+- [x] Deny-all RLS with service-role user access is replaced by user-based RLS (U20). — Confirmed by document/design
+- [x] U13 no longer labels remaining-quantity rules. — Confirmed by document/design
+- [x] `users.email`, `users.organisation_id`, `not_required` review status and the
+      `pending_review/available/reserved/picked_up` listing statuses are removed; superseded
+      values appear only in a labelled mapping table. — Confirmed by document/design
 
 ---
 
-## 17. Validation evidence (completed by the author)
+## 17. Validation evidence (completed in this phase)
 
 | Check | Result |
 | --- | --- |
 | All four documents exist at `docs/Phase 2/` | ☑ Yes |
 | Every ERD entity appears in the data dictionary | ☑ Yes (script check) |
 | Every dictionary table appears in the ERD | ☑ Yes (script check) |
-| Every FK names an existing table and column | ☑ Yes (manual + script check) |
-| Relationship cardinalities reviewed | ☑ Yes |
-| SRS coverage table present | ☑ Yes |
-| UML BR-01–BR-06 traceability present | ☑ Yes |
-| Draft insert path possible without bypassing publication checks | ☑ Yes (design) |
-| Completed claims counted even with unknown weight | ☑ Yes (design + conceptual SQL) |
-| Inventory updates are atomic and consistent | ☑ Yes (design) |
-| Cancellation/expiry release once | ☑ Yes (guarded transition design) |
-| Pickup codes single-use with usage tracking | ☑ Yes (design) |
-| Historical organisation attribution preserved | ☑ Yes (design) |
-| RLS coverage for every table | ☑ Yes (matrix) |
-| Admin privileges cannot be self-assigned | ☑ Yes (design) |
-| Food category and storage condition separated | ☑ Yes |
-| Photo limit follows SRS (3) | ☑ Yes |
-| All unresolved decisions listed (U1–U20) | ☑ Yes |
+| ERD attributes match dictionary columns | ☑ Yes (script check, 0 mismatches) |
+| Every FK names an existing table and column | ☑ Yes (script check, 0 bad) |
+| U1–U20 marked approved in decisions and checklist | ☑ Yes (20/20 in both) |
+| Reviewer/verifier FKs use `RESTRICT` where checks require them | ☑ Yes |
+| No banned superseded phrases remain (`None is approved`, `REQUIRES TEAM APPROVAL` for U1–U20, `users.email`, `users.organisation_id`, `not_required`, `deny-all`) | ☑ Yes (script check) |
+| One active claim per listing (partial unique index documented) | ☑ Yes |
+| Impact view counts unknown-weight pickups | ☑ Yes (design + conceptual SQL) |
 | Mermaid fences balanced | ☑ Yes (script check) |
-| Mermaid syntax structurally checked | ☑ Yes (no renderer installed; GitHub/Mermaid preview still recommended) |
+| Mermaid syntax structurally checked (entities, relationships, attributes) | ☑ Yes — no renderer installed; GitHub/Mermaid preview still required |
+| Markdown tables consistent (pipe counts) | ☑ Yes (script check) |
+| No obvious secrets in the four documents | ☑ Yes |
 | No migration, table, policy or API created | ☑ Yes |
 | No implementation code or unrelated files changed | ☑ Yes (git diff review) |
-| No secrets committed | ☑ Yes |
 
-**Mermaid note:** the ER diagram is a standard Mermaid `erDiagram` with entity blocks,
-`PK`/`FK`/`UK` markers, simple attribute types and quoted relationship labels. A structural
-check confirmed balanced fences, valid entity blocks and relationship syntax. A renderer is not
-installed in this environment, so the team should open the file in GitHub or a Mermaid preview
-before freezing the schema.
+**Mermaid note:** the ER diagram is a standard Mermaid `erDiagram`. Structural validation
+confirmed balanced fences, valid entity blocks, attribute lines and relationship syntax
+including the `listings` self-relationship for remainder lineage. A renderer is not installed
+in this environment; **open `DATABASE_ERD.md` in GitHub or a Mermaid preview before freezing
+the schema.**
 
 ---
 
-## 18. Sign-off
+## 18. Future implementation tasks (NOT started)
+
+- [ ] Write SQL migrations for the 14 tables, the `impact_stats` view, enums and indexes.
+- [ ] Enable user-based RLS policies for every table and the view, with policy tests.
+- [ ] Configure private storage buckets and signed-URL access.
+- [ ] Seed `platform_settings` and admin accounts through a trusted, audited process.
+- [ ] Implement FastAPI models/endpoints against the approved schema with JWT identity
+      propagation to the database.
+- [ ] Implement the reservation service (locks, guarded transitions, one-active-reservation,
+      exactly-once release) and the expiry scheduler.
+- [ ] Implement pickup-code issue/verify/rotate and the audited admin override.
+- [ ] Implement the completion flow with the SRS UC-11 A1 remainder re-listing.
+- [ ] Integration tests: reservation races, quantity invariants, idempotency, pickup security,
+      impact counting, RLS policy coverage.
+- [ ] Correct the frontend photo limit from 4 to 3 during integration.
+
+**None of the above has been started.** This phase is documentation only.
+
+---
+
+## 19. Sign-off
 
 | Role | Name | Decision | Date |
 | --- | --- | --- | --- |
-| Database/backend lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
+| Database/backend lead | | ☑ Approved (design decisions U1–U20) | 2 Dec 2026 |
 | Frontend lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
 | Project lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
 | Instructor/reviewer (if required) | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
 
-**Approval means:** the design is good enough to write migrations from. It does **not** mean the
-database has been implemented, and it does **not** approve any U# decision that is still marked
-open.
-
----
-
-## 19. What happens after approval
-
-1. Freeze the decisions in U1–U20.
-2. Write SQL migrations in a new, separately approved phase.
-3. Add RLS policies and storage bucket policies.
-4. Add seed data for `platform_settings` and admin accounts.
-5. Implement backend models and endpoints against the approved schema.
-6. Run integration tests for reservation races, quantity invariants and food-safety rules.
-
-**Do not start step 1 until every required box in this checklist is ticked or explicitly
-waived.**
+**Approval means:** the design is good enough to write migrations from, once TQ1–TQ3 (and the
+other technical questions where blocking) are settled. It does **not** mean the database has
+been implemented, and it does not approve any future-phase task in §18 as done.
 
 ---
 
