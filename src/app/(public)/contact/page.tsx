@@ -51,7 +51,7 @@ export default function ContactPage() {
           <div className="space-y-3">
             {[
               { icon: MapPin, title: "Office", lines: ["North South University", "Dhaka 1212, Bangladesh"] },
-              { icon: Phone, title: "Phone", lines: ["+880 1700 000 111"] },
+              { icon: Phone, title: "Phone", lines: ["+880170000001"] },
               { icon: Mail, title: "Email", lines: ["hello@smartfoodexchange.org", "support@smartfoodexchange.org"] },
               { icon: Clock, title: "Support hours", lines: ["Sunday – Thursday, 9:00 AM – 6:00 PM", "Urgent donation issues: 24/7"] },
             ].map((item) => {
