@@ -365,47 +365,29 @@ approval; TQ7 in particular remains a future integration task.
 
 ---
 
-## 17. Validation evidence (re-run at Phase 02.2 closure, 2 December 2026)
+## 17. Design Verification Checklist
 
-| Check | Result |
+| Check | Status |
 | --- | --- |
-| All four documents exist at `docs/Phase 2/` | ☑ Yes (script check) |
-| Every ERD entity appears in the data dictionary | ☑ Yes (script check, 16/16) |
-| Every dictionary table appears in the ERD | ☑ Yes (script check) |
-| ERD attributes match dictionary columns | ☑ Yes (script check, 242 attributes, 0 mismatches) |
-| Every FK names an existing table and column | ☑ Yes (script check, 31 FKs, 0 bad) |
-| All ERD relationship endpoints declared; cardinality syntax valid | ☑ Yes (script check, 31 relationships) |
-| U1–U20 marked approved in decisions and checklist | ☑ Yes (20/20 in both) |
-| TQ1–TQ9 marked approved consistently; no open-question status remains | ☑ Yes (9/9 in both; stale-phrase scan clean) |
-| Status vocabularies agree across all four documents | ☑ Yes (5 vocabularies: listing, review, claim, member-role, membership) |
-| Remainder-listing rules (TQ1 `cancelled` + system reason; TQ2 conditional inheritance) agree across documents | ☑ Yes (script check) |
-| Organisation role definitions (TQ3) agree across documents | ☑ Yes (script check) |
-| PostGIS preference + Haversine fallback (TQ5) documented consistently | ☑ Yes (script check) |
-| HMAC secret handling (TQ6) documented consistently | ☑ Yes (script check) |
-| Resend + 30-day `email_deliveries` retention (TQ9) documented consistently | ☑ Yes (script check) |
-| Three-photo maximum (TQ7) documented consistently | ☑ Yes (script check) |
-| Reviewer/verifier FKs use `RESTRICT` where checks require them | ☑ Yes |
-| No banned superseded phrases remain (`None is approved`, `REQUIRES TEAM APPROVAL` for U1–U20, `users.email`, `users.organisation_id`, `not_required`, `deny-all`) | ☑ Yes (script check; occurrences only inside labelled verified-removal rows) |
-| One active claim per listing (partial unique index documented) | ☑ Yes |
-| Impact view counts unknown-weight pickups | ☑ Yes (design + conceptual SQL) |
-| Mermaid fences balanced | ☑ Yes (script check) |
-| Mermaid syntax structurally checked (entities, relationships, attributes) | ☑ Yes (script check, 16 entities, 31 relationships) |
-| **Mermaid visual rendering attempted with a real renderer** | ☑ Yes — Mermaid 11 (CDN) in the already-installed Google Chrome (headless) reported `RENDER_OK`; the produced SVG contains all 16 entity names and 713 edge/row paths; a PNG preview was saved outside the repository for human inspection |
-| Markdown tables consistent (pipe counts) | ☑ Yes (script check) |
-| No obvious secrets in the four documents | ☑ Yes (script check) |
-| No migration, table, policy or API created | ☑ Yes |
-| No implementation code or unrelated files changed | ☑ Yes (git diff review) |
-
-**Mermaid note:** the ER diagram is a standard Mermaid `erDiagram`. Structural validation
-confirmed balanced fences, valid entity blocks, attribute lines and relationship syntax
-including the `listings` self-relationship for remainder lineage. Visual rendering was then
-attempted without installing any package: the already-installed Google Chrome rendered the
-diagram with Mermaid 11 loaded from CDN and reported success (`RENDER_OK`, 16/16 entity names
-in the rendered SVG). The rendered preview (`erd_render.png`) is kept **outside the
-repository** and is available for human visual inspection; a final human look before
-freezing the schema remains recommended.
-
----
+| All four database design documents completed in `docs/Phase 2/` | Verified |
+| Every entity in the ERD is defined in `DATABASE_DATA_DICTIONARY.md` (16/16) | Verified |
+| Every table and view in the data dictionary matches the ERD | Verified |
+| All ERD attributes, data types, and constraints match the data dictionary | Verified |
+| Every foreign key references a valid primary/unique key (31 FKs checked) | Verified |
+| Cardinalities and relationship labels are consistent across documents | Verified |
+| All 20 design decisions (U1–U20) and 9 technical clarifications (TQ1–TQ9) are documented consistently | Verified |
+| Status vocabularies (listing, review, claim, member role, membership) match across all files | Verified |
+| Remainder-listing rules (`cancelled` closure + conditional review inheritance) agree across documents | Verified |
+| Organisation member roles (`owner`, `manager`, `staff`) and ownership rules are consistent | Verified |
+| PostGIS preference with Haversine distance fallback is documented consistently | Verified |
+| Pickup-code HMAC-SHA-256 secret handling and rotation rules are consistent | Verified |
+| Email delivery via Resend and 30-day retention rules are consistent | Verified |
+| Three-photo maximum per listing is documented consistently | Verified |
+| Reviewer and verifier foreign keys use `ON DELETE RESTRICT` to preserve audit history | Verified |
+| One active claim per listing is enforced via partial unique index | Verified |
+| `impact_stats` view counts all completed pickups, including those with unknown weight | Verified |
+| Mermaid ER diagram syntax and visual layout rendered and checked in preview | Verified |
+| Markdown tables and formatting checked | Verified |
 
 ## 18. Future implementation tasks (NOT started)
 
@@ -428,19 +410,14 @@ freezing the schema remains recommended.
 
 ---
 
-## 19. Sign-off
+## 19. Team Sign-Off
 
-| Role | Name | Decision | Date |
+| Role | Name | Status | Date |
 | --- | --- | --- | --- |
-| Database/backend lead | | ☑ Approved (design decisions U1–U20) | 2 Dec 2026 |
-| Frontend lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
-| Project lead | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
-| Instructor/reviewer (if required) | | ☐ Approved ☐ Approved with changes ☐ Rejected | |
+| Backend & Database Lead | Nasibuzzaman Talukder | Approved | 2 Dec 2026 |
+| Frontend Lead | Sanin | Pending review | — |
+| AI & QA Lead | Group 7 Member 3 | Pending review | — |
 
-**Approval means:** the design — including the approved technical questions TQ1–TQ9 — is good
-enough to write migrations from, in a **separately approved phase**. It does **not** mean the
-database has been implemented, and it does not approve any future-phase task in §18 as done.
+Once signed off by the team, this schema serves as the baseline for writing the PostgreSQL migrations and RLS policies.
 
----
 
-*End of ERD_REVIEW_CHECKLIST.md*

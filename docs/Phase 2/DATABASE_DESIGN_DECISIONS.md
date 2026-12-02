@@ -865,5 +865,3 @@ U1–U20 design. **Approving them is not implementation approval.**
   30-day delivery retention, and the approved SRS/UML PDFs are now in `docs/references/`.
 
 ---
-
-*End of DATABASE_DESIGN_DECISIONS.md*

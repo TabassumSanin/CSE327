@@ -594,4 +594,3 @@ implemented as final.
 
 ---
 
-*End of API_IMPLEMENTATION_PLAN.md*

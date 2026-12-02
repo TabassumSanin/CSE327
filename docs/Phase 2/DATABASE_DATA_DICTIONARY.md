@@ -916,4 +916,3 @@ Nothing in this data dictionary has been executed against a database.
 
 ---
 
-*End of DATABASE_DATA_DICTIONARY.md*

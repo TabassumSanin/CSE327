@@ -656,4 +656,3 @@ These match SRS §1.2 and must not be added without approval.
 
 ---
 
-*End of BACKEND_ARCHITECTURE.md*

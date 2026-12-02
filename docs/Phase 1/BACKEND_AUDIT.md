@@ -574,4 +574,3 @@ ERD contradicts the SRS.
 
 ---
 
-*End of BACKEND_AUDIT.md*
