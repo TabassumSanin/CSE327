@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarClock, MapPin, Package, ShieldCheck } from "lucide-react";
 import type { Donation } from "@/types";
-import { categorySlug, daysUntil, formatDate } from "@/lib/utils";
+import { categorySlug, daysUntil, formatDate, getExpiryLabel, isExpired } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
 
 export function FoodCard({
@@ -17,8 +17,8 @@ export function FoodCard({
   showVerification?: boolean;
 }) {
   const days = daysUntil(donation.expiresAt);
-  const expiryText =
-    days < 0 ? "Expired" : days === 0 ? "Expires today" : days === 1 ? "1 day left" : `${days} days left`;
+  const expiryText = getExpiryLabel(donation.expiresAt);
+  const upcomingExpiry = !isExpired(donation.expiresAt) && days <= 1;
   const lowStock = donation.availableQty > 0 && donation.availableQty <= 10;
 
   return (
@@ -67,7 +67,7 @@ export function FoodCard({
             <dt className="flex items-center gap-1 text-muted">
               <CalendarClock className="h-3.5 w-3.5" /> Expiry
             </dt>
-            <dd className={`mt-0.5 font-semibold ${days <= 1 ? "text-[#A66A0B]" : "text-ink"}`}>
+            <dd className={`mt-0.5 font-semibold ${upcomingExpiry ? "text-[#A66A0B]" : "text-ink"}`}>
               {expiryText}
             </dd>
           </div>

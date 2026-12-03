@@ -23,7 +23,7 @@ import { FoodCard } from "@/components/ui/food-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Modal } from "@/components/ui/modal";
-import { daysUntil, isExpired } from "@/lib/utils";
+import { daysUntil, getExpiryLabel, isExpired } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const PAGE_SIZE = 6;
@@ -218,8 +218,8 @@ export default function AvailableFoodPage() {
                 <p className="mt-1 text-h3 text-ink">{reserving.availableQty} {reserving.unit}</p>
               </div>
               <div className="rounded-xl bg-page p-3">
-                <p className="text-caption text-muted">Expires</p>
-                <p className="mt-1 text-h3 text-ink">{daysUntil(reserving.expiresAt) < 0 ? "Expired" : daysUntil(reserving.expiresAt) === 0 ? "Today" : `${daysUntil(reserving.expiresAt)} days`}</p>
+                <p className="text-caption text-muted">Expiry:</p>
+                <p className="mt-1 text-h3 text-ink">{getExpiryLabel(reserving.expiresAt)}</p>
               </div>
             </div>
             <Field label={`Quantity (${reserving.unit})`} htmlFor="reserve-quantity" required hint="The quantity is held for you until you confirm or the hold expires.">
