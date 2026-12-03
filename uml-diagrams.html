@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="UML analysis and design documentation for the Smart Food Exchange platform, CSE327 Group 07." />
+  <title>Smart Food Exchange | UML Analysis and Design</title>
+  <style>
+    :root {
+      --bg: #eef3f0;
+      --paper: #ffffff;
+      --ink: #17261f;
+      --muted: #5c6c63;
+      --primary: #205b43;
+      --primary-2: #34795b;
+      --primary-soft: #e6f0ea;
+      --accent: #b8862f;
+      --accent-soft: #fbf1d8;
+      --blue: #2f6fa3;
+      --blue-soft: #eaf2fa;
+      --rose: #963b35;
+      --rose-soft: #f9eae8;
+      --line: #d8e3dc;
+      --soft: #f6f9f7;
+      --shadow: 0 18px 50px rgba(24, 54, 40, 0.08);
+      --radius: 18px;
+      --sidebar: 286px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(184, 134, 47, 0.10), transparent 30rem),
+        radial-gradient(circle at 10% 25%, rgba(52, 121, 91, 0.10), transparent 28rem),
+        var(--bg);
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 26px 20px 30px;
+      color: #eef6f1;
+      background:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.04), transparent 45%),
+        #173f2f;
+      border-right: 1px solid rgba(255, 255, 255, 0.09);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 45px;
+      height: 45px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 14px;
+      color: #173f2f;
+      background: linear-gradient(145deg, #f5e5b8, #d9b969);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title {
+      margin: 0;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      color: #a8c3b5;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+
+    .sidebar-label {
+      margin: 23px 0 9px;
+      color: #8fae9e;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .toc { display: grid; gap: 3px; }
+
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: #cee0d6;
+      font-size: 13px;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .toc a:hover,
+    .toc a:focus-visible {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      transform: translateX(2px);
+      outline: none;
+    }
+
+    .toc .num {
+      display: inline-grid;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 7px;
+      color: #dce9e1;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .sidebar-note {
+      margin-top: 22px;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      color: #b9cfc3;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .sidebar-note strong { color: #ffffff; }
+
+    .content {
+      width: min(100%, 1480px);
+      padding: 34px clamp(20px, 4vw, 58px) 70px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 4vw, 44px);
+      border: 1px solid rgba(32, 91, 67, 0.12);
+      border-radius: 26px;
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 247, 0.94)),
+        var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -100px;
+      right: -80px;
+      width: 330px;
+      height: 330px;
+      border: 46px solid rgba(32, 91, 67, 0.055);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      position: relative;
+      margin: 0;
+      max-width: 900px;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 0.99;
+      letter-spacing: -0.055em;
+    }
+
+    .lede {
+      position: relative;
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .button:hover {
+      border-color: var(--primary-2);
+      color: var(--primary);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(24, 54, 40, 0.08);
+    }
+
+    .button.primary {
+      border-color: var(--primary);
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .button.primary:hover { color: #ffffff; background: #184a35; }
+
+    .meta-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .meta-item {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .meta-item .k {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .meta-item .v {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .section {
+      margin-top: 44px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 17px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-kicker {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 36px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    h4 {
+      margin: 0 0 7px;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    p { margin: 0 0 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    .subhead {
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgba(24, 54, 40, 0.045);
+    }
+
+    .card-pad { padding: clamp(17px, 2.3vw, 25px); }
+
+    .card h3 + p,
+    .card h4 + p { margin-top: 5px; }
+
+    .mini-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--soft);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pill.primary { border-color: #b9d2c4; color: var(--primary); background: var(--primary-soft); }
+    .pill.amber { border-color: #ead8a9; color: #785819; background: var(--accent-soft); }
+    .pill.blue { border-color: #bdd3e7; color: var(--blue); background: var(--blue-soft); }
+    .pill.rose { border-color: #ecc6c2; color: var(--rose); background: var(--rose-soft); }
+
+    .actor-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .actor {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
+    .actor .role {
+      display: block;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
+    .actor .type {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .actor p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .diagram-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .diagram-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(#ffffff, #fbfdfc);
+    }
+
+    .diagram-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .diagram-title strong {
+      font-size: 12.5px;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool {
+      display: inline-grid;
+      min-width: 30px;
+      height: 30px;
+      place-items: center;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #ffffff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .tool:hover {
+      border-color: var(--primary-2);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .diagram-viewport {
+      overflow: auto;
+      padding: clamp(14px, 2vw, 28px);
+      background-color: #f8fbf9;
+      background-image:
+        linear-gradient(rgba(32, 91, 67, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 91, 67, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      scrollbar-width: thin;
+      scrollbar-color: #b7c9bf transparent;
+    }
+
+    .diagram-canvas {
+      min-width: 440px;
+      zoom: var(--zoom, 1);
+      transform-origin: top left;
+    }
+
+    .diagram-card[data-diagram="use-case"] .diagram-canvas { min-width: 980px; }
+    .diagram-card[data-diagram="sd-01"] .diagram-canvas,
+    .diagram-card[data-diagram="sd-02"] .diagram-canvas,
+    .diagram-card[data-diagram="cd-01"] .diagram-canvas { min-width: 1180px; }
+    .diagram-card[data-diagram="ad-01"] .diagram-canvas { min-width: 1120px; }
+    .diagram-card[data-diagram="cl-01"] .diagram-canvas { min-width: 1720px; }
+
+    .diagram-canvas svg {
+      display: block;
+      max-width: 100% !important;
+      height: auto !important;
+      margin: 0 auto;
+      font-family: "Segoe UI", system-ui, sans-serif !important;
+    }
+
+    pre.mermaid {
+      margin: 0;
+      padding: 20px;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #ffffff;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .render-error {
+      margin: 0 0 12px;
+      padding: 11px 13px;
+      border: 1px solid #ecc6c2;
+      border-radius: 10px;
+      color: var(--rose);
+      background: var(--rose-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    details.source-panel {
+      border-top: 1px solid var(--line);
+      background: #fbfdfc;
+    }
+
+    details.source-panel summary {
+      padding: 10px 15px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.source-panel summary:hover { color: var(--primary); }
+
+    .source-code {
+      overflow: auto;
+      margin: 0;
+      padding: 0 15px 16px;
+      color: #325143;
+      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    .diagram-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #ffffff;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .diagram-caption strong { color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      background: var(--soft);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #fcfefd; }
+
+    td strong { color: var(--ink); }
+    .nowrap { white-space: nowrap; }
+    .center { text-align: center; }
+
+    .use-case-card {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgba(24, 54, 40, 0.045);
+    }
+
+    .use-case-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(120deg, var(--primary-soft), #fbfdfc 75%);
+    }
+
+    .use-case-head h3 { margin-bottom: 3px; }
+    .use-case-head p { color: var(--muted); font-size: 12.5px; }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .spec-block {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .spec-block:nth-child(odd) { border-right: 1px solid var(--line); }
+
+    .spec-block.full {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+
+    .spec-block h4 {
+      margin-bottom: 10px;
+      color: var(--primary);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .kv dt { color: var(--muted); font-weight: 650; }
+    .kv dd { margin: 0; }
+
+    ol.flow, ul.clean {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    ol.flow li, ul.clean li {
+      margin: 0 0 7px;
+      padding-left: 2px;
+    }
+
+    ol.flow li:last-child, ul.clean li:last-child { margin-bottom: 0; }
+
+    .alternates {
+      display: grid;
+      gap: 9px;
+    }
+
+    .alternate {
+      padding: 11px 13px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+      background: var(--accent-soft);
+      font-size: 12.5px;
+    }
+
+    .alternate strong { color: #6e4f12; }
+
+    .callout {
+      padding: 15px 17px;
+      border: 1px solid #bfd7c8;
+      border-radius: 13px;
+      color: #244c39;
+      background: var(--primary-soft);
+      font-size: 12.5px;
+    }
+
+    .callout.warn {
+      border-color: #ead8a9;
+      color: #6e4f12;
+      background: var(--accent-soft);
+    }
+
+    .callout.info {
+      border-color: #bdd3e7;
+      color: #244a6b;
+      background: var(--blue-soft);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 14px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .legend i {
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    .legend i.dashed {
+      background: repeating-linear-gradient(90deg, var(--primary) 0 4px, transparent 4px 7px);
+    }
+
+    .legend i.diamond {
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--primary);
+      background: #ffffff;
+      transform: rotate(45deg);
+    }
+
+    .route {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: #315143;
+      background: var(--soft);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .footnote {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .footer {
+      margin-top: 58px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .footer strong { color: var(--ink); }
+
+    .mobile-toc {
+      display: none;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+
+    .mobile-toc summary {
+      padding: 12px 15px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .mobile-toc .toc { padding: 0 10px 12px; }
+    .mobile-toc .toc a { color: var(--muted); }
+    .mobile-toc .toc a:hover { color: var(--primary); background: var(--primary-soft); }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { width: 100%; padding-top: 22px; }
+      .mobile-toc { display: block; }
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .actor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .spec-grid { grid-template-columns: 1fr; }
+      .spec-block:nth-child(odd) { border-right: 0; }
+      .actor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .diagram-canvas { min-width: 620px; }
+    }
+
+    @media (max-width: 520px) {
+      .meta-grid, .actor-grid { grid-template-columns: 1fr; }
+      .hero { border-radius: 20px; }
+      .toolbar-actions .tool .wide { display: none; }
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #ffffff; font-size: 10.5pt; }
+      .layout { display: block; }
+      .sidebar, .mobile-toc, .hero-actions, .toolbar-actions, details.source-panel, .footer { display: none !important; }
+      .content { width: 100%; max-width: none; padding: 0; }
+      .hero { box-shadow: none; border: 1px solid #cfdad4; }
+      .section { margin-top: 24px; page-break-inside: avoid; }
+      .section[id="class-model"], .section[id="activity-diagram"] { page-break-before: always; }
+      .diagram-card, .use-case-card, .card, .table-wrap { box-shadow: none; break-inside: avoid; }
+      .diagram-viewport { overflow: visible; background: #ffffff; padding: 8px; }
+      .diagram-canvas { min-width: 0 !important; zoom: 1 !important; }
+      .diagram-canvas svg { max-width: 100% !important; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SFE</div>
+        <div>
+          <p class="brand-title">Smart Food Exchange</p>
+          <p class="brand-subtitle">UML Design Package</p>
+        </div>
+      </div>
+
+      <p class="sidebar-label">Contents</p>
+      <nav class="toc">
+        <a href="#overview"><span class="num">01</span> Overview</a>
+        <a href="#actors"><span class="num">02</span> Actors and scope</a>
+        <a href="#use-case-diagram"><span class="num">03</span> Use case diagram</a>
+        <a href="#use-case-specs"><span class="num">04</span> Use case descriptions</a>
+        <a href="#sequence-diagrams"><span class="num">05</span> Sequence diagrams</a>
+        <a href="#communication-diagram"><span class="num">06</span> Communication diagram</a>
+        <a href="#activity-diagram"><span class="num">07</span> Activity diagram</a>
+        <a href="#class-model"><span class="num">08</span> Class diagram</a>
+        <a href="#traceability"><span class="num">09</span> Traceability</a>
+        <a href="#assumptions"><span class="num">10</span> Assumptions</a>
+      </nav>
+
+      <div class="sidebar-note">
+        <strong>Group 07</strong><br />
+        CSE327 Software Engineering<br />
+        Smart Food Exchange (SFE)<br /><br />
+        The diagrams model the implemented Next.js prototype and its intended production behaviour.
+      </div>
+    </aside>
+
+    <main class="content">
+      <details class="mobile-toc">
+        <summary>Open document contents</summary>
+        <nav class="toc">
+          <a href="#overview"><span class="num">01</span> Overview</a>
+          <a href="#actors"><span class="num">02</span> Actors and scope</a>
+          <a href="#use-case-diagram"><span class="num">03</span> Use case diagram</a>
+          <a href="#use-case-specs"><span class="num">04</span> Use case descriptions</a>
+          <a href="#sequence-diagrams"><span class="num">05</span> Sequence diagrams</a>
+          <a href="#communication-diagram"><span class="num">06</span> Communication diagram</a>
+          <a href="#activity-diagram"><span class="num">07</span> Activity diagram</a>
+          <a href="#class-model"><span class="num">08</span> Class diagram</a>
+          <a href="#traceability"><span class="num">09</span> Traceability</a>
+          <a href="#assumptions"><span class="num">10</span> Assumptions</a>
+        </nav>
+      </details>
+
+      <header class="hero" id="overview">
+        <div class="eyebrow">
+          <span>CSE327</span><span class="dot"></span>
+          <span>Software Engineering</span><span class="dot"></span>
+          <span>Group 07</span>
+        </div>
+        <h1>UML analysis and design for Smart Food Exchange.</h1>
+        <p class="lede">
+          A complete modelling package for a role-based surplus-food redistribution platform.
+          It covers the donor submission workflow, recipient reservation and collection workflows,
+          administrator review, automated verification, notifications, and the supporting domain model.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#use-case-diagram">Start with the use case model</a>
+          <button class="button" type="button" data-print>Print or save as PDF</button>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item"><span class="k">Project</span><span class="v">Smart Food Exchange</span></div>
+          <div class="meta-item"><span class="k">Architecture</span><span class="v">Next.js App Router, React, TypeScript</span></div>
+          <div class="meta-item"><span class="k">Primary actors</span><span class="v">Donor, Recipient, Administrator</span></div>
+          <div class="meta-item"><span class="k">Diagram set</span><span class="v">Use case, sequence, communication, activity, class</span></div>
+        </div>
+      </header>
+
+      <section class="section" id="scope">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">01 / System context</span>
+            <h2>A verified exchange between surplus and need.</h2>
+          </div>
+          <span class="pill primary">Frontend prototype + intended service boundaries</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-pad">
+            <span class="mini-label">Problem</span>
+            <h3>Surplus food is time-sensitive and trust-sensitive.</h3>
+            <p class="subhead">
+              Donors need a low-friction way to publish safe surplus food. Recipients need verified,
+              searchable listings and reliable collection coordination. Administrators need a review
+              trail without becoming a permanent bottleneck.
+            </p>
+          </article>
+          <article class="card card-pad">
+            <span class="mini-label">Product response</span>
+            <h3>A role-based workflow with advisory automation.</h3>
+            <p class="subhead">
+              Donations are checked against safety rules, flagged items enter a manual review queue,
+              and only verified food becomes available. Provisional reservations hold inventory while
+              recipients confirm, collect, and report the actual quantity received.
+            </p>
+          </article>
+          <article class="card card-pad">
+            <span class="mini-label">Modelling focus</span>
+            <h3>Traceable behaviour, not only screens.</h3>
+            <p class="subhead">
+              Each behavioural diagram identifies the participating UI, service, repository, and
+              notification responsibilities. The class model separates users, donation evidence,
+              verification, inventory, reservations, notifications, and activity records.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout info" style="margin-top:16px">
+          <strong>Implementation note.</strong> The current Next.js prototype keeps donations, reservations,
+          notifications, users, and activity records in the client-side <span class="route">AppProvider</span>.
+          The diagrams deliberately show service and repository boundaries so the design can be moved to a
+          persistent backend without changing the user-facing workflows.
+        </div>
+      </section>
+
+      <section class="section" id="actors">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">02 / Actors and scope</span>
+            <h2>Who interacts with the system?</h2>
+          </div>
+          <span class="pill amber">3 primary actors · 2 secondary actors</span>
+        </div>
+
+        <div class="actor-grid">
+          <article class="actor">
+            <span class="role">Donor</span>
+            <span class="type">Primary actor</span>
+            <p>Submits surplus food, provides safety and pickup evidence, monitors reservations, and receives decisions.</p>
+          </article>
+          <article class="actor">
+            <span class="role">Recipient</span>
+            <span class="type">Primary actor</span>
+            <p>Browses verified listings, places provisional holds, confirms reservations, completes collections, and reports issues.</p>
+          </article>
+          <article class="actor">
+            <span class="role">Administrator</span>
+            <span class="type">Primary actor</span>
+            <p>Approves accounts, reviews flagged donations, manages users, donations, reservations, reports, and settings.</p>
+          </article>
+          <article class="actor">
+            <span class="role">AI Matching Engine</span>
+            <span class="type">Secondary actor</span>
+            <p>Ranks and orders eligible food by urgency, expiry, quantity, and recipient fit. It supports discovery but does not approve safety.</p>
+          </article>
+          <article class="actor">
+            <span class="role">Email / SMS Gateway</span>
+            <span class="type">Secondary actor</span>
+            <p>Delivers verification, reservation, collection, and account decisions outside the application.</p>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card card-pad">
+            <span class="mini-label">Scope boundary</span>
+            <h4>Inside the Smart Food Exchange system</h4>
+            <ul class="clean">
+              <li>Account registration, authentication, and role-based navigation.</li>
+              <li>Donation capture, photo metadata, automated safety checks, and manual review.</li>
+              <li>Verified listing discovery, provisional holds, reservation confirmation, and expiry.</li>
+              <li>Collection start, collected-quantity confirmation, issue reporting, and feedback.</li>
+              <li>User, donation, reservation, notification, report, and settings management.</li>
+            </ul>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">Outside the scope</span>
+            <h4>External systems and real-world checks</h4>
+            <ul class="clean">
+              <li>Physical food inspection, laboratory testing, and legal food-safety certification.</li>
+              <li>Live payment settlement, delivery fleet dispatch, and route optimisation.</li>
+              <li>Government identity verification and external document authenticity checks.</li>
+              <li>Production email, SMS, push, and map providers. These are represented as gateway actors.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="use-case-diagram">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">03 / Behavioural model</span>
+            <h2>Detailed use case diagram</h2>
+          </div>
+          <span class="pill blue">20 use cases · 5 actors</span>
+        </div>
+        <p class="subhead">
+          The system boundary groups account administration, donation lifecycle, reservation and collection,
+          and reporting. The three highlighted use cases are elaborated with sequence or communication
+          diagrams later in this document. Dashed relationships denote UML <strong>include</strong> and
+          <strong>extend</strong> dependencies.
+        </p>
+
+        <figure class="diagram-card" style="margin-top:16px" data-diagram="use-case">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML use case</span>
+              <strong>UC-00 · Smart Food Exchange system context</strong>
+              <span class="pill">Overview</span>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+flowchart LR
+  classDef actor fill:#173f2f,stroke:#173f2f,color:#ffffff,stroke-width:2px
+  classDef primary fill:#fff4d6,stroke:#b8862f,stroke-width:2px,color:#4d3a11
+  classDef usecase fill:#ffffff,stroke:#7c9b8a,stroke-width:1px,color:#1b3026
+  classDef support fill:#eaf2fa,stroke:#7ca4c6,stroke-width:1px,color:#234a68
+
+  Donor((Donor)):::actor
+  Recipient((Recipient)):::actor
+  Admin((Administrator)):::actor
+  AI((AI Matching Engine)):::support
+  Gateway((Email and SMS Gateway)):::support
+
+  subgraph SYS["Smart Food Exchange system boundary"]
+    direction TB
+    subgraph ACC["Account access and administration"]
+      direction TB
+      UC01(["UC-01 Register account"]):::usecase
+      UC02(["UC-02 Authenticate and authorize access"]):::usecase
+      UC14(["UC-14 Verify account documents"]):::usecase
+      UC15(["UC-15 Manage user accounts"]):::usecase
+      UC20(["UC-20 Configure platform settings"]):::usecase
+    end
+    subgraph DON["Donation lifecycle"]
+      direction TB
+      UC03(["UC-03 Submit food donation"]):::primary
+      UC04(["UC-04 Run automated safety verification"]):::usecase
+      UC05(["UC-05 Review flagged donation"]):::usecase
+      UC16(["UC-16 Manage donations"]):::usecase
+    end
+    subgraph RES["Discovery, reservation and collection"]
+      direction TB
+      UC06(["UC-06 Browse and search food"]):::usecase
+      UC07(["UC-07 Reserve food"]):::primary
+      UC08(["UC-08 Confirm reservation"]):::usecase
+      UC09(["UC-09 Cancel or expire reservation"]):::usecase
+      UC10(["UC-10 Start collection"]):::usecase
+      UC11(["UC-11 Confirm food collection"]):::primary
+      UC12(["UC-12 Report collection issue"]):::usecase
+      UC13(["UC-13 Leave feedback"]):::usecase
+      UC17(["UC-17 Monitor reservations"]):::usecase
+    end
+    subgraph REP["Impact and communication"]
+      direction TB
+      UC18(["UC-18 View reports and impact"]):::usecase
+      UC19(["UC-19 Manage notifications"]):::usecase
+    end
+  end
+
+  Donor --- UC01
+  Donor --- UC02
+  Donor --- UC03
+  Donor --- UC19
+  Recipient --- UC01
+  Recipient --- UC02
+  Recipient --- UC06
+  Recipient --- UC07
+  Recipient --- UC08
+  Recipient --- UC09
+  Recipient --- UC10
+  Recipient --- UC11
+  Recipient --- UC12
+  Recipient --- UC13
+  Recipient --- UC19
+  Admin --- UC02
+  Admin --- UC05
+  Admin --- UC14
+  Admin --- UC15
+  Admin --- UC16
+  Admin --- UC17
+  Admin --- UC18
+  Admin --- UC19
+  Admin --- UC20
+  AI --- UC04
+  AI --- UC06
+  Gateway --- UC19
+
+  UC03 -.->|include| UC04
+  UC05 -.->|extend| UC04
+  UC09 -.->|extend| UC07
+  UC12 -.->|extend| UC11
+  UC13 -.->|extend| UC11
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Reading the diagram:</strong> solid lines are actor associations. Dashed arrows are include or extend relationships.</span>
+            <span>UC-03, UC-07 and UC-11 are the three critical workflows.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <div class="legend">
+          <span><i></i> Actor association</span>
+          <span><i class="dashed"></i> Include / extend dependency</span>
+          <span><i class="diamond"></i> Highlighted critical use case</span>
+        </div>
+      </section>
+
+      <section class="section" id="use-case-specs">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">04 / Detailed specifications</span>
+            <h2>Use case catalogue and scenarios</h2>
+          </div>
+          <span class="pill amber">2 fully specified scenarios</span>
+        </div>
+        <p class="subhead">
+          The catalogue establishes the complete functional scope. UC-03 and UC-07 are then described
+          in Cockburn-style detail because they are the highest-risk workflows: one creates the supply,
+          and the other creates the inventory hold that makes redistribution possible.
+        </p>
+
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr>
+                <th class="nowrap">ID</th>
+                <th>Use case</th>
+                <th>Primary actor</th>
+                <th>Goal</th>
+                <th>Prototype realisation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>UC-01</strong></td><td>Register account</td><td>Donor / Recipient</td><td>Create a pending account with role, organisation, and contact details.</td><td><span class="route">/register</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-02</strong></td><td>Authenticate and authorize access</td><td>All users</td><td>Enter the correct role workspace and protect role-specific routes.</td><td><span class="route">/login</span> · role layouts</td></tr>
+              <tr><td class="nowrap"><strong>UC-03</strong></td><td><strong>Submit food donation</strong></td><td>Donor</td><td>Publish safe surplus food with evidence for verification.</td><td><span class="route">/donor/add-donation</span> · <span class="route">addDonation</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-04</strong></td><td>Run automated safety verification</td><td>System / AI Engine</td><td>Decide whether a donation can be published immediately or needs review.</td><td><span class="route">addDonation</span> verification rules</td></tr>
+              <tr><td class="nowrap"><strong>UC-05</strong></td><td>Review flagged donation</td><td>Administrator</td><td>Approve, reject, or request more information for risky donations.</td><td><span class="route">/admin/food-reviews</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-06</strong></td><td>Browse and search food</td><td>Recipient</td><td>Find eligible verified food by category, urgency, location, and quantity.</td><td><span class="route">/recipient/available-food</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-07</strong></td><td><strong>Reserve food</strong></td><td>Recipient</td><td>Place a provisional hold on a quantity of available food.</td><td><span class="route">available-food</span> · <span class="route">reserveFood</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-08</strong></td><td>Confirm reservation</td><td>Recipient</td><td>Convert a provisional hold into a confirmed collection commitment.</td><td><span class="route">updateReservation</span> · confirmed</td></tr>
+              <tr><td class="nowrap"><strong>UC-09</strong></td><td>Cancel or expire reservation</td><td>Recipient / System</td><td>Release held stock when a reservation is declined, cancelled, or expired.</td><td><span class="route">updateReservation</span> · declined / cancelled / expired</td></tr>
+              <tr><td class="nowrap"><strong>UC-10</strong></td><td>Start collection</td><td>Recipient</td><td>Mark arrival or departure for a confirmed collection.</td><td><span class="route">/recipient/collections</span> · in-progress</td></tr>
+              <tr><td class="nowrap"><strong>UC-11</strong></td><td><strong>Confirm food collection</strong></td><td>Recipient</td><td>Record the actual collected quantity and close the reservation.</td><td><span class="route">/recipient/collections</span> · completed</td></tr>
+              <tr><td class="nowrap"><strong>UC-12</strong></td><td>Report collection issue</td><td>Recipient</td><td>Flag quantity mismatches, safety concerns, or unreachable donors.</td><td><span class="route">/recipient/collections</span> issue modal</td></tr>
+              <tr><td class="nowrap"><strong>UC-13</strong></td><td>Leave feedback</td><td>Recipient</td><td>Rate the collection and provide optional comments.</td><td><span class="route">/recipient/collections</span> feedback modal</td></tr>
+              <tr><td class="nowrap"><strong>UC-14</strong></td><td>Verify account documents</td><td>Administrator</td><td>Approve or reject pending donor and recipient applications.</td><td><span class="route">/admin/approvals</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-15</strong></td><td>Manage user accounts</td><td>Administrator</td><td>Inspect, edit, suspend, or reactivate user profiles.</td><td><span class="route">/admin/users</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-16</strong></td><td>Manage donations</td><td>Administrator</td><td>Inspect and correct donation details across all statuses.</td><td><span class="route">/admin/donations</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-17</strong></td><td>Monitor reservations</td><td>Administrator</td><td>Track holds, confirmations, collections, and exceptions.</td><td><span class="route">/admin/reservations</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-18</strong></td><td>View reports and impact</td><td>Administrator</td><td>Measure redistributed food, participation, and operational trends.</td><td><span class="route">/admin/reports</span></td></tr>
+              <tr><td class="nowrap"><strong>UC-19</strong></td><td>Manage notifications</td><td>All users</td><td>Read in-app updates and send external email or SMS messages.</td><td><span class="route">*/notifications</span> · Gateway actor</td></tr>
+              <tr><td class="nowrap"><strong>UC-20</strong></td><td>Configure platform settings</td><td>Administrator</td><td>Maintain categories, safety thresholds, and notification preferences.</td><td><span class="route">/admin/settings</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <article class="use-case-card" id="uc-03">
+          <div class="use-case-head">
+            <div>
+              <span class="pill amber">UC-03 · Critical path</span>
+              <h3>Submit food donation</h3>
+              <p>Donor creates a donation, supplies safety and pickup evidence, and receives an availability or review decision.</p>
+            </div>
+            <span class="pill primary">Goal level: user goal</span>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-block full">
+              <h4>Identification and context</h4>
+              <dl class="kv">
+                <dt>Primary actor</dt><dd>Donor</dd>
+                <dt>Supporting actors</dt><dd>Automated verification rules; Administrator when manual review is required; Notification service.</dd>
+                <dt>Trigger</dt><dd>The donor selects <strong>Add Donation</strong> and submits the form.</dd>
+                <dt>Stakeholders</dt><dd>Donor wants a fast listing; recipient needs trustworthy food; administrator needs an auditable safety decision; platform needs accurate inventory.</dd>
+                <dt>Priority</dt><dd>Must have. No supply enters the marketplace without this use case.</dd>
+                <dt>Frequency</dt><dd>Multiple times per donor per week during active food-surplus periods.</dd>
+                <dt>Channel</dt><dd>Authenticated donor workspace.</dd>
+              </dl>
+            </div>
+
+            <div class="spec-block">
+              <h4>Preconditions</h4>
+              <ul class="clean">
+                <li>The donor is registered, authenticated, and authorized as a donor.</li>
+                <li>The donor account is active and not suspended.</li>
+                <li>The donation form and required safety guidance are available.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block">
+              <h4>Success postconditions</h4>
+              <ul class="clean">
+                <li>A donation record exists with a unique identifier.</li>
+                <li>If verified, quantity is available for recipient matching.</li>
+                <li>If flagged, quantity remains zero and the item is queued for administrator review.</li>
+                <li>The donor receives an in-app and optionally external notification.</li>
+                <li>An activity record is added for operational traceability.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Main success scenario</h4>
+              <ol class="flow">
+                <li>The donor opens <span class="route">/donor/add-donation</span>.</li>
+                <li>The system displays food, quantity, preparation and expiry, storage, temperature, allergen, photo, pickup, and transportation fields.</li>
+                <li>The donor enters the food name, category, description, quantity, and unit.</li>
+                <li>The donor enters the preparation time, safe-until time, storage conditions, and measured temperature when the category is refrigerated or frozen.</li>
+                <li>The donor declares allergens, attaches at least one food photo, and enters pickup location, instructions, and transport arrangement.</li>
+                <li>The donor confirms that the food was handled safely and is suitable for redistribution.</li>
+                <li>The system validates required fields, quantity, chronology of preparation and expiry, photo presence, allergen declaration, and safety confirmation.</li>
+                <li>The system runs automated verification rules over the submitted evidence.</li>
+                <li>The system creates the donation with status <strong>available</strong> or <strong>pending-review</strong> and sets available quantity accordingly.</li>
+                <li>The system records a notification and an activity entry.</li>
+                <li>The system shows a success message and opens the donation detail page.</li>
+                <li>The donor can monitor status and any future reservation activity from the donation workspace.</li>
+              </ol>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Alternate and exception flows</h4>
+              <div class="alternates">
+                <div class="alternate"><strong>A1 · Required field or format failure.</strong> The system identifies the invalid fields, keeps the entered data, and asks the donor to correct them before resubmission.</div>
+                <div class="alternate"><strong>A2 · Invalid safety chronology.</strong> If the safe-until time is not later than the preparation time, the system blocks submission and explains the rule.</div>
+                <div class="alternate"><strong>A3 · Cold-chain evidence missing.</strong> For refrigerated or frozen food, an absent temperature is treated as incomplete safety evidence. The donation is saved as pending review rather than being silently published.</div>
+                <div class="alternate"><strong>A4 · Allergen declaration or photo missing.</strong> The form prevents submission until an allergen option is selected and at least one photo is attached.</div>
+                <div class="alternate"><strong>A5 · Automated checks flag the donation.</strong> The system sets available quantity to zero, adds flag reasons, queues the item for administrator review, and notifies the donor that review is required.</div>
+                <div class="alternate"><strong>A6 · Upload or browser storage failure.</strong> The system keeps the form state where possible and shows an actionable error instead of creating a partial donation.</div>
+                <div class="alternate"><strong>E1 · Session expires or authorization fails.</strong> The system rejects the submission, preserves no unauthorized data, and returns the user to authentication.</div>
+                <div class="alternate"><strong>E2 · Persistence failure.</strong> No donation is announced as created; the donor is invited to retry and the failure is logged for operations.</div>
+              </div>
+            </div>
+
+            <div class="spec-block">
+              <h4>Business rules</h4>
+              <ul class="clean">
+                <li><strong>BR-01:</strong> Expiry must be later than preparation time.</li>
+                <li><strong>BR-02:</strong> Refrigerated and frozen categories require temperature evidence.</li>
+                <li><strong>BR-03:</strong> Allergens must be explicitly declared, including an explicit “None”.</li>
+                <li><strong>BR-04:</strong> At least one photo and a safety certification are mandatory.</li>
+                <li><strong>BR-05:</strong> Flagged donations have zero available quantity until approved.</li>
+                <li><strong>BR-06:</strong> Only verified, available quantity can enter recipient discovery and reservation.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block">
+              <h4>Data captured</h4>
+              <ul class="clean">
+                <li>Food identity: name, category, description, quantity, unit.</li>
+                <li>Safety evidence: preparation time, expiry, storage, temperature, allergens, photos, certification.</li>
+                <li>Logistics: pickup location, pickup instructions, transportation mode.</li>
+                <li>System fields: donor identity, created time, verification status, flags, review notes.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Non-functional and design notes</h4>
+              <p>
+                Validation must be immediate and accessible, with visible error text and preserved input.
+                The submission should be idempotent at the service boundary so retries do not create duplicate
+                donations. Verification is advisory: the system must never imply that automated checks replace
+                physical food inspection. The current prototype performs this logic in <span class="route">addDonation</span>
+                inside <span class="route">AppProvider</span>; a production design would place it behind a donation
+                service and an auditable verification service.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="use-case-card" id="uc-07">
+          <div class="use-case-head">
+            <div>
+              <span class="pill amber">UC-07 · Critical path</span>
+              <h3>Reserve food</h3>
+              <p>Recipient places a provisional hold on a quantity of verified, available food and receives collection details.</p>
+            </div>
+            <span class="pill primary">Goal level: user goal</span>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-block full">
+              <h4>Identification and context</h4>
+              <dl class="kv">
+                <dt>Primary actor</dt><dd>Recipient</dd>
+                <dt>Supporting actors</dt><dd>AI Matching Engine for ranking; Donation Inventory; Notification service.</dd>
+                <dt>Trigger</dt><dd>The recipient selects <strong>Reserve</strong> on an available food listing and confirms a quantity.</dd>
+                <dt>Stakeholders</dt><dd>Recipient needs a reliable hold; donor needs accurate remaining quantity; administrator needs an auditable reservation trail; platform must prevent overselling.</dd>
+                <dt>Priority</dt><dd>Must have. It is the commitment point between available food and a planned collection.</dd>
+                <dt>Frequency</dt><dd>High. Every redistribution is preceded by one or more reservation attempts.</dd>
+                <dt>Channel</dt><dd>Authenticated recipient workspace.</dd>
+              </dl>
+            </div>
+
+            <div class="spec-block">
+              <h4>Preconditions</h4>
+              <ul class="clean">
+                <li>The recipient is registered, authenticated, and authorized as a recipient.</li>
+                <li>The recipient account is active and eligible to receive food.</li>
+                <li>At least one verified donation has an available quantity greater than zero.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block">
+              <h4>Success postconditions</h4>
+              <ul class="clean">
+                <li>A provisional reservation exists with a unique identifier and timeline.</li>
+                <li>The donation's available quantity is reduced by the held amount.</li>
+                <li>The donation's reserved quantity is increased by the held amount.</li>
+                <li>Recipient and donor receive reservation notifications.</li>
+                <li>The recipient can confirm, cancel, or continue to collection coordination.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Main success scenario</h4>
+              <ol class="flow">
+                <li>The recipient opens <span class="route">/recipient/available-food</span>.</li>
+                <li>The system displays verified listings with available quantity, expiry, donor, pickup area, and category.</li>
+                <li>The recipient searches or filters by category, urgency, location, and verification status.</li>
+                <li>The AI Matching Engine orders eligible results by urgency, expiry, available quantity, and fit.</li>
+                <li>The recipient opens a listing and selects <strong>Reserve</strong>.</li>
+                <li>The system shows the currently available quantity, expiry state, and quantity input, and defaults to a safe quantity.</li>
+                <li>The recipient enters the desired quantity and confirms the provisional hold.</li>
+                <li>The system validates that quantity is positive, within available stock, and within any configured reservation limit.</li>
+                <li>The system atomically holds the stock and creates a reservation with status <strong>provisional</strong>.</li>
+                <li>The system writes the initial timeline: provisional hold created, awaiting recipient confirmation, transport coordination pending, collection pending.</li>
+                <li>The system notifies the recipient that the hold was created and the donor that quantity was reserved.</li>
+                <li>The recipient is taken to the reservations workspace, where the hold can be confirmed or cancelled.</li>
+              </ol>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Alternate and exception flows</h4>
+              <div class="alternates">
+                <div class="alternate"><strong>A1 · Invalid quantity.</strong> If the amount is empty, zero, negative, or above available stock, the system blocks the hold and shows the valid range.</div>
+                <div class="alternate"><strong>A2 · Stock changes before confirmation.</strong> The hold is rejected with a clear availability message. The listing refreshes, and no reservation record is created.</div>
+                <div class="alternate"><strong>A3 · Food becomes unavailable.</strong> If expiry, rejection, or another recipient consumes the stock first, the item is removed from discovery and the hold cannot be completed.</div>
+                <div class="alternate"><strong>A4 · Duplicate submission.</strong> A repeated confirmation for the same pending action is treated idempotently so that only one hold is created.</div>
+                <div class="alternate"><strong>A5 · Hold is not confirmed.</strong> The reservation remains provisional until confirmation or expiry. On expiry, the held quantity is released back to available stock.</div>
+                <div class="alternate"><strong>A6 · Recipient declines or cancels.</strong> The system marks the reservation declined or cancelled, releases the held quantity, and records the event.</div>
+                <div class="alternate"><strong>E1 · Session expires or authorization fails.</strong> The hold is not created and the recipient is returned to authentication.</div>
+                <div class="alternate"><strong>E2 · Persistence failure.</strong> The system must roll back the inventory hold so the donor does not lose stock without an active reservation.</div>
+              </div>
+            </div>
+
+            <div class="spec-block">
+              <h4>Business rules</h4>
+              <ul class="clean">
+                <li><strong>BR-07:</strong> Only verified donations with status available may be reserved.</li>
+                <li><strong>BR-08:</strong> Quantity must be greater than zero and no greater than available quantity.</li>
+                <li><strong>BR-09:</strong> A new reservation starts as provisional, not confirmed.</li>
+                <li><strong>BR-10:</strong> Available quantity decreases immediately when the hold succeeds.</li>
+                <li><strong>BR-11:</strong> Held quantity is released on decline, cancellation, or expiry.</li>
+                <li><strong>BR-12:</strong> Collected quantity may not exceed the reserved quantity.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block">
+              <h4>Data captured</h4>
+              <ul class="clean">
+                <li>Reservation identity and creation time.</li>
+                <li>Donation, food name, donor, recipient, quantity, and unit.</li>
+                <li>Status, transport mode, collection date, collection window, address, and instructions.</li>
+                <li>Timeline events and later collected quantity.</li>
+              </ul>
+            </div>
+
+            <div class="spec-block full">
+              <h4>Non-functional and design notes</h4>
+              <p>
+                The critical concern is concurrency. Availability checks and quantity decrements must occur in
+                one transaction or an atomic conditional update; checking stock in the browser is only a
+                usability aid. The prototype performs the check inside <span class="route">reserveFood</span> and
+                updates both donations and reservations in local React state. A production implementation needs
+                a server-side reservation service with optimistic locking or a serializable transaction. Hold
+                expiry should run as a scheduled process, and notifications should be retryable.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <div class="callout warn" style="margin-top:16px">
+          <strong>Scope decision.</strong> UC-11 is specified visually through the communication diagram. Its
+          business rule is simple but important: only the confirmed collected quantity counts as redistributed
+          food, and the difference between reserved and collected quantity must be recorded and released.
+        </div>
+      </section>
+
+      <section class="section" id="sequence-diagrams">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">05 / Dynamic behaviour</span>
+            <h2>Sequence diagrams</h2>
+          </div>
+          <span class="pill blue">2 critical scenarios</span>
+        </div>
+        <p class="subhead">
+          The sequence diagrams expose the collaboration behind the two most important state changes.
+          They show validation, branching, persistence, inventory mutation, and notification responsibilities
+          rather than treating the UI as the system.
+        </p>
+
+        <figure class="diagram-card" style="margin-top:16px" data-diagram="sd-01">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML sequence</span>
+              <strong>SD-01 · Submit food donation (UC-03)</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor D as Donor
+  participant UI as Donation Form UI
+  participant DS as Donation Service
+  participant VS as Verification Service
+  participant Repo as Donation Repository
+  participant Q as Admin Review Queue
+  participant NS as Notification Service
+
+  D->>UI: Open Add Donation
+  UI-->>D: Render required fields and safety guidance
+  D->>UI: Enter food, safety, photo and pickup details
+  UI->>UI: Validate required fields, expiry, temperature, allergens and photos
+  alt Validation fails
+    UI-->>D: Highlight fields and preserve input
+  else Validation passes
+    UI->>DS: submitDonation(input)
+    DS->>VS: evaluateSafetyRules(input)
+    VS-->>DS: verification result and flag reasons
+    alt Manual review required
+      DS->>Repo: save donation with pending-review status
+      DS->>Repo: set available quantity to zero
+      DS->>Q: enqueue donation for administrator review
+      DS->>NS: notify donor of review requirement
+      DS-->>UI: donation with pending-review status
+      UI-->>D: Show review status and next step
+    else Automated checks pass
+      DS->>Repo: save donation with available status
+      DS->>NS: notify donor that listing is verified
+      DS-->>UI: donation with available status
+      UI-->>D: Show verified listing and donation detail
+    end
+  end
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Control point:</strong> the donation service, not the form, owns status assignment and inventory publication.</span>
+            <span><strong>Failure safety:</strong> flagged items are saved with zero available quantity.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <figure class="diagram-card" style="margin-top:18px" data-diagram="sd-02">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML sequence</span>
+              <strong>SD-02 · Reserve food (UC-07)</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor R as Recipient
+  participant UI as Available Food UI
+  participant MS as Matching Service
+  participant RS as Reservation Service
+  participant Inv as Donation Inventory
+  participant RR as Reservation Repository
+  participant NS as Notification Service
+
+  R->>UI: Browse available food
+  UI->>MS: request ranked listings
+  MS-->>UI: verified listings sorted by urgency and fit
+  R->>UI: Choose food and quantity
+  UI->>UI: Validate positive quantity within shown availability
+  alt Quantity invalid
+    UI-->>R: Show valid quantity range
+  else Quantity appears valid
+    UI->>RS: reserveFood(donationId, quantity)
+    RS->>Inv: atomically hold quantity
+    alt Stock no longer available
+      Inv-->>RS: hold rejected
+      RS-->>UI: availability error
+      UI-->>R: Refresh listing and explain
+    else Hold succeeds
+      Inv-->>RS: quantity held
+      RS->>RR: save provisional reservation
+      RS->>NS: notify recipient and donor
+      RS-->>UI: reservation with provisional status
+      UI-->>R: Redirect to reservations workspace
+    end
+  end
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Concurrency point:</strong> the inventory hold and reservation write must succeed together.</span>
+            <span><strong>State result:</strong> the recipient gets a provisional hold, not an automatic confirmation.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card card-pad">
+            <span class="mini-label">Why these two</span>
+            <h4>Supply creation and supply commitment</h4>
+            <p class="subhead">
+              UC-03 and UC-07 are the two points where the system can create incorrect business state.
+              If UC-03 publishes unsafe or incomplete food, recipients are exposed to risk. If UC-07
+              oversells stock, a recipient arrives for food that no longer exists. The remaining flows
+              are coordination and reporting around these commitments.
+            </p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">Production hardening</span>
+            <h4>What the prototype still needs</h4>
+            <p class="subhead">
+              Replace local state mutations with server-side commands and transactions; add idempotency
+              keys; persist a verification audit; schedule hold expiry; and make notification delivery
+              retryable. The message names in the diagrams are intentionally service-oriented so they
+              map to future API endpoints.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="communication-diagram">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">06 / Object collaboration</span>
+            <h2>Communication diagram</h2>
+          </div>
+          <span class="pill amber">UC-11 · Confirm food collection</span>
+        </div>
+        <p class="subhead">
+          A communication diagram emphasises the links between objects and the numbered order of messages.
+          It complements the sequence diagrams by showing how the collection-confirmation collaboration is
+          structured around repositories, inventory, and notification services.
+        </p>
+
+        <figure class="diagram-card" style="margin-top:16px" data-diagram="cd-01">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML communication</span>
+              <strong>CD-01 · Confirm food collection (UC-11)</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+flowchart LR
+  classDef actor fill:#173f2f,stroke:#173f2f,color:#ffffff,stroke-width:2px
+  classDef boundary fill:#eaf2fa,stroke:#5f8fb8,stroke-width:1.5px,color:#234a68
+  classDef control fill:#fff4d6,stroke:#b8862f,stroke-width:1.5px,color:#4d3a11
+  classDef entity fill:#f6f9f7,stroke:#7c9b8a,stroke-width:1.5px,color:#1b3026
+
+  R((Recipient)):::actor
+  UI[Collections UI]:::boundary
+  RS[Reservation Service]:::control
+  RR[(Reservation Repository)]:::entity
+  INV[Donation Inventory]:::entity
+  NS[Notification Service]:::control
+  D((Donor)):::actor
+
+  R -->|1: confirmCollection RES-xxxx and collected quantity| UI
+  UI -->|2: updateReservation completed and quantity| RS
+  RS -->|2.1: validate collected quantity| RR
+  RS -->|2.2: mark reservation completed| RR
+  RS -->|2.3: release reserved and add collected| INV
+  RS -->|2.4: notify collection confirmed| NS
+  NS -->|2.5: in-app, email or SMS update| D
+  RS -->|3: updated reservation and impact totals| UI
+  UI -->|4: success message and updated impact| R
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Numbering:</strong> top-level messages use 1, 2, 3, 4; nested service calls use 2.1 to 2.5.</span>
+            <span><strong>Invariant:</strong> collected quantity cannot exceed reserved quantity.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <div class="grid-3" style="margin-top:16px">
+          <div class="card card-pad">
+            <span class="mini-label">Message 1–2</span>
+            <h4>Intent to collect</h4>
+            <p class="subhead">The recipient submits the actual collected quantity from the collections workspace. The UI does not mutate inventory directly.</p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">Message 2.1–2.3</span>
+            <h4>Atomic completion</h4>
+            <p class="subhead">The service validates the quantity, marks the reservation complete, releases the reserved amount, and records the collected amount.</p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">Message 2.4–4</span>
+            <h4>Feedback loop</h4>
+            <p class="subhead">The donor is notified, and the recipient sees the updated impact. The donor notification closes the redistribution loop.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="activity-diagram">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">07 / Workflow</span>
+            <h2>Activity diagram</h2>
+          </div>
+          <span class="pill primary">UC-03 and UC-05 · Donation review</span>
+        </div>
+        <p class="subhead">
+          The activity diagram models the end-to-end donation intake workflow with swimlanes for the donor,
+          the platform system, and the administrator. It makes the two decision points explicit: form
+          validity and whether automated verification is strong enough to publish immediately.
+        </p>
+
+        <figure class="diagram-card" style="margin-top:16px" data-diagram="ad-01">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML activity</span>
+              <strong>AD-01 · Submit donation and verify food</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+flowchart TB
+  classDef startend fill:#173f2f,stroke:#173f2f,color:#ffffff,stroke-width:2px
+  classDef process fill:#ffffff,stroke:#7c9b8a,stroke-width:1.4px,color:#1b3026
+  classDef decision fill:#fff4d6,stroke:#b8862f,stroke-width:2px,color:#4d3a11
+  classDef system fill:#eaf2fa,stroke:#5f8fb8,stroke-width:1.4px,color:#234a68
+  classDef review fill:#f9eae8,stroke:#b56b64,stroke-width:1.4px,color:#5f2925
+
+  Start([Start]):::startend
+  End([End]):::startend
+
+  subgraph DL["Donor"]
+    direction TB
+    A1[Open Add Donation]:::process
+    A2[Enter food, safety and pickup details]:::process
+    A3[Attach photos, declare allergens and certify safety]:::process
+    A4[Correct highlighted fields]:::process
+    A5[Receive status notification]:::process
+  end
+
+  subgraph SL["Smart Food Exchange System"]
+    direction TB
+    S1[Validate required fields and chronology]:::system
+    V1{All fields valid?}:::decision
+    S2[Run automated safety verification]:::system
+    V2{Manual review required?}:::decision
+    S3[Publish listing as available]:::system
+    S4[Save as pending review and enqueue]:::system
+    S5[Create in-app notification and activity record]:::system
+  end
+
+  subgraph AL["Administrator"]
+    direction TB
+    D1[Inspect photos, storage, temperature and allergens]:::review
+    D2{Approve or reject?}:::decision
+    D3[Set verified and available]:::review
+    D4[Set rejected and keep quantity unavailable]:::review
+    D5[Record decision reason and notify donor]:::review
+  end
+
+  Start --> A1 --> A2 --> A3 --> S1 --> V1
+  V1 -- No --> A4 --> A2
+  V1 -- Yes --> S2 --> V2
+  V2 -- No --> S3 --> S5
+  V2 -- Yes --> S4 --> S5
+  S5 --> A5 --> End
+  S4 --> D1 --> D2
+  D2 -- Approve --> D3 --> D5
+  D2 -- Reject --> D4 --> D5
+  D5 --> S5
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Decision 1:</strong> invalid input loops back to the donor without creating inventory.</span>
+            <span><strong>Decision 2:</strong> uncertain safety evidence routes to a human review before publication.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <div class="grid-3" style="margin-top:16px">
+          <div class="card card-pad">
+            <span class="mini-label">Donor lane</span>
+            <h4>Evidence before inventory</h4>
+            <p class="subhead">The donor supplies identity, safety, photo, allergen, pickup, and certification data. Nothing becomes available merely because the form was opened.</p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">System lane</span>
+            <h4>Fail closed on uncertainty</h4>
+            <p class="subhead">Automated verification is a triage mechanism. If the evidence is incomplete or suspicious, the safe outcome is a pending-review record with zero available quantity.</p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">Administrator lane</span>
+            <h4>Human decision with a trail</h4>
+            <p class="subhead">The administrator either approves and releases the listing or rejects it with a reason. Both outcomes produce a donor notification and an activity record.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="class-model">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">08 / Structural model</span>
+            <h2>Detailed class diagram</h2>
+          </div>
+          <span class="pill blue">Domain + services + enums</span>
+        </div>
+        <p class="subhead">
+          The class model is organised around a shared abstract user, role-specific capabilities, donation
+          evidence, verification outcomes, reserved inventory, and the event trail. Service classes represent
+          the boundaries that the sequence and communication diagrams call into.
+        </p>
+
+        <figure class="diagram-card" style="margin-top:16px" data-diagram="cl-01">
+          <div class="diagram-toolbar">
+            <div class="diagram-title">
+              <span class="pill primary">UML class</span>
+              <strong>CL-01 · Domain and service class model</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button class="tool" type="button" data-zoom="in" aria-label="Zoom in">+</button>
+              <button class="tool" type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              <button class="tool" type="button" data-zoom="reset" aria-label="Reset zoom">Reset</button>
+              <button class="tool" type="button" data-source aria-label="Show diagram source">Source</button>
+            </div>
+          </div>
+          <div class="diagram-viewport">
+            <div class="diagram-canvas">
+              <pre class="mermaid">
+classDiagram
+  direction LR
+
+  class User {
+    &lt;&lt;abstract&gt;&gt;
+    +String id
+    +String name
+    +String email
+    +String phone
+    +Role role
+    +AccountStatus status
+    +String location
+    +DateTime joinedAt
+    +login() bool
+    +updateProfile() void
+  }
+
+  class Donor {
+    +String organization
+    +String donorType
+    +submitDonation(DonationFormInput) Donation
+    +viewReservations() Reservation[]
+  }
+
+  class Recipient {
+    +String organization
+    +String recipientType
+    +reserveFood(String donationId, int quantity) Reservation
+    +confirmCollection(String reservationId, int collectedQty) void
+  }
+
+  class Administrator {
+    +String department
+    +reviewDonation(String donationId, Decision decision) void
+    +verifyAccount(String userId, AccountStatus status) void
+  }
+
+  class Donation {
+    +String id
+    +String name
+    +FoodCategory category
+    +String description
+    +int quantity
+    +String unit
+    +int availableQty
+    +int reservedQty
+    +int collectedQty
+    +DateTime preparedAt
+    +DateTime expiresAt
+    +String storage
+    +String temperature
+    +String[] allergens
+    +int photoCount
+    +String pickupLocation
+    +String pickupInstructions
+    +String transportation
+    +DonationStatus status
+    +VerificationStatus verification
+    +String[] flags
+    +String reviewNotes
+    +DateTime createdAt
+    +isAvailable() bool
+    +remainingQty() int
+  }
+
+  class DonationPhoto {
+    +String id
+    +String url
+    +String caption
+    +DateTime uploadedAt
+  }
+
+  class VerificationReport {
+    +String id
+    +VerificationStatus result
+    +String[] checkResults
+    +String[] flags
+    +String reviewerNotes
+    +DateTime evaluatedAt
+    +isAdmissible() bool
+  }
+
+  class Reservation {
+    +String id
+    +String donationId
+    +String foodName
+    +String donorName
+    +String recipientName
+    +int quantity
+    +String unit
+    +ReservationStatus status
+    +String transport
+    +DateTime createdAt
+    +DateTime confirmationDate
+    +DateTime collectionDate
+    +String collectionWindow
+    +int collectedQty
+    +String address
+    +String instructions
+    +confirm() void
+    +startCollection() void
+    +complete(int collectedQty) void
+    +cancel() void
+  }
+
+  class ReservationEvent {
+    +String title
+    +String description
+    +String time
+    +bool done
+  }
+
+  class Notification {
+    +String id
+    +Role audience
+    +String type
+    +String title
+    +String message
+    +String time
+    +bool read
+    +markRead() void
+  }
+
+  class ActivityItem {
+    +String id
+    +String title
+    +String message
+    +String time
+    +ActivityKind kind
+  }
+
+  class DonationService {
+    +addDonation(DonationFormInput) Donation
+    +updateStatus(String id, DonationStatus status) void
+    +updateDonation(String id, DonationPatch patch) void
+  }
+
+  class ReservationService {
+    +reserveFood(String donationId, int quantity) Reservation
+    +updateReservation(String id, ReservationStatus status, int collectedQty) void
+    +expireProvisionalHolds() void
+  }
+
+  class VerificationService {
+    +evaluateSafetyRules(DonationFormInput) VerificationReport
+    +queueForReview(String donationId) void
+  }
+
+  class MatchingService {
+    +rankEligibleListings(String recipientId) Donation[]
+    +scoreMatch(Donation, Recipient) double
+  }
+
+  class NotificationService {
+    +notifyUser(String userId, String title, String message) void
+    +sendExternal(Notification) void
+    +markAllRead(Role audience) void
+  }
+
+  class Role {
+    &lt;&lt;enumeration&gt;&gt;
+    ADMIN
+    DONOR
+    RECIPIENT
+  }
+
+  class AccountStatus {
+    &lt;&lt;enumeration&gt;&gt;
+    ACTIVE
+    INACTIVE
+    PENDING
+    REJECTED
+    UNDER_REVIEW
+  }
+
+  class DonationStatus {
+    &lt;&lt;enumeration&gt;&gt;
+    AVAILABLE
+    RESERVED
+    COMPLETED
+    PENDING_REVIEW
+    REJECTED
+    EXPIRED
+    CANCELLED
+  }
+
+  class VerificationStatus {
+    &lt;&lt;enumeration&gt;&gt;
+    VERIFIED
+    NEEDS_REVIEW
+    REJECTED
+  }
+
+  class ReservationStatus {
+    &lt;&lt;enumeration&gt;&gt;
+    PROVISIONAL
+    AWAITING
+    CONFIRMED
+    DECLINED
+    EXPIRED
+    IN_PROGRESS
+    COMPLETED
+    CANCELLED
+  }
+
+  class FoodCategory {
+    &lt;&lt;enumeration&gt;&gt;
+    PREPARED_FOOD
+    PACKAGED_FOOD
+    PRODUCE
+    BAKERY
+    REFRIGERATED
+    FROZEN
+  }
+
+  class ActivityKind {
+    &lt;&lt;enumeration&gt;&gt;
+    DONATION
+    USER
+    RESERVATION
+    REVIEW
+  }
+
+  User &lt;|-- Donor
+  User &lt;|-- Recipient
+  User &lt;|-- Administrator
+  Donor "1" --> "0..*" Donation : submits
+  Recipient "1" --> "0..*" Reservation : places
+  Administrator "1" --> "0..*" VerificationReport : reviews
+  Administrator "1" --> "0..*" Donation : manages
+  Donation "1" *-- "0..*" DonationPhoto : contains
+  Donation "1" --> "0..*" VerificationReport : evaluated by
+  Donation "1" --> "0..*" Reservation : reserved through
+  Reservation "1" *-- "1..*" ReservationEvent : timeline
+  User "1" --> "0..*" Notification : receives
+  ActivityItem ..> Donation : records
+  ActivityItem ..> Reservation : records
+  Donation ..> DonationStatus
+  Donation ..> FoodCategory
+  Donation ..> VerificationStatus
+  Reservation ..> ReservationStatus
+  User ..> Role
+  User ..> AccountStatus
+  VerificationReport ..> VerificationStatus
+  Notification ..> Role
+  DonationService ..> Donation
+  ReservationService ..> Reservation
+  VerificationService ..> VerificationReport
+  MatchingService ..> Donation
+  NotificationService ..> Notification
+              </pre>
+            </div>
+          </div>
+          <div class="diagram-caption">
+            <span><strong>Domain boundary:</strong> User, Donation, Reservation, Notification, and ActivityItem are persistence candidates.</span>
+            <span><strong>Service boundary:</strong> dashed dependencies show orchestration, not ownership.</span>
+          </div>
+          <details class="source-panel">
+            <summary>View Mermaid source</summary>
+            <pre class="source-code"><code></code></pre>
+          </details>
+        </figure>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card card-pad">
+            <span class="mini-label">Key structural decisions</span>
+            <h4>Evidence is separate from inventory</h4>
+            <p class="subhead">
+              A donation can have many photos and multiple verification reports. Inventory counters live on
+              the donation because discovery and reservation need one authoritative availability record.
+              Reservation and inventory are linked but not merged: the reservation is a commitment, while
+              the donation tracks the remaining pool.
+            </p>
+          </div>
+          <div class="card card-pad">
+            <span class="mini-label">State model</span>
+            <h4>Statuses are explicit, not inferred</h4>
+            <p class="subhead">
+              Donation, verification, reservation, account, and activity states are enumerations. This
+              prevents the UI from inventing status strings and gives reporting a stable vocabulary. The
+              timeline is modelled as owned reservation events so an audit view does not depend on
+              reconstructing history from current status alone.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="traceability">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">09 / Design traceability</span>
+            <h2>From requirement to implementation</h2>
+          </div>
+          <span class="pill primary">Prototype mapping</span>
+        </div>
+        <p class="subhead">
+          The matrix links the critical use cases to the diagrams, UI entry points, and state operations
+          that realise them in the prototype. Service names are design targets; the current application
+          implements the same responsibilities inside the client-side provider.
+        </p>
+
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr>
+                <th>Use case</th>
+                <th>Behavioural evidence</th>
+                <th>Prototype route / component</th>
+                <th>State operation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>UC-03 Submit food donation</strong></td>
+                <td>Use case diagram; SD-01; AD-01</td>
+                <td><span class="route">/donor/add-donation</span></td>
+                <td><span class="route">addDonation</span> creates the donation and notification.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-04 Automated safety verification</strong></td>
+                <td>Use case diagram; SD-01; AD-01</td>
+                <td>Donation submission rules</td>
+                <td>Status, verification, flags, and available quantity are assigned during <span class="route">addDonation</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-05 Review flagged donation</strong></td>
+                <td>Use case diagram; AD-01</td>
+                <td><span class="route">/admin/food-reviews</span></td>
+                <td><span class="route">updateDonationStatus</span> and <span class="route">updateDonation</span> approve, reject, or annotate.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-06 Browse and search food</strong></td>
+                <td>Use case diagram; SD-02</td>
+                <td><span class="route">/recipient/available-food</span></td>
+                <td>Filters donations by available status, category, verification, search term, and expiry.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-07 Reserve food</strong></td>
+                <td>Use case diagram; SD-02</td>
+                <td><span class="route">/recipient/available-food</span> reservation modal</td>
+                <td><span class="route">reserveFood</span> creates a provisional reservation and moves quantity from available to reserved.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-08 Confirm reservation</strong></td>
+                <td>Use case diagram</td>
+                <td><span class="route">/recipient/reservations</span></td>
+                <td><span class="route">updateReservation</span> with confirmed status and a timeline update.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-09 Cancel or expire reservation</strong></td>
+                <td>Use case diagram</td>
+                <td>Reservation actions; expiry process</td>
+                <td><span class="route">updateReservation</span> releases held quantity for declined, cancelled, or expired states.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-10 Start collection</strong></td>
+                <td>Use case diagram</td>
+                <td><span class="route">/recipient/collections</span></td>
+                <td><span class="route">updateReservation</span> with in-progress status.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-11 Confirm food collection</strong></td>
+                <td>Use case diagram; CD-01</td>
+                <td><span class="route">/recipient/collections</span> completion modal</td>
+                <td><span class="route">updateReservation</span> with completed status and collected quantity; inventory counters update.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-12 Report collection issue</strong></td>
+                <td>Use case diagram</td>
+                <td><span class="route">/recipient/collections</span> issue modal</td>
+                <td><span class="route">notify</span> records an operational message; production requires a persisted issue entity.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-13 Leave feedback</strong></td>
+                <td>Use case diagram</td>
+                <td><span class="route">/recipient/collections</span> feedback modal</td>
+                <td><span class="route">notify</span> acknowledges feedback; production requires a rating entity.</td>
+              </tr>
+              <tr>
+                <td><strong>UC-14 to UC-20</strong></td>
+                <td>Use case diagram</td>
+                <td>Admin, notification, and settings routes</td>
+                <td><span class="route">updateUserStatus</span>, <span class="route">updateUser</span>, <span class="route">markNotificationRead</span>, and related operations.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top:16px">
+          <strong>Traceability outcome.</strong> Every critical use case has a behavioural diagram and an
+          implementation anchor. Every diagram resolves to identifiable actors, UI boundaries, services,
+          repositories, or domain objects rather than undocumented magic.
+        </div>
+      </section>
+
+      <section class="section" id="assumptions">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">10 / Scope notes</span>
+            <h2>Assumptions and limitations</h2>
+          </div>
+          <span class="pill amber">Read with the prototype</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-pad">
+            <h4>Design assumptions</h4>
+            <ul class="clean">
+              <li>Each account has exactly one primary role at a time: donor, recipient, or administrator.</li>
+              <li>Only verified donations with positive available quantity appear in recipient discovery.</li>
+              <li>A reservation is a quantity hold, not a payment or a legal transfer of ownership.</li>
+              <li>Administrator review is required whenever automated evidence is incomplete or suspicious.</li>
+              <li>Collected quantity is the authoritative measure of redistributed food.</li>
+              <li>Email and SMS are external gateway responsibilities, not in-app subsystems.</li>
+            </ul>
+          </div>
+          <div class="card card-pad">
+            <h4>Prototype limitations</h4>
+            <ul class="clean">
+              <li>State lives in React context and resets on reload; there is no database or server API yet.</li>
+              <li>Authentication and role separation are simulated for demonstration rather than enforced by a server.</li>
+              <li>Photo uploads are represented by object URLs and photo counts, not durable file storage.</li>
+              <li>Hold expiry and notification retries require scheduled backend jobs in production.</li>
+              <li>Issue reports and feedback are currently toast notifications, not persisted records.</li>
+              <li>AI matching is represented as ranking behaviour and is not a safety-approval authority.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout warn" style="margin-top:16px">
+          <strong>Safety disclaimer.</strong> Automated verification in this project is advisory only.
+          It does not certify food safety, replace physical inspection, or transfer legal responsibility
+          from the donor or administrator. The diagrams model software behaviour, not food-safety law.
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr>
+                <th>Diagram</th>
+                <th>Purpose</th>
+                <th>Primary UML concept</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>UC-00</strong></td><td>System scope and actor-to-use-case relationships.</td><td>Use case diagram with include and extend dependencies.</td></tr>
+              <tr><td><strong>SD-01</strong></td><td>Donation submission and verification branching.</td><td>Sequence diagram with nested alternatives.</td></tr>
+              <tr><td><strong>SD-02</strong></td><td>Inventory hold and provisional reservation.</td><td>Sequence diagram with concurrency-sensitive service calls.</td></tr>
+              <tr><td><strong>CD-01</strong></td><td>Collection confirmation collaboration.</td><td>Communication diagram with numbered messages.</td></tr>
+              <tr><td><strong>AD-01</strong></td><td>Donation intake and administrator review workflow.</td><td>Activity diagram with swimlanes and decisions.</td></tr>
+              <tr><td><strong>CL-01</strong></td><td>Domain entities, enumerations, and service boundaries.</td><td>Class diagram with inheritance, composition, association, and dependency.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p><strong>Smart Food Exchange</strong> · UML analysis and design package · CSE327 Software Engineering · Group 07.</p>
+        <p>Prepared 16 November 2026. Diagrams are rendered with Mermaid and remain reproducible from the source panels in each figure.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const cdnUrls = [
+        "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js",
+        "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+      ];
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => {
+            script.remove();
+            reject(new Error("Could not load " + src));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      async function loadMermaid() {
+        if (window.mermaid) return window.mermaid;
+        for (const url of cdnUrls) {
+          try {
+            await loadScript(url);
+            if (window.mermaid) return window.mermaid;
+          } catch (error) {
+            console.error(error.message);
+          }
+        }
+        throw new Error("The Mermaid library could not be loaded from either CDN.");
+      }
+
+      function fillSources() {
+        document.querySelectorAll(".diagram-card").forEach((card) => {
+          const source = card.querySelector("pre.mermaid");
+          const target = card.querySelector(".source-code code");
+          if (source && target) target.textContent = source.textContent.trim();
+        });
+      }
+
+      function showLibraryError(message) {
+        document.querySelectorAll(".diagram-canvas").forEach((canvas) => {
+          const note = document.createElement("div");
+          note.className = "render-error";
+          note.textContent = message + " The Mermaid source remains available below each figure.";
+          canvas.prepend(note);
+        });
+      }
+
+      async function renderDiagrams(mermaid) {
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "loose",
+          theme: "base",
+          fontFamily: "Segoe UI, system-ui, sans-serif",
+          themeVariables: {
+            primaryColor: "#e6f0ea",
+            primaryTextColor: "#17261f",
+            primaryBorderColor: "#34795b",
+            lineColor: "#5f7b6c",
+            secondaryColor: "#fbf1d8",
+            tertiaryColor: "#eaf2fa",
+            textColor: "#17261f",
+            fontSize: "13px"
+          },
+          flowchart: {
+            curve: "basis",
+            htmlLabels: true,
+            nodeSpacing: 38,
+            rankSpacing: 52,
+            padding: 12
+          },
+          sequence: {
+            mirrorActors: false,
+            showSequenceNumbers: true,
+            wrap: true,
+            width: 190,
+            height: 46,
+            boxMargin: 8,
+            messageMargin: 34,
+            noteMargin: 8
+          },
+          class: {
+            useMaxWidth: true
+          }
+        });
+
+        const nodes = Array.from(document.querySelectorAll("pre.mermaid"));
+        let index = 0;
+        for (const node of nodes) {
+          const source = node.textContent.trim();
+          const canvas = node.closest(".diagram-canvas");
+          try {
+            const result = await mermaid.render("sfe-mermaid-" + index, source);
+            index += 1;
+            canvas.innerHTML = result.svg;
+          } catch (error) {
+            console.error("Mermaid render failed", error);
+            const note = document.createElement("div");
+            note.className = "render-error";
+            note.textContent = "This diagram could not render: " + (error && error.message ? error.message : "unknown syntax error") + ". Open the source panel to inspect the definition.";
+            canvas.prepend(note);
+          }
+        }
+      }
+
+      function currentZoom(canvas) {
+        return Number(canvas.dataset.zoom || "1");
+      }
+
+      function applyZoom(canvas, value) {
+        const next = Math.max(0.6, Math.min(2, value));
+        canvas.dataset.zoom = next.toFixed(2);
+        canvas.style.setProperty("--zoom", next.toFixed(2));
+      }
+
+      document.addEventListener("click", (event) => {
+        const printButton = event.target.closest("[data-print]");
+        if (printButton) {
+          window.print();
+          return;
+        }
+
+        const zoomButton = event.target.closest("[data-zoom]");
+        if (zoomButton) {
+          const figure = zoomButton.closest(".diagram-card");
+          const canvas = figure ? figure.querySelector(".diagram-canvas") : null;
+          if (!canvas) return;
+          const action = zoomButton.dataset.zoom;
+          if (action === "in") applyZoom(canvas, currentZoom(canvas) + 0.15);
+          if (action === "out") applyZoom(canvas, currentZoom(canvas) - 0.15);
+          if (action === "reset") applyZoom(canvas, 1);
+          return;
+        }
+
+        const sourceButton = event.target.closest("[data-source]");
+        if (sourceButton) {
+          const figure = sourceButton.closest(".diagram-card");
+          const details = figure ? figure.querySelector(".source-panel") : null;
+          if (!details) return;
+          details.open = !details.open;
+          if (details.open) details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+
+      fillSources();
+      loadMermaid()
+        .then(renderDiagrams)
+        .catch((error) => {
+          console.error(error);
+          showLibraryError(error.message);
+        });
+    })();
+  </script>
+</body>
+</html>
