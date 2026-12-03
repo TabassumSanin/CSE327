@@ -30,7 +30,7 @@ import { Field, Input } from "@/components/ui/form";
 import { InfoRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { currentRecipient } from "@/data/mock";
-import { categorySlug, daysUntil, formatDate, formatDateTime } from "@/lib/utils";
+import { categorySlug, daysUntil, formatDate, formatDateTime, isExpired } from "@/lib/utils";
 
 export default function RecipientFoodDetailPage() {
   const params = useParams<{ id: string }>();
@@ -40,7 +40,7 @@ export default function RecipientFoodDetailPage() {
   const [quantity, setQuantity] = useState("");
   const [error, setError] = useState("");
 
-  if (!donation || donation.status !== "available" || donation.availableQty <= 0) {
+  if (!donation || donation.status !== "available" || donation.availableQty <= 0 || isExpired(donation.expiresAt)) {
     return (
       <EmptyState
         icon={Package}
@@ -53,7 +53,13 @@ export default function RecipientFoodDetailPage() {
 
   const days = daysUntil(donation.expiresAt);
   const alternatives = donations
-    .filter((item) => item.id !== donation.id && item.status === "available" && item.availableQty > 0)
+    .filter(
+      (item) =>
+        item.id !== donation.id &&
+        item.status === "available" &&
+        item.availableQty > 0 &&
+        !isExpired(item.expiresAt)
+    )
     .slice(0, 3);
 
   const reserve = () => {

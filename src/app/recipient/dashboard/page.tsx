@@ -19,12 +19,14 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { FoodCard } from "@/components/ui/food-card";
 import { ProgressBar, DonutChart } from "@/components/ui/charts";
 import { currentRecipient } from "@/data/mock";
-import { daysUntil, formatDate } from "@/lib/utils";
+import { daysUntil, formatDate, isExpired } from "@/lib/utils";
 
 export default function RecipientDashboardPage() {
   const { donations, reservations, notifications } = useApp();
 
-  const available = donations.filter((item) => item.status === "available" && item.availableQty > 0);
+  const available = donations.filter(
+    (item) => item.status === "available" && item.availableQty > 0 && !isExpired(item.expiresAt)
+  );
   const mine = reservations.filter((item) => item.recipientName === currentRecipient.organization);
   const pending = mine.filter((item) => ["provisional", "awaiting"].includes(item.status));
   const active = mine.filter((item) => ["confirmed", "in-progress"].includes(item.status));

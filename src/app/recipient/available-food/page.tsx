@@ -23,7 +23,7 @@ import { FoodCard } from "@/components/ui/food-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Modal } from "@/components/ui/modal";
-import { daysUntil } from "@/lib/utils";
+import { daysUntil, isExpired } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const PAGE_SIZE = 6;
@@ -41,7 +41,9 @@ export default function AvailableFoodPage() {
   const [reserving, setReserving] = useState<Donation | null>(null);
   const [quantity, setQuantity] = useState("");
 
-  const available = donations.filter((item) => item.status === "available" && item.availableQty > 0);
+  const available = donations.filter(
+    (item) => item.status === "available" && item.availableQty > 0 && !isExpired(item.expiresAt)
+  );
 
   const filtered = useMemo(() => {
     const rows = available.filter((item) => {
