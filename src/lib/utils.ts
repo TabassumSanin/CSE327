@@ -25,8 +25,42 @@ export function formatDateTime(value: string) {
 }
 
 export function daysUntil(value: string) {
-  const diff = new Date(value).getTime() - new Date("2026-11-06T12:00:00").getTime();
-  return Math.ceil(diff / 86400000);
+  if (!value.trim()) return Number.NaN;
+
+  const target = new Date(value);
+  if (Number.isNaN(target.getTime())) return Number.NaN;
+
+  const now = new Date();
+  const targetDay = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+
+  return Math.round((targetDay - today) / 86400000);
+}
+
+export function isValidDate(value: string): boolean {
+  if (!value.trim()) return false;
+
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime());
+}
+
+export function isExpired(value: string, now: Date = new Date()): boolean {
+  if (!isValidDate(value)) return true;
+
+  const date = new Date(value);
+  return date.getTime() <= now.getTime();
+}
+
+export function getExpiryLabel(value: string): string {
+  if (!isValidDate(value)) return "Expiry unknown";
+
+  const days = daysUntil(value);
+  if (Number.isNaN(days)) return "Expiry unknown";
+
+  if (isExpired(value)) return "Expired";
+  if (days === 0) return "Expires today";
+  if (days === 1) return "1 day left";
+  return `${days} days left`;
 }
 
 export function initials(name: string) {
