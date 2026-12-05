@@ -94,7 +94,11 @@ export default function AvailableFoodPage() {
   };
 
   const totalAvailable = available.reduce((sum, item) => sum + item.availableQty, 0);
-  const expiringSoon = available.filter((item) => daysUntil(item.expiresAt) <= 1).length;
+  const now = Date.now();
+  const expiringSoon = available.filter((item) => {
+    const expiresAt = new Date(item.expiresAt).getTime();
+    return expiresAt > now && expiresAt - now <= 24 * 60 * 60 * 1000;
+  }).length;
   const verified = available.filter((item) => item.verification === "verified").length;
 
   return (
