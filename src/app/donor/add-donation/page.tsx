@@ -21,7 +21,7 @@ import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/empty-state";
-import { categorySlug } from "@/lib/utils";
+import { categorySlug, isExpired, isValidDate } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const categories: Donation["category"][] = [
@@ -41,8 +41,8 @@ const initialForm = {
   description: "",
   quantity: "",
   unit: "kg",
-  preparedAt: "2026-11-06T08:00",
-  expiresAt: "2026-11-07T20:00",
+  preparedAt: "",
+  expiresAt: "",
   storage: "Hot holding above 60°C",
   temperature: "",
   pickupLocation: "",
@@ -84,9 +84,19 @@ export default function AddDonationPage() {
     if (form.description.trim().length < 20) next.description = "Describe the food, ingredients, and packaging (at least 20 characters).";
     const quantity = Number(form.quantity);
     if (!quantity || quantity <= 0) next.quantity = "Enter an available quantity greater than zero.";
-    if (!form.preparedAt) next.preparedAt = "Select when the food was prepared.";
-    if (!form.expiresAt) next.expiresAt = "Select a safe consumption deadline.";
-    if (form.preparedAt && form.expiresAt && new Date(form.expiresAt) <= new Date(form.preparedAt)) {
+    if (!form.preparedAt) {
+      next.preparedAt = "Select when the food was prepared.";
+    } else if (!isValidDate(form.preparedAt)) {
+      next.preparedAt = "Enter a valid preparation date and time.";
+    }
+
+    if (!form.expiresAt) {
+      next.expiresAt = "Select a safe consumption deadline.";
+    } else if (!isValidDate(form.expiresAt)) {
+      next.expiresAt = "Enter a valid expiry date and time.";
+    } else if (isExpired(form.expiresAt)) {
+      next.expiresAt = "The expiry time must be in the future.";
+    } else if (isValidDate(form.preparedAt) && new Date(form.expiresAt) <= new Date(form.preparedAt)) {
       next.expiresAt = "The expiry time must be after the preparation time.";
     }
     if (!form.storage.trim()) next.storage = "Select or describe the storage conditions.";
