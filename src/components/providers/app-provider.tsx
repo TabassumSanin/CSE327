@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { Language, translate } from "@/lib/i18n";
+import { isExpired, isValidDate } from "@/lib/utils";
 import {
   activities as seedActivities,
   currentDonor,
@@ -218,7 +219,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const reserveFood = useCallback(
     (donationId: string, quantity: number) => {
       const donation = donations.find((item) => item.id === donationId);
-      if (!donation || quantity <= 0 || quantity > donation.availableQty) {
+      if (!donation) {
+        notify("That donation could not be found.", "error");
+        return null;
+      }
+      if (donation.status !== "available") {
+        notify("That donation is not available for reservation.", "error");
+        return null;
+      }
+      if (!isValidDate(donation.expiresAt)) {
+        notify("This donation has an invalid expiry date and cannot be reserved.", "error");
+        return null;
+      }
+      if (isExpired(donation.expiresAt)) {
+        notify("This donation has expired and cannot be reserved.", "error");
+        return null;
+      }
+      if (!Number.isFinite(quantity) || quantity <= 0 || quantity > donation.availableQty) {
         notify("That quantity is not available.", "error");
         return null;
       }

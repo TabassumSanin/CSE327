@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, MapPin, Package } from "lucide-react";
 import type { Donation } from "@/types";
-import { daysUntil, formatDate } from "@/lib/utils";
+import { categorySlug, daysUntil, formatDate, getExpiryLabel, isExpired } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
 import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
 import { RiskBadge, type RiskLevel } from "@/components/ui/risk-badge";
@@ -19,8 +19,8 @@ export function FoodCard({
   risk?: { level: RiskLevel; reason: string };
 }) {
   const days = daysUntil(donation.expiresAt);
-  const expiryText =
-    days < 0 ? "Expired" : days === 0 ? "Expires today" : days === 1 ? "1 day left" : `${days} days left`;
+  const expiryText = getExpiryLabel(donation.expiresAt);
+  const upcomingExpiry = !isExpired(donation.expiresAt) && days <= 1;
   const lowStock = donation.availableQty > 0 && donation.availableQty <= 10;
   const needsReview = donation.verification === "needs-review";
 
@@ -62,7 +62,7 @@ export function FoodCard({
             <dt className="flex items-center gap-1 text-muted">
               <CalendarClock className="h-3.5 w-3.5" aria-hidden /> Expiry
             </dt>
-            <dd className={`mt-0.5 font-semibold ${days <= 1 ? "text-risk-soon" : "text-ink"}`}>
+            <dd className={`mt-0.5 font-semibold ${upcomingExpiry ? "text-[#A66A0B]" : "text-ink"}`}>
               {expiryText}
             </dd>
           </div>

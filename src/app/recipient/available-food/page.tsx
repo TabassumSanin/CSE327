@@ -23,7 +23,7 @@ import { FoodCard } from "@/components/ui/food-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Modal } from "@/components/ui/modal";
-import { daysUntil } from "@/lib/utils";
+import { daysUntil, getExpiryLabel, isExpired } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const PAGE_SIZE = 6;
@@ -41,7 +41,9 @@ export default function AvailableFoodPage() {
   const [reserving, setReserving] = useState<Donation | null>(null);
   const [quantity, setQuantity] = useState("");
 
-  const available = donations.filter((item) => item.status === "available" && item.availableQty > 0);
+  const available = donations.filter(
+    (item) => item.status === "available" && item.availableQty > 0 && !isExpired(item.expiresAt)
+  );
 
   const filtered = useMemo(() => {
     const rows = available.filter((item) => {
@@ -92,7 +94,11 @@ export default function AvailableFoodPage() {
   };
 
   const totalAvailable = available.reduce((sum, item) => sum + item.availableQty, 0);
-  const expiringSoon = available.filter((item) => daysUntil(item.expiresAt) <= 1).length;
+  const now = Date.now();
+  const expiringSoon = available.filter((item) => {
+    const expiresAt = new Date(item.expiresAt).getTime();
+    return expiresAt > now && expiresAt - now <= 24 * 60 * 60 * 1000;
+  }).length;
   const verified = available.filter((item) => item.verification === "verified").length;
 
   return (
@@ -216,8 +222,8 @@ export default function AvailableFoodPage() {
                 <p className="mt-1 text-h3 text-ink">{reserving.availableQty} {reserving.unit}</p>
               </div>
               <div className="rounded-xl bg-page p-3">
-                <p className="text-caption text-muted">Expires</p>
-                <p className="mt-1 text-h3 text-ink">{daysUntil(reserving.expiresAt) < 0 ? "Expired" : daysUntil(reserving.expiresAt) === 0 ? "Today" : `${daysUntil(reserving.expiresAt)} days`}</p>
+                <p className="text-caption text-muted">Expiry:</p>
+                <p className="mt-1 text-h3 text-ink">{getExpiryLabel(reserving.expiresAt)}</p>
               </div>
             </div>
             <Field label={`Quantity (${reserving.unit})`} htmlFor="reserve-quantity" required hint="The quantity is held for you until you confirm or the hold expires.">

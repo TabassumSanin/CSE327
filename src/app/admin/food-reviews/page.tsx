@@ -30,7 +30,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Modal, ConfirmDialog } from "@/components/ui/modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Donation } from "@/types";
-import { categorySlug, formatDateTime } from "@/lib/utils";
+import { categorySlug, formatDateTime, isExpired } from "@/lib/utils";
 
 type Decision = { donation: Donation; action: "approve" | "reject" } | null;
 
@@ -241,7 +241,7 @@ export default function FoodReviewsPage() {
                 </p>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {[
-                    { label: "Expiry window", ok: donation.expiresAt > "2026-11-06" },
+                    { label: "Expiry window", ok: !isExpired(donation.expiresAt) },
                     { label: "Preparation date", ok: true },
                     { label: "Storage conditions provided", ok: Boolean(donation.storage) },
                     { label: "Temperature logged", ok: Boolean(donation.temperature) || !["Frozen", "Refrigerated"].includes(donation.category) },

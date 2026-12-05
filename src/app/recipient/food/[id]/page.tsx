@@ -30,7 +30,7 @@ import { Field, Input } from "@/components/ui/form";
 import { InfoRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { currentRecipient } from "@/data/mock";
-import { categorySlug, daysUntil, formatDate, formatDateTime } from "@/lib/utils";
+import { categorySlug, daysUntil, formatDate, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
 
 export default function RecipientFoodDetailPage() {
   const params = useParams<{ id: string }>();
@@ -40,7 +40,7 @@ export default function RecipientFoodDetailPage() {
   const [quantity, setQuantity] = useState("");
   const [error, setError] = useState("");
 
-  if (!donation || donation.status !== "available" || donation.availableQty <= 0) {
+  if (!donation || donation.status !== "available" || donation.availableQty <= 0 || isExpired(donation.expiresAt)) {
     return (
       <EmptyState
         icon={Package}
@@ -51,9 +51,14 @@ export default function RecipientFoodDetailPage() {
     );
   }
 
-  const days = daysUntil(donation.expiresAt);
   const alternatives = donations
-    .filter((item) => item.id !== donation.id && item.status === "available" && item.availableQty > 0)
+    .filter(
+      (item) =>
+        item.id !== donation.id &&
+        item.status === "available" &&
+        item.availableQty > 0 &&
+        !isExpired(item.expiresAt)
+    )
     .slice(0, 3);
 
   const reserve = () => {
@@ -94,7 +99,7 @@ export default function RecipientFoodDetailPage() {
         <StatusBadge status={donation.verification} />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-caption text-muted">
           <CalendarClock className="h-3.5 w-3.5" />
-          {days < 0 ? "Expired" : days === 0 ? "Expires today" : days === 1 ? "1 day left" : `${days} days left`}
+          {getExpiryLabel(donation.expiresAt)}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-lightgreen px-2.5 py-0.5 text-caption font-medium text-primary">
           <Sparkles className="h-3.5 w-3.5" /> 92% match score

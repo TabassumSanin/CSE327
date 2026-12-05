@@ -21,7 +21,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
-import { daysUntil, formatDate } from "@/lib/utils";
+import { formatDate, getExpiryLabel } from "@/lib/utils";
 
 const monthLabels = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
 
@@ -127,7 +127,6 @@ export default function DonorDashboardPage() {
         >
           <ul className="divide-y divide-line">
             {recentDonations.map((item) => {
-              const days = daysUntil(item.expiresAt);
               return (
                 <li key={item.id}>
                   <Link href={`/donor/donations/${item.id}`} className="flex items-center gap-3 p-4 transition hover:bg-[#FAFCFA]">
@@ -137,7 +136,7 @@ export default function DonorDashboardPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-label font-semibold text-ink">{item.name}</p>
                       <p className="truncate text-caption text-muted">
-                        {item.id} · {item.availableQty} {item.unit} available · {days < 0 ? "expired" : days === 0 ? "expires today" : `${days} days left`}
+                        {item.id} · {item.availableQty} {item.unit} available · {getExpiryLabel(item.expiresAt).toLowerCase()}
                       </p>
                     </div>
                     <StatusBadge status={item.status} />
