@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Leaf, Mail, MapPin } from "lucide-react";
+import { Leaf, Mail, MapPin, Phone } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 
 const copy = {
@@ -100,32 +100,11 @@ export function PublicFooter() {
         </nav>
 
         <div>
-<<<<<<< Updated upstream
-          <h2 className="text-label font-semibold text-ink">{c.reach}</h2>
-          <ul className="mt-3 space-y-3 text-small text-muted">
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-              <span>{c.address}</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0 break-words">
-                <a href="mailto:sanin.tabassum@northsouth.edu" className="transition-colors hover:text-primary">
-                  sanin.tabassum@northsouth.edu
-                </a>
-                <br />
-                <a href="mailto:shajuti.ety@northsouth.edu" className="transition-colors hover:text-primary">
-                  shajuti.ety@northsouth.edu
-                </a>
-              </span>
-            </li>
-=======
           <h3 className="text-label font-semibold text-ink">Contact</h3>
           <ul className="mt-3 space-y-2 text-small text-muted">
             <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" /> North South University, Dhaka 1212</li>
             <li className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-secondary" /> +880 1700 000 111</li>
             <li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-secondary" /> hello@smartfoodexchange.org</li>
->>>>>>> Stashed changes
           </ul>
         </div>
       </div>

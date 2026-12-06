@@ -23,8 +23,6 @@ import { Avatar } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
 import { formatDate, getExpiryLabel } from "@/lib/utils";
 
-const monthLabels = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
-
 export default function DonorDashboardPage() {
   const { donations, reservations, notifications, notify } = useApp();
 
@@ -37,10 +35,24 @@ export default function DonorDashboardPage() {
   const meals = Math.round(collected * 3);
   const unread = notifications.filter((item) => item.audience === "donor" && !item.read).length;
 
-  const trend = monthLabels.map((label, index) => ({
-    label,
-    value: myDonations.filter((item) => new Date(item.createdAt).getMonth() === 5 + index).length,
-  }));
+  const now = new Date();
+  const trend = Array.from({ length: 6 }, (_, index) => {
+    const monthDate = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    const month = monthDate.getMonth();
+    const year = monthDate.getFullYear();
+
+    return {
+      label: monthDate.toLocaleDateString("en-US", { month: "short" }),
+      value: myDonations.filter((item) => {
+        const created = new Date(item.createdAt);
+        return (
+          !Number.isNaN(created.getTime()) &&
+          created.getFullYear() === year &&
+          created.getMonth() === month
+        );
+      }).length,
+    };
+  });
 
   const categoryData = ["Prepared Food", "Produce", "Packaged Food", "Bakery"].map((name, index) => ({
     name,
