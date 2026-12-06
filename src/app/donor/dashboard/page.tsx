@@ -74,7 +74,17 @@ export default function DonorDashboardPage() {
         eyebrow={currentDonor.organization}
         actions={
           <>
-            <Button variant="outline" onClick={() => notify("Impact summary downloaded for November 2026.")}>
+            <Button
+              variant="outline"
+              onClick={() =>
+                notify(
+                  `Impact summary downloaded for ${new Date().toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}.`
+                )
+              }
+            >
               <Download className="h-4 w-4" /> Impact summary
             </Button>
             <Link href="/donor/add-donation" className={buttonStyles()}>
