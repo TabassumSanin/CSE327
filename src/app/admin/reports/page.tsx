@@ -27,7 +27,7 @@ import {
   monthlyData,
   recipientActivity,
 } from "@/data/mock";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isValidDate } from "@/lib/utils";
 
 export default function AdminReportsPage() {
   const { donations, reservations, users, notify } = useApp();
@@ -41,13 +41,43 @@ export default function AdminReportsPage() {
   const [includeRecipients, setIncludeRecipients] = useState(false);
 
   const filteredDonations = useMemo(() => {
+    const hasCustomRange = Boolean(fromDate || toDate);
+    let rangeStart = fromDate;
+    let rangeEnd = toDate;
+
+    if (!hasCustomRange) {
+      const now = new Date();
+      const formatLocalDate = (date: Date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      };
+
+      rangeEnd = formatLocalDate(now);
+
+      if (preset === "7d") {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+        rangeStart = formatLocalDate(start);
+      } else if (preset === "30d") {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+        rangeStart = formatLocalDate(start);
+      } else if (preset === "1y") {
+        rangeStart = `${now.getFullYear()}-01-01`;
+      } else {
+        const start = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+        rangeStart = formatLocalDate(start);
+      }
+    }
+
     return donations.filter((item) => {
+      if (!isValidDate(item.createdAt)) return false;
       const date = item.createdAt.slice(0, 10);
-      if (fromDate && date < fromDate) return false;
-      if (toDate && date > toDate) return false;
+      if (rangeStart && date < rangeStart) return false;
+      if (rangeEnd && date > rangeEnd) return false;
       return true;
     });
-  }, [donations, fromDate, toDate]);
+  }, [donations, fromDate, toDate, preset]);
 
   const redistributed = filteredDonations.reduce((sum, item) => sum + item.collectedQty, 0);
   const completedReservations = reservations.filter((item) => item.status === "completed");
