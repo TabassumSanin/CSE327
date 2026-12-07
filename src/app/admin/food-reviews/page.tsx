@@ -48,16 +48,19 @@ export default function FoodReviewsPage() {
   const pending = donations.filter((item) => item.status === "pending-review");
   const flagged = donations.filter((item) => item.verification === "needs-review");
   const rejected = donations.filter((item) => item.status === "rejected");
-  const approvedToday = donations.filter(
+  const verifiedActive = donations.filter(
     (item) => item.verification === "verified" && ["available", "reserved", "completed"].includes(item.status)
   ).length;
+  const approved = donations.filter(
+    (item) => item.verification === "verified" && item.status !== "expired"
+  );
 
   const list = useMemo(() => {
     const base =
       tab === "needs"
         ? pending
         : tab === "approved"
-        ? donations.filter((item) => item.verification === "verified" && item.status !== "expired")
+        ? approved
         : tab === "flagged"
         ? flagged
         : rejected;
@@ -69,7 +72,7 @@ export default function FoodReviewsPage() {
       const matchesCategory = category === "all" || item.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [tab, pending, donations, flagged, rejected, search, category]);
+  }, [tab, pending, donations, flagged, approved, rejected, search, category]);
 
   const confirmDecision = () => {
     if (!decision) return;
@@ -117,7 +120,7 @@ export default function FoodReviewsPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Pending Reviews" value={pending.length} icon={ClipboardCheck} tone="amber" />
-        <StatCard label="Approved Today" value={approvedToday} icon={CheckCircle2} />
+        <StatCard label="Verified Active" value={verifiedActive} icon={CheckCircle2} />
         <StatCard label="Flagged Donations" value={flagged.length} icon={AlertTriangle} tone="rose" />
         <StatCard label="Rejected Donations" value={rejected.length} icon={Ban} tone="rose" />
       </div>
@@ -136,7 +139,7 @@ export default function FoodReviewsPage() {
           onChange={setTab}
           options={[
             { value: "needs", label: "Pending Review", count: pending.length },
-            { value: "approved", label: "Approved", count: approvedToday },
+            { value: "approved", label: "Approved", count: approved.length },
             { value: "flagged", label: "Flagged", count: flagged.length },
             { value: "rejected", label: "Rejected", count: rejected.length },
           ]}
