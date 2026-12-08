@@ -34,6 +34,42 @@ import { categorySlug, formatDateTime, isExpired } from "@/lib/utils";
 
 type Decision = { donation: Donation; action: "approve" | "reject" } | null;
 
+function hasActiveQuantity(donation: Donation) {
+  return donation.reservedQty > 0 || donation.collectedQty > 0;
+}
+
+function isReviewWindowOpen(donation: Donation) {
+  return !isExpired(donation.expiresAt) && !hasActiveQuantity(donation);
+}
+
+function canApprove(donation: Donation) {
+  return donation.status === "pending-review" && isReviewWindowOpen(donation);
+}
+
+function canReject(donation: Donation) {
+  const reviewable =
+    donation.status === "pending-review" ||
+    (donation.status === "available" && donation.verification === "needs-review");
+  return reviewable && isReviewWindowOpen(donation);
+}
+
+function getReviewBlockedReason(donation: Donation) {
+  if (canApprove(donation) || canReject(donation)) return null;
+
+  if (donation.status === "rejected") return "Rejected";
+  if (donation.status === "cancelled") return "Cancelled";
+  if (donation.status === "completed") return "Collection completed";
+  if (donation.status === "expired" || isExpired(donation.expiresAt)) {
+    return "Expired — no review actions";
+  }
+  if (donation.collectedQty > 0) return "Collection completed";
+  if (donation.reservedQty > 0) return "Held by active reservations";
+  if (donation.status === "reserved") return "Held by active reservations";
+  if (donation.status === "available") return "Already available";
+
+  return "No review actions available";
+}
+
 export default function FoodReviewsPage() {
   const { donations, updateDonationStatus, updateDonation, notify } = useApp();
   const [search, setSearch] = useState("");
@@ -48,16 +84,19 @@ export default function FoodReviewsPage() {
   const pending = donations.filter((item) => item.status === "pending-review");
   const flagged = donations.filter((item) => item.verification === "needs-review");
   const rejected = donations.filter((item) => item.status === "rejected");
-  const approvedToday = donations.filter(
+  const verifiedActive = donations.filter(
     (item) => item.verification === "verified" && ["available", "reserved", "completed"].includes(item.status)
   ).length;
+  const approved = donations.filter(
+    (item) => item.verification === "verified" && item.status !== "expired"
+  );
 
   const list = useMemo(() => {
     const base =
       tab === "needs"
         ? pending
         : tab === "approved"
-        ? donations.filter((item) => item.verification === "verified" && item.status !== "expired")
+        ? approved
         : tab === "flagged"
         ? flagged
         : rejected;
@@ -69,24 +108,46 @@ export default function FoodReviewsPage() {
       const matchesCategory = category === "all" || item.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [tab, pending, donations, flagged, rejected, search, category]);
+  }, [tab, pending, donations, flagged, approved, rejected, search, category]);
 
   const confirmDecision = () => {
     if (!decision) return;
-    const note = notes[decision.donation.id];
+    const donation = donations.find((item) => item.id === decision.donation.id);
+
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      setDecision(null);
+      return;
+    }
+
+    const eligible = decision.action === "approve" ? canApprove(donation) : canReject(donation);
+    if (!eligible) {
+      notify(
+        `${donation.id} is no longer eligible for ${
+          decision.action === "approve" ? "approval" : "rejection"
+        }. Nothing was changed.`,
+        "error"
+      );
+      setDecision(null);
+      return;
+    }
+
+    const note = notes[donation.id];
     if (decision.action === "approve") {
-      updateDonation(decision.donation.id, {
+      const remainingQty = Math.max(0, donation.quantity - donation.reservedQty - donation.collectedQty);
+      const availableQty =
+        donation.availableQty > 0 ? Math.min(donation.availableQty, remainingQty) : remainingQty;
+      updateDonation(donation.id, {
         status: "available",
         verification: "verified",
-        availableQty:
-          decision.donation.availableQty > 0 ? decision.donation.availableQty : decision.donation.quantity,
+        availableQty,
         flags: [],
         reviewNotes: note || "Approved after manual review.",
       });
-      notify(`${decision.donation.id} approved and released for matching.`);
+      notify(`${donation.id} approved and released for matching.`);
     } else {
-      updateDonationStatus(decision.donation.id, "rejected", note || "Rejected after manual safety review.");
-      notify(`${decision.donation.id} rejected. Donor notified.`, "info");
+      updateDonationStatus(donation.id, "rejected", note || "Rejected after manual safety review.");
+      notify(`${donation.id} rejected. Donor notified.`, "info");
     }
     setDecision(null);
   };
@@ -117,7 +178,7 @@ export default function FoodReviewsPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Pending Reviews" value={pending.length} icon={ClipboardCheck} tone="amber" />
-        <StatCard label="Approved Today" value={approvedToday} icon={CheckCircle2} />
+        <StatCard label="Verified Active" value={verifiedActive} icon={CheckCircle2} />
         <StatCard label="Flagged Donations" value={flagged.length} icon={AlertTriangle} tone="rose" />
         <StatCard label="Rejected Donations" value={rejected.length} icon={Ban} tone="rose" />
       </div>
@@ -136,7 +197,7 @@ export default function FoodReviewsPage() {
           onChange={setTab}
           options={[
             { value: "needs", label: "Pending Review", count: pending.length },
-            { value: "approved", label: "Approved", count: approvedToday },
+            { value: "approved", label: "Approved", count: approved.length },
             { value: "flagged", label: "Flagged", count: flagged.length },
             { value: "rejected", label: "Rejected", count: rejected.length },
           ]}
@@ -283,15 +344,21 @@ export default function FoodReviewsPage() {
                   <Button size="sm" variant="outline" onClick={() => { setInfoRequest(donation); setInfoMessage(""); }}>
                     <MessageSquare className="h-3.5 w-3.5" /> Request info
                   </Button>
-                  {donation.status !== "rejected" ? (
-                    <>
-                      <Button size="sm" variant="danger" onClick={() => setDecision({ donation, action: "reject" })}>
-                        <Ban className="h-3.5 w-3.5" /> Reject
-                      </Button>
-                      <Button size="sm" className="ml-auto" onClick={() => setDecision({ donation, action: "approve" })}>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Approve donation
-                      </Button>
-                    </>
+                  {canReject(donation) ? (
+                    <Button size="sm" variant="danger" onClick={() => setDecision({ donation, action: "reject" })}>
+                      <Ban className="h-3.5 w-3.5" /> Reject
+                    </Button>
+                  ) : null}
+                  {canApprove(donation) ? (
+                    <Button size="sm" className="ml-auto" onClick={() => setDecision({ donation, action: "approve" })}>
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Approve donation
+                    </Button>
+                  ) : null}
+                  {!canApprove(donation) && !canReject(donation) ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-page px-2.5 py-1.5 text-caption text-muted">
+                      <Info className="h-3.5 w-3.5" />
+                      {getReviewBlockedReason(donation) ?? "No review actions available"}
+                    </span>
                   ) : null}
                 </div>
               </div>
