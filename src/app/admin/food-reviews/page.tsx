@@ -147,7 +147,7 @@ export default function FoodReviewsPage() {
       notify(`${donation.id} approved and released for matching.`);
     } else {
       updateDonationStatus(donation.id, "rejected", note || "Rejected after manual safety review.");
-      notify(`${donation.id} rejected. Donor notified.`, "info");
+      notify(`${donation.id} rejected.`, "info");
     }
     setDecision(null);
   };
@@ -159,7 +159,7 @@ export default function FoodReviewsPage() {
       return;
     }
     updateDonation(infoRequest.id, { reviewNotes: `More information requested: ${infoMessage}` });
-    notify(`Information request sent to ${infoRequest.donor.organization ?? infoRequest.donor.name}.`, "info");
+    notify(`Review request note saved for ${infoRequest.id}.`, "info");
     setInfoRequest(null);
     setInfoMessage("");
   };
@@ -422,11 +422,11 @@ export default function FoodReviewsPage() {
         footer={
           <>
             <Button variant="outline" onClick={() => setInfoRequest(null)}>Cancel</Button>
-            <Button onClick={submitInfoRequest}>Send request</Button>
+            <Button onClick={submitInfoRequest}>Save request note</Button>
           </>
         }
       >
-        <label className="label" htmlFor="info-message">Message to donor</label>
+        <label className="label" htmlFor="info-message">Note for donor</label>
         <textarea
           id="info-message"
           className="field min-h-[110px]"
@@ -434,7 +434,7 @@ export default function FoodReviewsPage() {
           onChange={(event) => setInfoMessage(event.target.value)}
           placeholder="Explain what information or documentation is needed..."
         />
-        <p className="mt-1 text-caption text-muted">The donation remains in the review queue until the donor responds.</p>
+        <p className="mt-1 text-caption text-muted">Saved to the donation review notes. The donor can see this note on their donation details. The donation remains in the review queue.</p>
       </Modal>
 
       <ConfirmDialog
@@ -446,7 +446,7 @@ export default function FoodReviewsPage() {
           decision
             ? decision.action === "approve"
               ? `Approve ${decision.donation.name} (${decision.donation.quantity} ${decision.donation.unit})? It will become available for eligible recipient matching.`
-              : `Reject ${decision.donation.name}? It will no longer be available for matching and the donor will be notified.`
+              : `Reject ${decision.donation.name}? It will no longer be available for matching.`
             : ""
         }
         confirmLabel={decision?.action === "approve" ? "Approve donation" : "Reject donation"}
