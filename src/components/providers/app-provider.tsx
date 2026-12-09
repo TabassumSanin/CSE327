@@ -172,7 +172,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [pushActivity]
   );
 
-  const updateDonationStatus = useCallback(
+    const updateDonationStatus = useCallback(
     (id: string, status: Donation["status"], notes?: string) => {
       setDonations((prev) =>
         prev.map((donation) =>
@@ -188,6 +188,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                     ? "verified"
                     : donation.verification,
                 availableQty: status === "rejected" ? 0 : donation.availableQty,
+                infoRequestNote:
+                  status === "rejected" || status === "cancelled"
+                    ? undefined
+                    : donation.infoRequestNote,
               }
             : donation
         )

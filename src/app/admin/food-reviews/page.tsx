@@ -147,13 +147,14 @@ export default function FoodReviewsPage() {
       const remainingQty = Math.max(0, donation.quantity - donation.reservedQty - donation.collectedQty);
       const availableQty =
         donation.availableQty > 0 ? Math.min(donation.availableQty, remainingQty) : remainingQty;
-      updateDonation(donation.id, {
-        status: "available",
-        verification: "verified",
-        availableQty,
-        flags: [],
-        reviewNotes: note || "Approved after manual review.",
-      });
+        updateDonation(donation.id, {
+          status: "available",
+          verification: "verified",
+          availableQty,
+          flags: [],
+          reviewNotes: note || "Approved after manual review.",
+          infoRequestNote: undefined,
+        });
       notify(`${donation.id} approved and released for matching.`);
     } else {
       updateDonationStatus(donation.id, "rejected", note || "Rejected after manual safety review.");
