@@ -92,7 +92,10 @@ export default function FoodReviewsPage() {
   const flagged = donations.filter((item) => item.verification === "needs-review");
   const rejected = donations.filter((item) => item.status === "rejected");
   const verifiedActive = donations.filter(
-    (item) => item.verification === "verified" && ["available", "reserved", "completed"].includes(item.status)
+    (item) =>
+      item.verification === "verified" &&
+      ["available", "reserved"].includes(item.status) &&
+      !isExpired(item.expiresAt)
   ).length;
   const approved = donations.filter(
     (item) => item.verification === "verified" && item.status !== "expired"
