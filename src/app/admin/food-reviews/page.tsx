@@ -355,6 +355,12 @@ export default function FoodReviewsPage() {
                 {donation.reviewNotes ? (
                   <p className="mt-2 text-caption text-muted"><span className="font-medium text-ink">Review notes:</span> {donation.reviewNotes}</p>
                 ) : null}
+                {donation.infoRequestNote ? (
+                  <p className="mt-1 text-caption text-muted">
+                    <span className="font-medium text-ink">Information request:</span>{" "}
+                    {donation.infoRequestNote}
+                  </p>
+                ) : null}
               </div>
 
               <div className="border-t border-line p-4">
@@ -465,7 +471,7 @@ export default function FoodReviewsPage() {
           onChange={(event) => setInfoMessage(event.target.value)}
           placeholder="Explain what information or documentation is needed..."
         />
-        <p className="mt-1 text-caption text-muted">Saved to the donation review notes. The donor can see this note on their donation details. The donation remains in the review queue.</p>
+        <p className="mt-1 text-caption text-muted">Saved as a separate information request. The donor can see this note on their donation details. The donation remains in the review queue.</p>
       </Modal>
 
       <ConfirmDialog

@@ -268,6 +268,9 @@ export default function AdminDonationsPage() {
               <InfoRow label="Pickup instructions" value={viewing.pickupInstructions} />
               <InfoRow label="Transportation" value={viewing.transportation} />
               <InfoRow label="Review notes" value={viewing.reviewNotes ?? "—"} />
+              {viewing.infoRequestNote ? (
+                <InfoRow label="Information request" value={viewing.infoRequestNote} />
+              ) : null}
             </dl>
           </div>
         ) : null}
