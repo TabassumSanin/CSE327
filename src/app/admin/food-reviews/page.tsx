@@ -251,7 +251,12 @@ export default function FoodReviewsPage() {
                   <p className="text-caption text-muted">{donation.id}</p>
                   <h2 className="truncate text-h3 text-ink">{donation.name}</h2>
                 </div>
-                <StatusBadge status={donation.status} />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={donation.status} />
+                  {isExpired(donation.expiresAt) && donation.status !== "expired" ? (
+                    <StatusBadge status="expired" />
+                  ) : null}
+                </div>
               </div>
 
               <div className="grid gap-4 p-4 sm:grid-cols-[140px_1fr]">
