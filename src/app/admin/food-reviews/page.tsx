@@ -53,6 +53,13 @@ function canReject(donation: Donation) {
   return reviewable && isReviewWindowOpen(donation);
 }
 
+function canRequestInfo(donation: Donation) {
+  const reviewable =
+    donation.status === "pending-review" ||
+    (donation.status === "available" && donation.verification === "needs-review");
+  return reviewable && isReviewWindowOpen(donation);
+}
+
 function getReviewBlockedReason(donation: Donation) {
   if (canApprove(donation) || canReject(donation)) return null;
 
@@ -154,12 +161,26 @@ export default function FoodReviewsPage() {
 
   const submitInfoRequest = () => {
     if (!infoRequest) return;
-    if (infoMessage.trim().length < 10) {
+    const trimmedMessage = infoMessage.trim();
+    if (trimmedMessage.length < 10) {
       notify("Please write a clear request for more information.", "error");
       return;
     }
-    updateDonation(infoRequest.id, { reviewNotes: `More information requested: ${infoMessage}` });
-    notify(`Review request note saved for ${infoRequest.id}.`, "info");
+    const donation = donations.find((item) => item.id === infoRequest.id);
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      setInfoRequest(null);
+      setInfoMessage("");
+      return;
+    }
+    if (!canRequestInfo(donation)) {
+      notify(`${donation.id} is no longer eligible for an information request. Nothing was changed.`, "error");
+      setInfoRequest(null);
+      setInfoMessage("");
+      return;
+    }
+    updateDonation(donation.id, { infoRequestNote: trimmedMessage });
+    notify(`Review request note saved for ${donation.id}.`, "info");
     setInfoRequest(null);
     setInfoMessage("");
   };
@@ -341,9 +362,11 @@ export default function FoodReviewsPage() {
                   <Button size="sm" variant="outline" onClick={() => setDetail(donation)}>
                     <Eye className="h-3.5 w-3.5" /> Full details
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => { setInfoRequest(donation); setInfoMessage(""); }}>
-                    <MessageSquare className="h-3.5 w-3.5" /> Request info
-                  </Button>
+                  {canRequestInfo(donation) ? (
+                    <Button size="sm" variant="outline" onClick={() => { setInfoRequest(donation); setInfoMessage(""); }}>
+                      <MessageSquare className="h-3.5 w-3.5" /> Request info
+                    </Button>
+                  ) : null}
                   {canReject(donation) ? (
                     <Button size="sm" variant="danger" onClick={() => setDecision({ donation, action: "reject" })}>
                       <Ban className="h-3.5 w-3.5" /> Reject

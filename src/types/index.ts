@@ -61,6 +61,7 @@ export interface Donation {
   verification: VerificationStatus;
   flags: string[];
   reviewNotes?: string;
+  infoRequestNote?: string;
   createdAt: string;
 }
 
