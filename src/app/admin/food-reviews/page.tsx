@@ -143,22 +143,27 @@ export default function FoodReviewsPage() {
       return;
     }
 
-    const note = notes[donation.id];
+    const draftNote = notes[donation.id];
+    const resolvedNote = (draftNote ?? donation.reviewNotes ?? "").trim();
     if (decision.action === "approve") {
       const remainingQty = Math.max(0, donation.quantity - donation.reservedQty - donation.collectedQty);
       const availableQty =
         donation.availableQty > 0 ? Math.min(donation.availableQty, remainingQty) : remainingQty;
-        updateDonation(donation.id, {
-          status: "available",
-          verification: "verified",
-          availableQty,
-          flags: [],
-          reviewNotes: note || "Approved after manual review.",
-          infoRequestNote: undefined,
-        });
+      updateDonation(donation.id, {
+        status: "available",
+        verification: "verified",
+        availableQty,
+        flags: [],
+        reviewNotes: resolvedNote || "Approved after manual review.",
+        infoRequestNote: undefined,
+      });
       notify(`${donation.id} approved and released for matching.`);
     } else {
-      updateDonationStatus(donation.id, "rejected", note || "Rejected after manual safety review.");
+      updateDonationStatus(
+        donation.id,
+        "rejected",
+        resolvedNote || "Rejected after manual safety review."
+      );
       notify(`${donation.id} rejected.`, "info");
     }
     setDecision(null);
