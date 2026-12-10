@@ -83,6 +83,7 @@ export default function FoodReviewsPage() {
   const [category, setCategory] = useState("all");
   const [tab, setTab] = useState("needs");
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Donation | null>(null);
   const [decision, setDecision] = useState<Decision>(null);
   const [infoRequest, setInfoRequest] = useState<Donation | null>(null);
@@ -187,6 +188,35 @@ export default function FoodReviewsPage() {
     notify(`Review request note saved for ${donation.id}.`, "info");
     setInfoRequest(null);
     setInfoMessage("");
+  };
+
+  const saveReviewNote = (donationId: string) => {
+    if (savingNoteId === donationId) return;
+    const donation = donations.find((item) => item.id === donationId);
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      return;
+    }
+
+    const persistedNote = donation.reviewNotes ?? "";
+    const draftNote = notes[donationId] ?? persistedNote;
+    const trimmedNote = draftNote.trim();
+
+    if (trimmedNote === persistedNote) return;
+    if (!trimmedNote) {
+      notify("Cannot erase an existing review note. Add text before saving.", "error");
+      return;
+    }
+
+    setSavingNoteId(donationId);
+    try {
+      updateDonation(donationId, { reviewNotes: trimmedNote });
+      setNotes((prev) => ({ ...prev, [donationId]: trimmedNote }));
+    } catch {
+      notify("Could not save the review note. Please try again.", "error");
+    } finally {
+      setSavingNoteId((current) => (current === donationId ? null : current));
+    }
   };
 
   return (
@@ -373,6 +403,27 @@ export default function FoodReviewsPage() {
                   onChange={(event) => setNotes((prev) => ({ ...prev, [donation.id]: event.target.value }))}
                   placeholder="Add notes for the audit trail..."
                 />
+                {(() => {
+                  const persistedNote = donation.reviewNotes ?? "";
+                  const draftNote = notes[donation.id] ?? persistedNote;
+                  const noteUnchanged = draftNote.trim() === persistedNote;
+                  const isSaving = savingNoteId === donation.id;
+                  return (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => saveReviewNote(donation.id)}
+                        disabled={noteUnchanged || isSaving}
+                      >
+                        {isSaving ? "Saving..." : "Save notes"}
+                      </Button>
+                      <p className="text-caption text-muted">
+                        Saved only when you click Save notes, Approve, or Reject.
+                      </p>
+                    </div>
+                  );
+                })()}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => setDetail(donation)}>
                     <Eye className="h-3.5 w-3.5" /> Full details
