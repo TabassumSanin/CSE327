@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   Leaf,
   MapPin,
+  MessageSquare,
   Package,
   Pencil,
   Share2,
@@ -292,6 +293,15 @@ export default function DonorDonationDetailPage() {
               <p className="flex items-center gap-1.5 rounded-lg bg-page p-2.5 text-caption text-muted"><Clock className="h-3.5 w-3.5 text-secondary" /> Reviewed {formatDate(donation.createdAt)}</p>
             </div>
           </SectionCard>
+
+          {donation.infoRequestNote ? (
+            <SectionCard title="Information Requested" description="The review team has asked for more details about this donation.">
+              <div className="flex items-start gap-2 rounded-xl border border-[#C6DAF4] bg-info/70 p-3 text-caption text-[#23548C]">
+                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>{donation.infoRequestNote}</p>
+              </div>
+            </SectionCard>
+          ) : null}
 
           <SectionCard title="Pickup Details" description="Shared with confirmed recipients">
             <div className="flex items-start gap-2">
