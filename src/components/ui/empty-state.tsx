@@ -28,7 +28,7 @@ export function EmptyState({
 
 export function ErrorMessage({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-[#F2C5C1] bg-error px-3 py-2 text-caption text-[#8C2F27]">
+    <div role="alert" className="rounded-xl border border-[#F2C5C1] bg-error px-3 py-2 text-caption text-[#8C2F27]">
       {message}
     </div>
   );
