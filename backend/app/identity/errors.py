@@ -26,3 +26,15 @@ def bad_request(detail: str) -> HTTPException:
 
 def unavailable(detail: str) -> HTTPException:
     return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=detail)
+
+
+def not_found(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+def conflict(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+
+
+def unprocessable(detail: str) -> HTTPException:
+    return HTTPException(status_code=422, detail=detail)

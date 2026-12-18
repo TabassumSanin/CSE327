@@ -21,7 +21,9 @@ import {
   UserRound,
   UtensilsCrossed,
 } from "lucide-react";
+import { LiveFoodDetail } from "@/components/recipient/live-food-detail";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { StatusBadge } from "@/components/ui/badge";
@@ -32,7 +34,18 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { currentRecipient } from "@/data/mock";
 import { categorySlug, daysUntil, formatDate, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
 
+/**
+ * With sign-in configured, this shows the live listing and its reserve form.
+ * Without it (demo mode), the sample-data screen is shown unchanged.
+ */
 export default function RecipientFoodDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoFoodDetail />;
+  return <LiveFoodDetail key={params.id} listingId={params.id} />;
+}
+
+function DemoFoodDetail() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { donations, reserveFood, notify } = useApp();

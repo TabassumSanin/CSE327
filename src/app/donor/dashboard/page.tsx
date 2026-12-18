@@ -22,6 +22,7 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
 import { formatDate, getExpiryLabel } from "@/lib/utils";
+import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 
 export default function DonorDashboardPage() {
   const { donations, reservations, notifications, notify } = useApp();

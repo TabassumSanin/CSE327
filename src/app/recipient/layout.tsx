@@ -1,13 +1,14 @@
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { GuardedDashboardShell } from "@/components/auth/role-guard";
 import { currentRecipient } from "@/data/mock";
 
 export default function RecipientLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DashboardShell
+    <GuardedDashboardShell
       role="recipient"
-      user={{ name: currentRecipient.name, subtitle: currentRecipient.organization, color: "#2F6B5A" }}
+      color="#2F6B5A"
+      demoUser={{ name: currentRecipient.name, subtitle: currentRecipient.organization }}
     >
       {children}
-    </DashboardShell>
+    </GuardedDashboardShell>
   );
 }

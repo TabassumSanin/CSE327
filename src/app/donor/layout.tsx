@@ -1,13 +1,14 @@
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { GuardedDashboardShell } from "@/components/auth/role-guard";
 import { currentDonor } from "@/data/mock";
 
 export default function DonorLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DashboardShell
+    <GuardedDashboardShell
       role="donor"
-      user={{ name: currentDonor.name, subtitle: currentDonor.organization, color: "#245C45" }}
+      color="#245C45"
+      demoUser={{ name: currentDonor.name, subtitle: currentDonor.organization }}
     >
       {children}
-    </DashboardShell>
+    </GuardedDashboardShell>
   );
 }

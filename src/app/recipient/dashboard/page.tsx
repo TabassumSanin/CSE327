@@ -20,6 +20,7 @@ import { FoodCard } from "@/components/ui/food-card";
 import { ProgressBar, DonutChart } from "@/components/ui/charts";
 import { currentRecipient } from "@/data/mock";
 import { daysUntil, formatDate, isExpired } from "@/lib/utils";
+import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 
 export default function RecipientDashboardPage() {
   const { donations, reservations, notifications } = useApp();

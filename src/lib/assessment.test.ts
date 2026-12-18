@@ -1,26 +1,6 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-
-// Node's ESM resolver requires a file extension, but the TypeScript compiler
-// rejects a ".ts" extension on an import path (TS5097) unless
-// allowImportingTsExtensions is enabled, which it is not in this project.
-// Teach the resolver to append ".ts" to extensionless relative specifiers so
-// the same import works for both the compiler and the Node test runner.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith(".") && !/\.[cm]?[jt]sx?$/.test(specifier)) {
-      try {
-        return nextResolve(specifier + ".ts", context);
-      } catch {
-        /* fall through to the default resolution */
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { CRITICAL_LEVEL, RISK_BANDS, levelForScore } = await import("./assessment");
+import { CRITICAL_LEVEL, RISK_BANDS, levelForScore } from "./assessment";
 
 /**
  * Focused classification-boundary tests for the Perishability Agent bands.
@@ -29,7 +9,7 @@ const { CRITICAL_LEVEL, RISK_BANDS, levelForScore } = await import("./assessment
  * Low 0–33, Medium 34–66, High 67–84, Critical 85–100. Each score must map to
  * exactly one level.
  *
- * Run with: node --experimental-strip-types --test src/lib/assessment.test.ts
+ * Run with: npm test
  */
 
 const BOUNDARIES = [

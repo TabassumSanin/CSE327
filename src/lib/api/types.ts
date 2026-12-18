@@ -1,0 +1,91 @@
+/**
+ * Response shapes of the backend's `/api/v1` endpoints.
+ *
+ * These mirror `backend/app/api/v1/schemas.py`. The backend deliberately leaves
+ * out pickup address, exact location, pickup instructions, transport notes and
+ * the donor's identity from listings, and pickup-code data from claims, so
+ * those fields do not exist here either.
+ */
+
+export type AppRole = "donor" | "recipient" | "admin";
+
+export const APP_ROLES: readonly AppRole[] = ["donor", "recipient", "admin"];
+
+export function isAppRole(value: unknown): value is AppRole {
+  return typeof value === "string" && (APP_ROLES as readonly string[]).includes(value);
+}
+
+export interface MembershipSummary {
+  organisation_id: string;
+  member_role: string;
+  status: string;
+  /** Null when the organisation is not visible to the caller. */
+  organisation_name: string | null;
+  organisation_verified: boolean;
+}
+
+export interface MeResponse {
+  id: string;
+  full_name: string;
+  role: string;
+  account_status: string;
+  memberships: MembershipSummary[];
+}
+
+export interface ListingSummary {
+  id: string;
+  title: string | null;
+  description: string | null;
+  category: string | null;
+  quantity_total: number | null;
+  quantity_unit: string | null;
+  available_quantity: number | null;
+  allergens: string[];
+  safe_until: string | null;
+  pickup_start: string | null;
+  pickup_end: string | null;
+  status: string;
+  review_status: string;
+  organisation_id: string | null;
+  is_own: boolean;
+  /** Only filled for the caller's own rejected listing. */
+  rejection_reason?: string | null;
+}
+
+export interface ClaimSummary {
+  id: string;
+  listing_id: string;
+  status: string;
+  quantity_reserved: number;
+  reserved_at: string;
+  expires_at: string;
+  collected_at: string | null;
+  side: "recipient" | "donor" | "organisation";
+  /** Null when the listing is no longer visible to the caller. */
+  listing_title: string | null;
+  quantity_unit: string | null;
+  /** The organisation's name when the claim was made. */
+  recipient_organisation_name: string | null;
+}
+
+/** A listing waiting for review, for administrators only. */
+export interface PendingListing {
+  id: string;
+  title: string | null;
+  description: string | null;
+  category: string | null;
+  quantity_total: number | null;
+  quantity_unit: string | null;
+  storage_condition: string | null;
+  temperature_c: number | null;
+  allergens: string[];
+  prepared_at: string | null;
+  rule_safe_until: string | null;
+  safe_until: string | null;
+  pickup_start: string | null;
+  pickup_end: string | null;
+  pickup_address: string | null;
+  submitted_at: string;
+  donor_name: string;
+  organisation_name: string | null;
+}

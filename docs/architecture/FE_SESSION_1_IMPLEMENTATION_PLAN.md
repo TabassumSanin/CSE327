@@ -9,6 +9,23 @@ local backend from A7 session 1 and the Supabase **test** project
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing here may be executed, installed or changed
 until the Project Lead explicitly authorizes it (§11).
 
+> **Authorization notice (added 18 December 2026).** The Project Lead stated in chat:
+> "Authorize as written". This plan, Revision 1, is therefore **AUTHORIZED** with D1–D10
+> as recommended, as a scoped Phase 3 authorization covering exactly §11. The rest of the
+> text is unchanged.
+
+> **Completion notice (18 December 2026).** Phases A–E passed (GO A, GO C, GO E).
+> Evidence: `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_SESSION1.md`; record
+> Revision 5.13, §9.8. Deviations:
+> - demo mode when Supabase is not configured;
+> - two extra helper files;
+> - two filters dropped on the live screen;
+> - the Phase B file list was shown after the commit;
+> - tests moved from Node's runner to Vitest (D10), because `main` adopted Vitest.
+>
+> Integration: the GitHub web merge of `main` into `nasib` had dropped an import, and
+> `dfe4bbf` restores it.
+
 **Builds on, without replacing:**
 - `docs/architecture/A7_SESSION_1_IMPLEMENTATION_PLAN.md` §12 item 1 and D11. This plan
   amends one detail of D11: it recommends `@supabase/supabase-js` alone instead of

@@ -17,7 +17,9 @@ import {
   Truck,
   XCircle,
 } from "lucide-react";
+import { LiveReservations } from "@/components/recipient/live-reservations";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -48,7 +50,17 @@ function matchesTab(reservation: Reservation, tab: string) {
   return reservation.status === tab;
 }
 
+/**
+ * With sign-in configured, this shows the person's live reservations.
+ * Without it (demo mode), the sample-data screen is shown unchanged.
+ */
 export default function RecipientReservationsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoReservations />;
+  return <LiveReservations />;
+}
+
+function DemoReservations() {
   const { donations, reservations, updateReservation, notify } = useApp();
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import type { NavItem } from "@/lib/nav";
 import { adminNav, donorNav, recipientNav } from "@/lib/nav";
 import { Modal } from "@/components/ui/modal";
@@ -40,6 +41,7 @@ export function Topbar({
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, notifications, t } = useApp();
+  const { signOut } = useSession();
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -208,13 +210,17 @@ export function Topbar({
                   ))}
                 </div>
                 <div className="border-t border-line p-1.5">
-                  <Link
-                    href="/login"
+                  <button
+                    type="button"
                     role="menuitem"
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-small text-[#8C2F27] hover:bg-error"
+                    onClick={async () => {
+                      await signOut();
+                      router.push("/login");
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-small text-[#8C2F27] hover:bg-error"
                   >
                     <LogOut className="h-4 w-4" /> {t("logout")}
-                  </Link>
+                  </button>
                 </div>
               </div>
             </>
