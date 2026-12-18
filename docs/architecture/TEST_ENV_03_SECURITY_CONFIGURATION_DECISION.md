@@ -3230,3 +3230,8 @@ the test project only.**
 A7.5, policies for the remaining tables). Stage 4B.1 remains NOT CLOSED. The custom Google
 OAuth code is unchanged and still unapproved (AUTH-01 §26.2). The frontend is not yet
 connected.
+
+> **Commit ID correction (18 December 2026).** The commit messages on `nasib` were later
+> rewritten at the Project Lead's request to remove a co-author line. File contents,
+> authors and dates are unchanged, but the commit IDs in the table above changed: `09cebeb`
+> is now `dc8ed22`, and `db045e7` is now `1380013`. The table is kept as originally written.

@@ -50,6 +50,11 @@ committed in two parts:
 
 A secret scan of all 51 files found nothing.
 
+> **Commit ID correction (18 December 2026).** At the Project Lead's request, the commit
+> messages on `nasib` were later rewritten to remove a co-author line. File contents,
+> authors and dates are unchanged, but the commit IDs changed: `09cebeb` is now `dc8ed22`,
+> and `db045e7` is now `1380013`. The IDs above are kept as originally written.
+
 ## 3. Phase C — test identity
 
 1. The first profile insert failed with the guard exception ("Auth user ... not found"),
