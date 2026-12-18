@@ -8,6 +8,19 @@
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing here may be executed, installed or
 changed until the Project Lead explicitly authorizes it (§11).
 
+> **Authorization notice (added 18 December 2026).** The Project Lead stated in chat:
+> "Authorize A7 session 1". This plan, Revision 1, is therefore **AUTHORIZED** with D1–D12
+> as recommended, as a scoped Phase 3 authorization covering exactly §11. The rest of the
+> text is unchanged.
+
+> **Completion notice (18 December 2026).** Phases A–E passed (GO A, GO B, GO E).
+> Evidence: `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_A7_SESSION1.md`; record
+> Revision 5.12, §9.7. Deviations:
+> - the endpoints live in one `routes.py` instead of three files;
+> - A2 was inferred from the successful sign-in rather than reported;
+> - on the Project Lead's instruction, the pre-existing `backend/` was first committed to
+>   Git as its own commit.
+
 **Builds on, without replacing:**
 - `docs/architecture/A6_A7_A5_MINIMUM_IMPLEMENTATION_PLAN.md` §4: REC-9 to REC-15, REC-19
   to REC-21 and the A7 work-package table;

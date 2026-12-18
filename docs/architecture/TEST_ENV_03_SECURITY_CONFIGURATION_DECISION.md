@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 **Decision authority:** Project Lead (Nasib)
 **Status:** Approved — Decision A approved by Project Lead, 13 December 2026
-**Revision:** 5.11 — Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
+**Revision:** 5.12 — Revision 5.12 (18 December 2026) records A7 session 1: Supabase JWT verification and the first RLS-backed read endpoints, verified end to end against the test project (§9.7; changes listed at §2.19). Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
 **Review status:** Two §9.2 stop conditions are met. **Project Lead review is required** before any implementation step is considered (§2.8.4 item 5). No approval, status or date of A-Q1–A-Q5, B-Q1 or B-Q2 is changed.
 
 > **This document records security configuration decisions only. It is not
@@ -79,6 +79,12 @@
 > - A connection as `app_backend` through the session pooler was verified against an
 >   owner-computed reference for six identities.
 > - This was a **scoped Phase 3 authorization for the test project only**. A6 remains OPEN.
+
+> **Revision 5.12 (18 December 2026).** **A7 session 1 is complete** (§9.7). The backend
+> verifies Supabase access tokens (ES256, project JWKS) and sets `app.user_id` per
+> transaction as `app_backend`. A real sign-in on the test project returned only the
+> caller's rows through `/api/v1`. No database object, role, grant or policy changed. One
+> synthetic Auth user and profile were added. A7 remains OPEN.
 
 ---
 
@@ -888,6 +894,19 @@ verifier, and verified the runtime connection. Every verification passed (§9.6)
 | §9.1 | Revision 5.11 status notice |
 | §9.3.3 | Notice: standing statuses |
 | §9.6 | **New:** session 3 implementation record |
+
+### 2.19 Revision 5.12 — A7 session 1 (18 December 2026)
+
+A7 session 1 (`docs/architecture/A7_SESSION_1_IMPLEMENTATION_PLAN.md`, Revision 1) was
+authorized by the Project Lead ("Authorize A7 session 1") and verified (§9.7).
+- **Evidence:** retained in
+  `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_A7_SESSION1.md`.
+- **Unchanged:** no decision, and the A5 / A6 / A7 and Stage 4B.1 statuses.
+
+| Location | Change |
+|---|---|
+| Header | Revision line updated; notice added after the Revision 5.11 header notice |
+| §9.7 | **New:** A7 session 1 record |
 
 ---
 
@@ -3184,3 +3203,30 @@ before `app.org_id`, pool-isolation tests, first read endpoints, `DATABASE_URL` 
 - Phase 3 is authorized only for this slice in the test project.
 - No default privilege was changed. `ensure_rls`, `public.rls_auto_enable()` and
   `demo_items` were not touched.
+
+### 9.7 Implementation record — A7 session 1 (Revision 5.12)
+
+**Status: IMPLEMENTED AND VERIFIED; backend code in the repository, runtime checks against
+the test project only.**
+
+| Item | Value |
+|---|---|
+| Authorization | Project Lead, 18 December 2026: "Authorize A7 session 1" (plan Revision 1, D1–D12 as recommended). Scoped Phase 3. |
+| Code | Commits `09cebeb` (pre-existing backend, first tracked) and `db045e7` (A7: `app/identity/`, `app/api/v1/`, tests) |
+| Package | PyJWT 2.15.1 with cryptography 51.0.1, in the local `.venv` |
+| Database changes | **None** to objects, roles, grants or policies. Data: one Auth user (`a7.donor@example.com`, created in the dashboard, auto-confirmed) and one `public.users` profile (`A7 Test Donor`, donor, active). |
+| Evidence | `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_A7_SESSION1.md` |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| Signing mode (A1) | Project JWKS: one EC P-256 key, `ES256`. Asymmetric-only verification applies (D3). |
+| Unit and integration tests | 450 pass by default. With a throwaway local PostgreSQL 17.12 database built from the repository migrations, seed and session 3 migration, 464 pass. That includes the RLS reference comparison and sequential and concurrent pool isolation, with a leak control case. |
+| End to end, test project | A real sign-in produced an ES256 token with the expected `iss`, `aud`, `role` and `sub`. Results: no token 401; malformed token 401; `/me` 200 with own profile; `/listings` 200 with 6 rows whose IDs hash equals an owner-side reference taken at the same time (`10031c7a…`) and no sensitive fields; `/claims` 200 with 0 rows; non-member organisation header 403; `/health` 200. |
+| Existing objects | Fingerprint `914 \| 9 \| 51 \| 0 \| 854 \| 0b062c8d…a7ec`; 25 default-privilege rows; 12 policies; `users` 15 rows; `activity_logs` 6 rows |
+
+**Unchanged:** A5, A6 and A7 remain **OPEN** (A7.9 DEC-1, A7.12 U17 override, the rest of
+A7.5, policies for the remaining tables). Stage 4B.1 remains NOT CLOSED. The custom Google
+OAuth code is unchanged and still unapproved (AUTH-01 §26.2). The frontend is not yet
+connected.
