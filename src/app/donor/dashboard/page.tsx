@@ -21,10 +21,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
-import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
-import { daysUntil, formatDate } from "@/lib/utils";
-
-const monthLabels = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+import { formatDate, getExpiryLabel } from "@/lib/utils";
 
 export default function DonorDashboardPage() {
   const { donations, reservations, notifications, notify } = useApp();
@@ -40,10 +37,24 @@ export default function DonorDashboardPage() {
   const impact = computeImpactStats(myReservations);
   const unread = notifications.filter((item) => item.audience === "donor" && !item.read).length;
 
-  const trend = monthLabels.map((label, index) => ({
-    label,
-    value: myDonations.filter((item) => new Date(item.createdAt).getMonth() === 5 + index).length,
-  }));
+  const now = new Date();
+  const trend = Array.from({ length: 6 }, (_, index) => {
+    const monthDate = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    const month = monthDate.getMonth();
+    const year = monthDate.getFullYear();
+
+    return {
+      label: monthDate.toLocaleDateString("en-US", { month: "short" }),
+      value: myDonations.filter((item) => {
+        const created = new Date(item.createdAt);
+        return (
+          !Number.isNaN(created.getTime()) &&
+          created.getFullYear() === year &&
+          created.getMonth() === month
+        );
+      }).length,
+    };
+  });
 
   const categoryData = ["Prepared Food", "Produce", "Packaged Food", "Bakery"].map((name, index) => ({
     name,
@@ -65,7 +76,17 @@ export default function DonorDashboardPage() {
         eyebrow={currentDonor.organization}
         actions={
           <>
-            <Button variant="outline" onClick={() => notify("Impact summary downloaded for November 2026.")}>
+            <Button
+              variant="outline"
+              onClick={() =>
+                notify(
+                  `Impact summary downloaded for ${new Date().toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}.`
+                )
+              }
+            >
               <Download className="h-4 w-4" /> Impact summary
             </Button>
             <Link href="/donor/add-donation" className={buttonStyles()}>
@@ -130,7 +151,6 @@ export default function DonorDashboardPage() {
         >
           <ul className="divide-y divide-line">
             {recentDonations.map((item) => {
-              const days = daysUntil(item.expiresAt);
               return (
                 <li key={item.id}>
                   <Link href={`/donor/donations/${item.id}`} className="flex items-center gap-3 p-4 transition hover:bg-[#FAFCFA]">
@@ -140,7 +160,7 @@ export default function DonorDashboardPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-label font-semibold text-ink">{item.name}</p>
                       <p className="truncate text-caption text-muted">
-                        {item.id} · {item.availableQty} {item.unit} available · {days < 0 ? "expired" : days === 0 ? "expires today" : `${days} days left`}
+                        {item.id} · {item.availableQty} {item.unit} available · {getExpiryLabel(item.expiresAt).toLowerCase()}
                       </p>
                     </div>
                     <StatusBadge status={item.status} />

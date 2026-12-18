@@ -121,6 +121,7 @@ export interface Donation {
   verification: VerificationStatus;
   flags: string[];
   reviewNotes?: string;
+  infoRequestNote?: string;
   createdAt: string;
   /** Perishability Agent result. Absent means the listing is not AI-checked. */
   assessment?: DonationAssessment;
