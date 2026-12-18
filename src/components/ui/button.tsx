@@ -40,12 +40,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = "primary", size = "md", loading, children, disabled, ...props },
+  { className, variant = "primary", size = "md", loading, children, disabled, type, ...props },
   ref
 ) {
   return (
     <button
       ref={ref}
+      type={type ?? "button"}
       className={buttonStyles(variant, size, className)}
       disabled={disabled || loading}
       {...props}

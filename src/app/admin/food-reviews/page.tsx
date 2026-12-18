@@ -30,9 +30,52 @@ import { Tabs } from "@/components/ui/tabs";
 import { Modal, ConfirmDialog } from "@/components/ui/modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Donation } from "@/types";
-import { categorySlug, formatDateTime } from "@/lib/utils";
+import { categorySlug, formatDateTime, isExpired } from "@/lib/utils";
 
 type Decision = { donation: Donation; action: "approve" | "reject" } | null;
+
+function hasActiveQuantity(donation: Donation) {
+  return donation.reservedQty > 0 || donation.collectedQty > 0;
+}
+
+function isReviewWindowOpen(donation: Donation) {
+  return !isExpired(donation.expiresAt) && !hasActiveQuantity(donation);
+}
+
+function canApprove(donation: Donation) {
+  return donation.status === "pending-review" && isReviewWindowOpen(donation);
+}
+
+function canReject(donation: Donation) {
+  const reviewable =
+    donation.status === "pending-review" ||
+    (donation.status === "available" && donation.verification === "needs-review");
+  return reviewable && isReviewWindowOpen(donation);
+}
+
+function canRequestInfo(donation: Donation) {
+  const reviewable =
+    donation.status === "pending-review" ||
+    (donation.status === "available" && donation.verification === "needs-review");
+  return reviewable && isReviewWindowOpen(donation);
+}
+
+function getReviewBlockedReason(donation: Donation) {
+  if (canApprove(donation) || canReject(donation)) return null;
+
+  if (donation.status === "rejected") return "Rejected";
+  if (donation.status === "cancelled") return "Cancelled";
+  if (donation.status === "completed") return "Collection completed";
+  if (donation.status === "expired" || isExpired(donation.expiresAt)) {
+    return "Expired — no review actions";
+  }
+  if (donation.collectedQty > 0) return "Collection completed";
+  if (donation.reservedQty > 0) return "Held by active reservations";
+  if (donation.status === "reserved") return "Held by active reservations";
+  if (donation.status === "available") return "Already available";
+
+  return "No review actions available";
+}
 
 export default function FoodReviewsPage() {
   const { donations, updateDonationStatus, updateDonation, notify } = useApp();
@@ -40,6 +83,7 @@ export default function FoodReviewsPage() {
   const [category, setCategory] = useState("all");
   const [tab, setTab] = useState("needs");
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Donation | null>(null);
   const [decision, setDecision] = useState<Decision>(null);
   const [infoRequest, setInfoRequest] = useState<Donation | null>(null);
@@ -48,16 +92,22 @@ export default function FoodReviewsPage() {
   const pending = donations.filter((item) => item.status === "pending-review");
   const flagged = donations.filter((item) => item.verification === "needs-review");
   const rejected = donations.filter((item) => item.status === "rejected");
-  const approvedToday = donations.filter(
-    (item) => item.verification === "verified" && ["available", "reserved", "completed"].includes(item.status)
+  const verifiedActive = donations.filter(
+    (item) =>
+      item.verification === "verified" &&
+      ["available", "reserved"].includes(item.status) &&
+      !isExpired(item.expiresAt)
   ).length;
+  const approved = donations.filter(
+    (item) => item.verification === "verified" && item.status !== "expired"
+  );
 
   const list = useMemo(() => {
     const base =
       tab === "needs"
         ? pending
         : tab === "approved"
-        ? donations.filter((item) => item.verification === "verified" && item.status !== "expired")
+        ? approved
         : tab === "flagged"
         ? flagged
         : rejected;
@@ -69,38 +119,109 @@ export default function FoodReviewsPage() {
       const matchesCategory = category === "all" || item.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [tab, pending, donations, flagged, rejected, search, category]);
+  }, [tab, pending, donations, flagged, approved, rejected, search, category]);
 
   const confirmDecision = () => {
     if (!decision) return;
-    const note = notes[decision.donation.id];
+    const donation = donations.find((item) => item.id === decision.donation.id);
+
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      setDecision(null);
+      return;
+    }
+
+    const eligible = decision.action === "approve" ? canApprove(donation) : canReject(donation);
+    if (!eligible) {
+      notify(
+        `${donation.id} is no longer eligible for ${
+          decision.action === "approve" ? "approval" : "rejection"
+        }. Nothing was changed.`,
+        "error"
+      );
+      setDecision(null);
+      return;
+    }
+
+    const draftNote = notes[donation.id];
+    const resolvedNote = (draftNote ?? donation.reviewNotes ?? "").trim();
     if (decision.action === "approve") {
-      updateDonation(decision.donation.id, {
+      const remainingQty = Math.max(0, donation.quantity - donation.reservedQty - donation.collectedQty);
+      const availableQty =
+        donation.availableQty > 0 ? Math.min(donation.availableQty, remainingQty) : remainingQty;
+      updateDonation(donation.id, {
         status: "available",
         verification: "verified",
-        availableQty:
-          decision.donation.availableQty > 0 ? decision.donation.availableQty : decision.donation.quantity,
+        availableQty,
         flags: [],
-        reviewNotes: note || "Approved after manual review.",
+        reviewNotes: resolvedNote || "Approved after manual review.",
+        infoRequestNote: undefined,
       });
-      notify(`${decision.donation.id} approved and released for matching.`);
+      notify(`${donation.id} approved and released for matching.`);
     } else {
-      updateDonationStatus(decision.donation.id, "rejected", note || "Rejected after manual safety review.");
-      notify(`${decision.donation.id} rejected. Donor notified.`, "info");
+      updateDonationStatus(
+        donation.id,
+        "rejected",
+        resolvedNote || "Rejected after manual safety review."
+      );
+      notify(`${donation.id} rejected.`, "info");
     }
     setDecision(null);
   };
 
   const submitInfoRequest = () => {
     if (!infoRequest) return;
-    if (infoMessage.trim().length < 10) {
+    const trimmedMessage = infoMessage.trim();
+    if (trimmedMessage.length < 10) {
       notify("Please write a clear request for more information.", "error");
       return;
     }
-    updateDonation(infoRequest.id, { reviewNotes: `More information requested: ${infoMessage}` });
-    notify(`Information request sent to ${infoRequest.donor.organization ?? infoRequest.donor.name}.`, "info");
+    const donation = donations.find((item) => item.id === infoRequest.id);
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      setInfoRequest(null);
+      setInfoMessage("");
+      return;
+    }
+    if (!canRequestInfo(donation)) {
+      notify(`${donation.id} is no longer eligible for an information request. Nothing was changed.`, "error");
+      setInfoRequest(null);
+      setInfoMessage("");
+      return;
+    }
+    updateDonation(donation.id, { infoRequestNote: trimmedMessage });
+    notify(`Review request note saved for ${donation.id}.`, "info");
     setInfoRequest(null);
     setInfoMessage("");
+  };
+
+  const saveReviewNote = (donationId: string) => {
+    if (savingNoteId === donationId) return;
+    const donation = donations.find((item) => item.id === donationId);
+    if (!donation) {
+      notify("That donation could not be found. Nothing was changed.", "error");
+      return;
+    }
+
+    const persistedNote = donation.reviewNotes ?? "";
+    const draftNote = notes[donationId] ?? persistedNote;
+    const trimmedNote = draftNote.trim();
+
+    if (trimmedNote === persistedNote) return;
+    if (!trimmedNote) {
+      notify("Cannot erase an existing review note. Add text before saving.", "error");
+      return;
+    }
+
+    setSavingNoteId(donationId);
+    try {
+      updateDonation(donationId, { reviewNotes: trimmedNote });
+      setNotes((prev) => ({ ...prev, [donationId]: trimmedNote }));
+    } catch {
+      notify("Could not save the review note. Please try again.", "error");
+    } finally {
+      setSavingNoteId((current) => (current === donationId ? null : current));
+    }
   };
 
   return (
@@ -117,7 +238,7 @@ export default function FoodReviewsPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Pending Reviews" value={pending.length} icon={ClipboardCheck} tone="amber" />
-        <StatCard label="Approved Today" value={approvedToday} icon={CheckCircle2} />
+        <StatCard label="Verified Active" value={verifiedActive} icon={CheckCircle2} />
         <StatCard label="Flagged Donations" value={flagged.length} icon={AlertTriangle} tone="rose" />
         <StatCard label="Rejected Donations" value={rejected.length} icon={Ban} tone="rose" />
       </div>
@@ -136,7 +257,7 @@ export default function FoodReviewsPage() {
           onChange={setTab}
           options={[
             { value: "needs", label: "Pending Review", count: pending.length },
-            { value: "approved", label: "Approved", count: approvedToday },
+            { value: "approved", label: "Approved", count: approved.length },
             { value: "flagged", label: "Flagged", count: flagged.length },
             { value: "rejected", label: "Rejected", count: rejected.length },
           ]}
@@ -169,7 +290,12 @@ export default function FoodReviewsPage() {
                   <p className="text-caption text-muted">{donation.id}</p>
                   <h2 className="truncate text-h3 text-ink">{donation.name}</h2>
                 </div>
-                <StatusBadge status={donation.status} />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={donation.status} />
+                  {isExpired(donation.expiresAt) && donation.status !== "expired" ? (
+                    <StatusBadge status="expired" />
+                  ) : null}
+                </div>
               </div>
 
               <div className="grid gap-4 p-4 sm:grid-cols-[140px_1fr]">
@@ -241,7 +367,7 @@ export default function FoodReviewsPage() {
                 </p>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {[
-                    { label: "Expiry window", ok: new Date(donation.expiresAt).getTime() > Date.now() },
+                    { label: "Expiry window", ok: !isExpired(donation.expiresAt) },
                     { label: "Preparation date", ok: true },
                     { label: "Storage conditions provided", ok: Boolean(donation.storage) },
                     { label: "Temperature logged", ok: Boolean(donation.temperature) || !["Frozen", "Refrigerated"].includes(donation.category) },
@@ -265,6 +391,12 @@ export default function FoodReviewsPage() {
                 {donation.reviewNotes ? (
                   <p className="mt-2 text-caption text-muted"><span className="font-medium text-ink">Review notes:</span> {donation.reviewNotes}</p>
                 ) : null}
+                {donation.infoRequestNote ? (
+                  <p className="mt-1 text-caption text-muted">
+                    <span className="font-medium text-ink">Information request:</span>{" "}
+                    {donation.infoRequestNote}
+                  </p>
+                ) : null}
               </div>
 
               <div className="border-t border-line p-4">
@@ -276,22 +408,51 @@ export default function FoodReviewsPage() {
                   onChange={(event) => setNotes((prev) => ({ ...prev, [donation.id]: event.target.value }))}
                   placeholder="Add notes for the audit trail..."
                 />
+                {(() => {
+                  const persistedNote = donation.reviewNotes ?? "";
+                  const draftNote = notes[donation.id] ?? persistedNote;
+                  const noteUnchanged = draftNote.trim() === persistedNote;
+                  const isSaving = savingNoteId === donation.id;
+                  return (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => saveReviewNote(donation.id)}
+                        disabled={noteUnchanged || isSaving}
+                      >
+                        {isSaving ? "Saving..." : "Save notes"}
+                      </Button>
+                      <p className="text-caption text-muted">
+                        Saved only when you click Save notes, Approve, or Reject.
+                      </p>
+                    </div>
+                  );
+                })()}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => setDetail(donation)}>
                     <Eye className="h-3.5 w-3.5" /> Full details
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => { setInfoRequest(donation); setInfoMessage(""); }}>
-                    <MessageSquare className="h-3.5 w-3.5" /> Request info
-                  </Button>
-                  {donation.status !== "rejected" ? (
-                    <>
-                      <Button size="sm" variant="danger" onClick={() => setDecision({ donation, action: "reject" })}>
-                        <Ban className="h-3.5 w-3.5" /> Reject
-                      </Button>
-                      <Button size="sm" className="ml-auto" onClick={() => setDecision({ donation, action: "approve" })}>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Approve donation
-                      </Button>
-                    </>
+                  {canRequestInfo(donation) ? (
+                    <Button size="sm" variant="outline" onClick={() => { setInfoRequest(donation); setInfoMessage(""); }}>
+                      <MessageSquare className="h-3.5 w-3.5" /> Request info
+                    </Button>
+                  ) : null}
+                  {canReject(donation) ? (
+                    <Button size="sm" variant="danger" onClick={() => setDecision({ donation, action: "reject" })}>
+                      <Ban className="h-3.5 w-3.5" /> Reject
+                    </Button>
+                  ) : null}
+                  {canApprove(donation) ? (
+                    <Button size="sm" className="ml-auto" onClick={() => setDecision({ donation, action: "approve" })}>
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Approve donation
+                    </Button>
+                  ) : null}
+                  {!canApprove(donation) && !canReject(donation) ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-page px-2.5 py-1.5 text-caption text-muted">
+                      <Info className="h-3.5 w-3.5" />
+                      {getReviewBlockedReason(donation) ?? "No review actions available"}
+                    </span>
                   ) : null}
                 </div>
               </div>
@@ -355,11 +516,11 @@ export default function FoodReviewsPage() {
         footer={
           <>
             <Button variant="outline" onClick={() => setInfoRequest(null)}>Cancel</Button>
-            <Button onClick={submitInfoRequest}>Send request</Button>
+            <Button onClick={submitInfoRequest}>Save request note</Button>
           </>
         }
       >
-        <label className="label" htmlFor="info-message">Message to donor</label>
+        <label className="label" htmlFor="info-message">Note for donor</label>
         <textarea
           id="info-message"
           className="field min-h-[110px]"
@@ -367,7 +528,7 @@ export default function FoodReviewsPage() {
           onChange={(event) => setInfoMessage(event.target.value)}
           placeholder="Explain what information or documentation is needed..."
         />
-        <p className="mt-1 text-caption text-muted">The donation remains in the review queue until the donor responds.</p>
+        <p className="mt-1 text-caption text-muted">Saved as a separate information request. The donor can see this note on their donation details. The donation remains in the review queue.</p>
       </Modal>
 
       <ConfirmDialog
@@ -379,7 +540,7 @@ export default function FoodReviewsPage() {
           decision
             ? decision.action === "approve"
               ? `Approve ${decision.donation.name} (${decision.donation.quantity} ${decision.donation.unit})? It will become available for eligible recipient matching.`
-              : `Reject ${decision.donation.name}? It will no longer be available for matching and the donor will be notified.`
+              : `Reject ${decision.donation.name}? It will no longer be available for matching.`
             : ""
         }
         confirmLabel={decision?.action === "approve" ? "Approve donation" : "Reject donation"}

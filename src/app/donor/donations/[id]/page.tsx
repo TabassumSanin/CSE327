@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   Leaf,
   MapPin,
+  MessageSquare,
   Package,
   Pencil,
   Share2,
@@ -33,7 +34,7 @@ import { Timeline } from "@/components/ui/timeline";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InfoRow } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
-import { categorySlug, daysUntil, formatDate, formatDateTime } from "@/lib/utils";
+import { categorySlug, formatDate, formatDateTime, getExpiryLabel } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 export default function DonorDonationDetailPage() {
@@ -67,7 +68,6 @@ export default function DonorDonationDetailPage() {
     );
   }
 
-  const days = daysUntil(donation.expiresAt);
   const remaining = Math.max(0, donation.availableQty);
   const canEdit = ["available", "reserved", "pending-review", "expired"].includes(donation.status);
   const canCancel = ["available", "pending-review"].includes(donation.status) && donation.reservedQty === 0;
@@ -200,7 +200,7 @@ export default function DonorDonationDetailPage() {
         <StatusBadge status={donation.verification} />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-caption text-muted">
           <CalendarClock className="h-3.5 w-3.5" />
-          {days < 0 ? "Expired" : days === 0 ? "Expires today" : days === 1 ? "1 day left" : `${days} days left`}
+          {getExpiryLabel(donation.expiresAt)}
         </span>
         {donation.flags.length ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-warning px-2.5 py-0.5 text-caption text-[#7A5A0B]">
@@ -293,6 +293,15 @@ export default function DonorDonationDetailPage() {
               <p className="flex items-center gap-1.5 rounded-lg bg-page p-2.5 text-caption text-muted"><Clock className="h-3.5 w-3.5 text-secondary" /> Reviewed {formatDate(donation.createdAt)}</p>
             </div>
           </SectionCard>
+
+          {donation.infoRequestNote ? (
+            <SectionCard title="Information Requested" description="The review team has asked for more details about this donation.">
+              <div className="flex items-start gap-2 rounded-xl border border-[#C6DAF4] bg-info/70 p-3 text-caption text-[#23548C]">
+                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>{donation.infoRequestNote}</p>
+              </div>
+            </SectionCard>
+          ) : null}
 
           <SectionCard title="Pickup Details" description="Shared with confirmed recipients">
             <div className="flex items-start gap-2">

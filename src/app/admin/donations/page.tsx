@@ -15,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Donation } from "@/types";
-import { categorySlug, formatDate, formatDateTime } from "@/lib/utils";
+import { categorySlug, formatDate, formatDateTime, isExpired, isValidDate } from "@/lib/utils";
 
 const PER_PAGE = 6;
 
@@ -59,20 +59,67 @@ export default function AdminDonationsPage() {
 
   const saveEdit = () => {
     if (!editing) return;
-    if (draft.availableQty + editing.reservedQty + editing.collectedQty > draft.quantity) {
-      notify("Total quantity cannot be less than available, reserved, and collected quantities combined.", "error");
+    if (draft.status === "available" && editing.verification !== "verified") {
+      notify("A donation cannot be made available until its verification is complete.", "error");
       return;
     }
-    if (draft.availableQty < 0) {
-      notify("Available quantity cannot be negative.", "error");
+    if (!Number.isFinite(draft.quantity) || draft.quantity < 0) {
+      notify("Total quantity must be a non-negative number.", "error");
       return;
     }
-    updateDonation(editing.id, {
+    if (!isValidDate(draft.expiresAt)) {
+      notify("Please enter a valid expiry date and time.", "error");
+      return;
+    }
+    const patch: Partial<Donation> & { availableQty: number } = {
       quantity: draft.quantity,
       availableQty: draft.availableQty,
       expiresAt: draft.expiresAt,
       status: draft.status,
-    });
+    };
+    if (draft.status === "rejected") {
+      patch.availableQty = 0;
+      patch.verification = "rejected";
+      patch.infoRequestNote = undefined;
+    } else if (draft.status === "cancelled") {
+      patch.availableQty = 0;
+      patch.infoRequestNote = undefined;
+    } else if (draft.status === "expired" || draft.status === "completed") {
+      patch.availableQty = 0;
+    }
+    if (patch.availableQty + editing.reservedQty + editing.collectedQty > draft.quantity) {
+      notify("Total quantity cannot be less than available, reserved, and collected quantities combined.", "error");
+      return;
+    }
+    if (!Number.isFinite(patch.availableQty) || patch.availableQty < 0) {
+      notify("Available quantity must be a non-negative number.", "error");
+      return;
+    }
+    if (draft.status === "reserved" && (editing.verification !== "verified" || editing.reservedQty <= 0 || patch.availableQty !== 0)) {
+      notify("Reserved status requires a verified donation with reserved quantity and zero available quantity.", "error");
+      return;
+    }
+    if (draft.status === "rejected" && (editing.reservedQty !== 0 || editing.collectedQty !== 0)) {
+      notify("A donation with reserved or collected quantities cannot be rejected.", "error");
+      return;
+    }
+    if (draft.status === "cancelled" && editing.reservedQty !== 0) {
+      notify("Cancel or complete active reservations before cancelling this donation.", "error");
+      return;
+    }
+    if (draft.status === "expired" && editing.reservedQty !== 0) {
+      notify("Cancel or complete active reservations before marking this donation expired.", "error");
+      return;
+    }
+    if (draft.status === "completed" && (editing.reservedQty !== 0 || editing.collectedQty <= 0)) {
+      notify("A donation can only be completed with no active reservations and a positive collected quantity.", "error");
+      return;
+    }
+    if (draft.status === "pending-review" && (editing.reservedQty !== 0 || editing.collectedQty !== 0)) {
+      notify("A donation with reserved or collected quantities cannot be sent for review.", "error");
+      return;
+    }
+    updateDonation(editing.id, patch);
     setEditing(null);
   };
 
@@ -159,7 +206,14 @@ export default function AdminDonationsPage() {
                     <Td>{donation.reservedQty}</Td>
                     <Td>{donation.collectedQty}</Td>
                     <Td className="text-caption text-muted">{formatDate(donation.expiresAt)}</Td>
-                    <Td><StatusBadge status={donation.status} /></Td>
+                    <Td>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={donation.status} />
+                        {isExpired(donation.expiresAt) && donation.status !== "expired" ? (
+                          <StatusBadge status="expired" />
+                        ) : null}
+                      </div>
+                    </Td>
                     <Td>
                       <div className="flex items-center justify-end gap-1">
                         <button type="button" onClick={() => setViewing(donation)} className="grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:border-secondary hover:text-primary" aria-label={`View ${donation.name}`} title="View details">
@@ -187,7 +241,12 @@ export default function AdminDonationsPage() {
                     <p className="truncate text-label font-semibold text-ink">{donation.name}</p>
                     <p className="text-caption text-muted">{donation.id} · {donation.donor.organization}</p>
                   </div>
-                  <StatusBadge status={donation.status} />
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <StatusBadge status={donation.status} />
+                    {isExpired(donation.expiresAt) && donation.status !== "expired" ? (
+                      <StatusBadge status="expired" />
+                    ) : null}
+                  </div>
                 </div>
                 <div className="mt-3 grid grid-cols-4 gap-1.5 text-center text-caption">
                   {[
@@ -239,6 +298,9 @@ export default function AdminDonationsPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={viewing.status} />
+              {isExpired(viewing.expiresAt) && viewing.status !== "expired" ? (
+                <StatusBadge status="expired" />
+              ) : null}
               <StatusBadge status={viewing.verification} label={`Verification: ${viewing.verification.replace("-", " ")}`} />
               <span className="rounded-full bg-lightgreen px-2.5 py-0.5 text-caption text-primary">{viewing.category}</span>
             </div>
@@ -268,6 +330,9 @@ export default function AdminDonationsPage() {
               <InfoRow label="Pickup instructions" value={viewing.pickupInstructions} />
               <InfoRow label="Transportation" value={viewing.transportation} />
               <InfoRow label="Review notes" value={viewing.reviewNotes ?? "—"} />
+              {viewing.infoRequestNote ? (
+                <InfoRow label="Information request" value={viewing.infoRequestNote} />
+              ) : null}
             </dl>
           </div>
         ) : null}
@@ -288,10 +353,10 @@ export default function AdminDonationsPage() {
         {editing ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Total quantity" htmlFor="edit-total" required>
-              <Input id="edit-total" type="number" min={0} value={draft.quantity} onChange={(e) => setDraft((prev) => ({ ...prev, quantity: Number(e.target.value) }))} />
+              <Input id="edit-total" type="number" min={0} value={draft.quantity} onChange={(e) => setDraft((prev) => ({ ...prev, quantity: e.target.valueAsNumber }))} />
             </Field>
             <Field label="Available quantity" htmlFor="edit-available" required hint={`Reserved: ${editing.reservedQty} · Collected: ${editing.collectedQty}`}>
-              <Input id="edit-available" type="number" min={0} value={draft.availableQty} onChange={(e) => setDraft((prev) => ({ ...prev, availableQty: Number(e.target.value) }))} />
+              <Input id="edit-available" type="number" min={0} value={draft.availableQty} onChange={(e) => setDraft((prev) => ({ ...prev, availableQty: e.target.valueAsNumber }))} />
             </Field>
             <Field label="Expiry date and time" htmlFor="edit-expiry" required>
               <Input id="edit-expiry" type="datetime-local" value={draft.expiresAt} onChange={(e) => setDraft((prev) => ({ ...prev, expiresAt: e.target.value }))} />

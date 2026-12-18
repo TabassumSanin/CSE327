@@ -19,6 +19,7 @@ export function Tabs({
         <button
           key={option.value}
           type="button"
+          aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
             "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-label transition",

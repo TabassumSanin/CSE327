@@ -318,8 +318,8 @@ export const donations: Donation[] = [
     status: "rejected",
     verification: "rejected",
     flags: ["Expired before review", "Unsafe holding time"],
-    reviewNotes: "Rejected after automated expiry check. Donor notified.",
-    createdAt: "2026-11-29T08:00",
+    reviewNotes: "Rejected after automated expiry check.",
+    createdAt: "2026-11-02T08:00",
   },
   {
     id: "DON-1010",

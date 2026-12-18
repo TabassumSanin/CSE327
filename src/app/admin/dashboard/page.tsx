@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -21,8 +21,53 @@ import { SearchField } from "@/components/ui/search-field";
 import { Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { TableWrap, Th, Td, Tr, Avatar } from "@/components/ui/table";
-import { categoryDistribution, monthlyData, weeklyData } from "@/data/mock";
-import { formatDate } from "@/lib/utils";
+import { categoryDistribution, weeklyData } from "@/data/mock";
+import { formatDate, isValidDate } from "@/lib/utils";
+
+const RANGE_LABELS: Record<string, string> = {
+  "7d": "Last 7 days",
+  "30d": "Last 30 days",
+  "6m": "Last 6 months",
+  "1y": "This year",
+};
+
+function formatLocalDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getRangeBounds(range: string, now: Date = new Date()) {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let start: Date;
+  if (range === "7d") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  } else if (range === "30d") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+  } else if (range === "1y") {
+    start = new Date(now.getFullYear(), 0, 1);
+  } else {
+    start = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  }
+  return { start, end };
+}
+
+function getMonthBuckets(start: Date, end: Date) {
+  const buckets: { key: string; label: string; value: number }[] = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const last = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor.getTime() <= last.getTime()) {
+    const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
+    buckets.push({
+      key,
+      label: cursor.toLocaleDateString("en-US", { month: "short" }),
+      value: 0,
+    });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return buckets;
+}
 
 export default function AdminDashboardPage() {
   const { donations, users, activities, notify } = useApp();
@@ -30,12 +75,60 @@ export default function AdminDashboardPage() {
   const [search, setSearch] = useState("");
   const [chartView, setChartView] = useState<"area" | "week">("area");
 
-  const pending = donations.filter((item) => item.status === "pending-review").length;
-  const completed = donations.filter((item) => item.status === "completed").length;
-  const recent = donations
+  const bounds = useMemo(() => getRangeBounds(range), [range]);
+
+  const filteredDonations = useMemo(() => {
+    const startKey = formatLocalDate(bounds.start);
+    const endKey = formatLocalDate(bounds.end);
+    return donations.filter((item) => {
+      if (!isValidDate(item.createdAt)) return false;
+      const dateKey = formatLocalDate(new Date(item.createdAt));
+      return dateKey >= startKey && dateKey <= endKey;
+    });
+  }, [donations, bounds]);
+
+  const totalDonations = filteredDonations.length;
+  const pending = filteredDonations.filter((item) => item.status === "pending-review").length;
+  const completed = filteredDonations.filter((item) => item.status === "completed").length;
+  const recent = filteredDonations
     .filter((item) => item.name.toLowerCase().includes(search.toLowerCase()))
     .slice(0, 5);
   const recentUsers = [...users].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt)).slice(0, 4);
+
+  const monthlyTrend = useMemo(() => {
+    const buckets = getMonthBuckets(bounds.start, bounds.end);
+    const index = new Map(buckets.map((bucket, position) => [bucket.key, position]));
+    filteredDonations.forEach((item) => {
+      const key = formatLocalDate(new Date(item.createdAt)).slice(0, 7);
+      const position = index.get(key);
+      if (position !== undefined) buckets[position].value += 1;
+    });
+    return buckets;
+  }, [filteredDonations, bounds]);
+
+  const categoryData = useMemo(() => {
+    const grouped = new Map<string, number>();
+    filteredDonations.forEach((item) => {
+      grouped.set(item.category, (grouped.get(item.category) ?? 0) + 1);
+    });
+    const colors = new Map(categoryDistribution.map((item) => [item.name, item.color]));
+    const total = filteredDonations.length || 1;
+    return Array.from(grouped.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({
+        name,
+        value: Math.round((count / total) * 100),
+        color: colors.get(name) ?? "#6FA88C",
+      }));
+  }, [filteredDonations]);
+
+  const rangeLabel = RANGE_LABELS[range] ?? "Last 6 months";
+  const peakMonth = monthlyTrend.reduce(
+    (best, bucket) => (bucket.value > best.value ? bucket : best),
+    monthlyTrend[0]
+  );
+  const monthlyAverage = monthlyTrend.length ? Math.round(totalDonations / monthlyTrend.length) : 0;
+  const completionRate = totalDonations ? Math.round((completed / totalDonations) * 100) : 0;
 
   return (
     <>
@@ -50,7 +143,7 @@ export default function AdminDashboardPage() {
               <option value="6m">Last 6 months</option>
               <option value="1y">This year</option>
             </Select>
-            <Button variant="outline" onClick={() => notify(`Exported dashboard snapshot for ${range}.`)}>
+            <Button variant="outline" onClick={() => notify("Dashboard export isn't available yet; no file was generated.", "info")}>
               <Download className="h-4 w-4" /> Export
             </Button>
             <Link href="/admin/food-reviews" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-btn text-white transition hover:bg-[#1d4c39]">
@@ -62,15 +155,15 @@ export default function AdminDashboardPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total Users" value={users.length} change={{ value: "12%" }} icon={Users} />
-        <StatCard label="Total Donations" value={donations.length} change={{ value: "8%" }} icon={HeartHandshake} tone="blue" />
+        <StatCard label="Total Donations" value={totalDonations} hint={rangeLabel} icon={HeartHandshake} tone="blue" />
         <StatCard label="Pending Reviews" value={pending} icon={ClipboardCheck} tone="amber" hint="Needs administrator review" />
-        <StatCard label="Completed Donations" value={completed} change={{ value: "4%" }} icon={Package} tone="green" />
+        <StatCard label="Completed Donations" value={completed} icon={Package} tone="green" />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <SectionCard
           title="Donation Analytics"
-          description={chartView === "area" ? "Donations and redistribution over the last 6 months" : "Donations this week"}
+          description={chartView === "area" ? `Donations submitted · ${rangeLabel}` : "All-time sample · donations by weekday"}
           action={
             <div className="flex rounded-lg border border-line p-0.5">
               <button
@@ -78,14 +171,14 @@ export default function AdminDashboardPage() {
                 onClick={() => setChartView("area")}
                 className={`rounded-md px-2.5 py-1 text-caption font-medium ${chartView === "area" ? "bg-primary text-white" : "text-muted"}`}
               >
-                6 months
+                Selected range
               </button>
               <button
                 type="button"
                 onClick={() => setChartView("week")}
                 className={`rounded-md px-2.5 py-1 text-caption font-medium ${chartView === "week" ? "bg-primary text-white" : "text-muted"}`}
               >
-                This week
+                All-time week
               </button>
             </div>
           }
@@ -94,21 +187,32 @@ export default function AdminDashboardPage() {
             <>
               <div className="mb-4 flex flex-wrap gap-4 text-caption text-muted">
                 <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> Donations</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#A3C9B4]" /> Redistributed</span>
               </div>
-              <AreaChart data={monthlyData.map((item) => ({ label: item.month, value: item.donations }))} />
+              {monthlyTrend.length > 1 ? (
+                <AreaChart data={monthlyTrend.map((item) => ({ label: item.label, value: item.value }))} />
+              ) : monthlyTrend.length === 1 ? (
+                <div className="grid w-full place-items-center text-center" style={{ height: 180 }}>
+                  <div>
+                    <p className="text-caption text-muted">{monthlyTrend[0].label}</p>
+                    <p className="mt-1 text-h3 text-ink">
+                      {monthlyTrend[0].value} {monthlyTrend[0].value === 1 ? "donation" : "donations"}
+                    </p>
+                    <p className="mt-2 text-caption text-muted">A trend line needs at least two months of data.</p>
+                  </div>
+                </div>
+              ) : null}
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 sm:grid-cols-3">
                 <div>
-                  <p className="text-caption text-muted">Monthly average</p>
-                  <p className="text-h3 text-ink">547 donations</p>
+                  <p className="text-caption text-muted">Average per month</p>
+                  <p className="text-h3 text-ink">{monthlyAverage} donations</p>
                 </div>
                 <div>
-                  <p className="text-caption text-muted">Redistributed total</p>
-                  <p className="text-h3 text-ink">2,650 kg</p>
+                  <p className="text-caption text-muted">Peak month</p>
+                  <p className="text-h3 text-ink">{totalDonations ? peakMonth.label : "—"}</p>
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-caption text-muted">Success rate</p>
-                  <p className="text-h3 text-ink">87%</p>
+                  <p className="text-caption text-muted">Completion rate</p>
+                  <p className="text-h3 text-ink">{completionRate}%</p>
                 </div>
               </div>
             </>
@@ -129,9 +233,15 @@ export default function AdminDashboardPage() {
         </SectionCard>
 
         <SectionCard title="Food Category Distribution" description="Share of donations by category">
-          <DonutChart data={categoryDistribution} centerValue="100%" centerLabel="of donations" />
+          {categoryData.length ? (
+            <DonutChart data={categoryData} centerValue={`${totalDonations}`} centerLabel="donations" />
+          ) : (
+            <p className="py-10 text-center text-small text-muted">No donations in the selected range.</p>
+          )}
           <div className="mt-4 rounded-xl bg-page p-3 text-caption text-muted">
-            Prepared food remains the largest category. Review flagged prepared items carefully before matching.
+            {categoryData.length
+              ? `${categoryData[0].name} makes up the largest share of donations in the selected range. Review flagged prepared items carefully before matching.`
+              : "No donations match the selected date range."}
           </div>
         </SectionCard>
       </div>
