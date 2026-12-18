@@ -9,6 +9,11 @@
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing here may be executed, installed or changed
 until the Project Lead explicitly authorizes it (§10).
 
+> **Authorization notice (added 18 December 2026).** The Project Lead stated in chat:
+> "Authorize as written". This plan, Revision 1, is therefore **AUTHORIZED** with D1–D12 as
+> recommended, within the scope and exclusions of §10. The status line above is kept as
+> originally written.
+
 **Builds on, without replacing:**
 - `FE_SESSION_1_IMPLEMENTATION_PLAN.md`:
   - Supabase sign-in, the role taken from `/api/v1/me`, and the role guard;
