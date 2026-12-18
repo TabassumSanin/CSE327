@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Bell, BellOff, CheckCheck, SearchX, Settings2 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -14,7 +15,28 @@ import { NotificationCard } from "@/components/ui/notification-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Role } from "@/types";
 
-export function NotificationCenter({ role }: { role: Extract<Role, "donor" | "recipient"> }) {
+type NotificationRole = Extract<Role, "donor" | "recipient">;
+
+/** Notifications are sample data only, so a signed-in person sees that they are not available yet. */
+export function NotificationCenter({ role }: { role: NotificationRole }) {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoNotificationCenter role={role} />;
+  return (
+    <>
+      <PageHeader title="Notifications" description="Updates about your food and reservations." />
+      <div className="mt-5">
+        <EmptyState
+          icon={BellOff}
+          title="Notifications are not available yet"
+          description="Check your reservations for the latest status."
+          action={<Link href={`/${role}/reservations`} className={buttonStyles()}>View reservations</Link>}
+        />
+      </div>
+    </>
+  );
+}
+
+function DemoNotificationCenter({ role }: { role: NotificationRole }) {
   const { notifications, markNotificationRead, markAllNotificationsRead } = useApp();
   const [tab, setTab] = useState("all");
   const [type, setType] = useState("all");

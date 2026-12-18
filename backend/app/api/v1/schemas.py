@@ -39,6 +39,19 @@ class MeOut(BaseModel):
     memberships: list[MembershipOut]
 
 
+class ProfileCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["donor", "recipient"]
+
+
+class ProfileOut(BaseModel):
+    id: uuid.UUID
+    full_name: str
+    role: str
+    account_status: str
+
+
 class ListingOut(BaseModel):
     id: uuid.UUID
     title: str | None

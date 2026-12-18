@@ -10,7 +10,9 @@ import {
   SearchX,
   Users,
 } from "lucide-react";
+import { LiveHistory } from "@/components/dashboard/live-history";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -35,7 +37,14 @@ interface HistoryEntry {
   kind: "Donation" | "Reservation";
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function DonorHistoryPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoDonorHistory />;
+  return <LiveHistory side="donor" />;
+}
+
+function DemoDonorHistory() {
   const { donations, reservations, notify } = useApp();
   const [type, setType] = useState("all");
   const [search, setSearch] = useState("");

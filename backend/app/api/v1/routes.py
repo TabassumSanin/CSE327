@@ -17,6 +17,7 @@ import uuid
 from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.v1.schemas import (
     ClaimCancelIn,
@@ -32,11 +33,20 @@ from app.api.v1.schemas import (
     PendingListingOut,
     PickupCodeOut,
     PickupDetailsOut,
+    ProfileCreateIn,
+    ProfileOut,
 )
 from app.claims import pickup
 from app.claims import service as claims
-from app.identity.context import RequestContext, require_role
-from app.identity.errors import bad_request, not_found
+from app.identity.context import (
+    RequestContext,
+    get_session_factory,
+    get_verified_token,
+    require_role,
+)
+from app.identity.errors import bad_request, not_found, unavailable
+from app.identity.provisioning import create_own_profile
+from app.identity.supabase_jwt import VerifiedToken
 from app.listings import service as listings
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
@@ -121,6 +131,26 @@ def read_me(context: RequestContext = Depends(any_signed_in_role, scope="functio
         role=context.user.role,
         account_status=context.user.account_status,
         memberships=[MembershipOut(**row) for row in memberships],
+    )
+
+
+@router.post(
+    "/profile", response_model=ProfileOut, status_code=status.HTTP_201_CREATED
+)
+def create_profile(
+    body: ProfileCreateIn,
+    token: VerifiedToken = Depends(get_verified_token),
+    session_factory: sessionmaker[Session] | None = Depends(get_session_factory),
+):
+    """First Google sign-in: the caller picks donor or recipient once."""
+    if session_factory is None:
+        raise unavailable("This server has no database configured")
+    profile = create_own_profile(session_factory, token, body.role)
+    return ProfileOut(
+        id=token.user_id,
+        full_name=profile.full_name,
+        role=profile.role,
+        account_status=profile.account_status,
     )
 
 

@@ -41,7 +41,7 @@ export function Topbar({
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, notifications, t } = useApp();
-  const { signOut } = useSession();
+  const { state, signOut } = useSession();
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -51,7 +51,11 @@ export function Topbar({
     (pathname.startsWith("/recipient/food/")
       ? nav.find((item) => item.href === "/recipient/available-food")
       : undefined);
-  const unread = notifications.filter((item) => item.audience === role && !item.read).length;
+  // Notifications exist only as sample data, so a signed-in person gets no count.
+  const unread =
+    state.status === "unconfigured"
+      ? notifications.filter((item) => item.audience === role && !item.read).length
+      : 0;
 
   useEffect(() => {
     setProfileOpen(false);
