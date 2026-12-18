@@ -19,7 +19,8 @@ import { Field, Input } from "@/components/ui/form";
 import { useApp } from "@/components/providers/app-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { authErrorMessage } from "@/lib/auth";
-import { postSignInPath } from "@/lib/safe-redirect";
+import { isSafeRelativePath, postSignInPath } from "@/lib/safe-redirect";
+import { getSupabase } from "@/lib/supabase";
 
 function LoginForm() {
   const router = useRouter();
@@ -33,6 +34,7 @@ function LoginForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   // The backend's OAuth callback is a top-level navigation, so it cannot
   // render an error itself. It redirects here with a coarse `?error=<slug>`.
@@ -47,7 +49,18 @@ function LoginForm() {
   }, [signedInRole, router, params]);
 
   useEffect(() => {
-    if (state.status !== "loading") setSubmitting(false);
+    if (state.status === "needs-profile") {
+      const next = params.get("next") ?? state.next;
+      const query = next && isSafeRelativePath(next) ? `?next=${encodeURIComponent(next)}` : "";
+      router.replace(`/complete-profile${query}`);
+    }
+  }, [state, router, params]);
+
+  useEffect(() => {
+    if (state.status !== "loading") {
+      setSubmitting(false);
+      setGoogleSubmitting(false);
+    }
   }, [state.status]);
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -67,6 +80,27 @@ function LoginForm() {
     }
     setPassword("");
     notify("Signed in.");
+  };
+
+  const handleGoogleSignIn = async () => {
+    const supabase = getSupabase();
+    if (!supabase) {
+      setFormError("Sign-in is not configured in this build of the app.");
+      return;
+    }
+    setFormError(null);
+    setGoogleSubmitting(true);
+    const next = params.get("next");
+    const callback = new URL("/auth/callback", window.location.origin);
+    if (next && isSafeRelativePath(next)) callback.searchParams.set("next", next);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callback.toString() },
+    });
+    if (error) {
+      setGoogleSubmitting(false);
+      setFormError("Google sign-in could not be started. Please try again.");
+    }
   };
 
   return (
@@ -141,9 +175,23 @@ function LoginForm() {
             </div>
           ) : null}
 
-          {/* Google sign-in through the custom backend OAuth is not approved
-              (AUTH-01), so its button is not shown. Google through Supabase
-              Auth comes in a later session. */}
+          <div className="mt-5">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              loading={googleSubmitting}
+              disabled={state.status === "unconfigured" || submitting}
+              onClick={() => void handleGoogleSignIn()}
+            >
+              Continue with Google
+            </Button>
+            <div className="my-4 flex items-center gap-3 text-caption text-muted">
+              <span className="h-px flex-1 bg-line" aria-hidden />
+              <span>or</span>
+              <span className="h-px flex-1 bg-line" aria-hidden />
+            </div>
+          </div>
 
           {state.status === "unconfigured" ? (
             <div role="status" className="mt-4 rounded-xl border border-line bg-cream p-3 text-caption text-muted">
