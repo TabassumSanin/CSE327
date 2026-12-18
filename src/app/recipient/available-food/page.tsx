@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarClock,
@@ -22,7 +23,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
 import { Select, Field, Input } from "@/components/ui/form";
 import { Tabs } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { FoodCard } from "@/components/ui/food-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
@@ -52,8 +53,7 @@ const categories = ["Prepared Food", "Packaged Food", "Produce", "Bakery", "Refr
  *
  * With sign-in configured, this screen shows live listings from the backend
  * (GET /api/v1/listings), limited by row-level security to what the signed-in
- * person may see. Reserving and the detail page are not connected yet, so they
- * are shown as "Coming soon" instead of changing sample data.
+ * person may see. Each card links to the listing's page, where food is reserved.
  *
  * Without sign-in configured (demo mode), the previous sample-data screen is
  * shown unchanged.
@@ -299,9 +299,9 @@ function LiveListingCard({ listing, now }: { listing: ListingSummary; now: numbe
           <span className="flex items-center gap-1 text-caption text-muted">
             <CheckCircle2 className="h-3.5 w-3.5 text-secondary" aria-hidden /> Passed review
           </span>
-          <Button size="sm" variant="soft" disabled title="Reserving through the live system is coming soon">
-            Reserve · Coming soon
-          </Button>
+          <Link href={`/recipient/food/${listing.id}`} className={buttonStyles("soft", "sm")}>
+            View &amp; reserve
+          </Link>
         </div>
       </div>
     </article>

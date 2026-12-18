@@ -19,6 +19,9 @@ export interface MembershipSummary {
   organisation_id: string;
   member_role: string;
   status: string;
+  /** Null when the organisation is not visible to the caller. */
+  organisation_name: string | null;
+  organisation_verified: boolean;
 }
 
 export interface MeResponse {
@@ -32,6 +35,7 @@ export interface MeResponse {
 export interface ListingSummary {
   id: string;
   title: string | null;
+  description: string | null;
   category: string | null;
   quantity_total: number | null;
   quantity_unit: string | null;
@@ -55,4 +59,9 @@ export interface ClaimSummary {
   expires_at: string;
   collected_at: string | null;
   side: "recipient" | "donor" | "organisation";
+  /** Null when the listing is no longer visible to the caller. */
+  listing_title: string | null;
+  quantity_unit: string | null;
+  /** The organisation's name when the claim was made. */
+  recipient_organisation_name: string | null;
 }

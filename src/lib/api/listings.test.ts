@@ -15,6 +15,7 @@ function listing(overrides: Record<string, unknown> = {}) {
   return {
     id: "00000000-0000-4000-8000-000000000001",
     title: "Vegetable biryani",
+    description: null,
     category: "cooked_meals",
     quantity_total: 20,
     quantity_unit: "trays",

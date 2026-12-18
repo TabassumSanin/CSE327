@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { ApiError, buildApiUrl, createApiClient, normaliseOrigin } from "./client";
+import { API_ERROR_MESSAGES, ApiError, buildApiUrl, createApiClient, normaliseOrigin } from "./client";
 
 /**
  * Tests for the /api/v1 client.
@@ -90,7 +90,11 @@ test("maps backend statuses to a few explainable kinds", async () => {
     [401, "signed_out"],
     [403, "forbidden"],
     [503, "unavailable"],
-    [400, "bad_response"],
+    [400, "invalid"],
+    [404, "not_found"],
+    [409, "conflict"],
+    [422, "invalid"],
+    [418, "bad_response"],
     [500, "bad_response"],
   ];
   for (const [status, kind] of cases) {
@@ -125,4 +129,74 @@ test("returns the parsed body on success", async () => {
   const { impl } = fakeFetch(() => json(200, me));
   const client = createApiClient({ origin: "http://localhost:8000", getAccessToken: async () => TOKEN, fetchImpl: impl });
   assert.deepEqual(await client.get("/me"), me);
+});
+
+function clientAnswering(status: number, body: unknown) {
+  const { impl, calls } = fakeFetch(() => json(status, body));
+  return { calls, client: createApiClient({ origin: "http://localhost:8000", getAccessToken: async () => TOKEN, fetchImpl: impl }) };
+}
+
+test("post sends JSON with the same header rules as get", async () => {
+  const { client, calls } = clientAnswering(201, { id: "c1" });
+  const organisationId = "5c4c8696-cd80-5dcd-95ba-ea53150681ae";
+  assert.deepEqual(await client.post("/claims", { listing_id: "l1", quantity: 1.5 }, { organisationId }), { id: "c1" });
+  const [{ url, init }] = calls;
+  assert.equal(url, "http://localhost:8000/api/v1/claims");
+  assert.equal(init.method, "POST");
+  assert.equal(init.body, '{"listing_id":"l1","quantity":1.5}');
+  assert.equal(init.credentials, "omit");
+  assert.equal(init.cache, "no-store");
+  const headers = init.headers as Record<string, string>;
+  assert.equal(headers["Content-Type"], "application/json");
+  assert.equal(headers.Authorization, `Bearer ${TOKEN}`);
+  assert.equal(headers["X-Organisation-Id"], organisationId);
+});
+
+test("post without a body sends none", async () => {
+  const { client, calls } = clientAnswering(200, {});
+  await client.post("/claims/c1/confirm");
+  assert.equal(calls[0].init.body, undefined);
+  assert.equal((calls[0].init.headers as Record<string, string>)["Content-Type"], undefined);
+});
+
+test("post refuses other hosts and needs a session", async () => {
+  const { impl, calls } = fakeFetch(() => json(200, {}));
+  const client = createApiClient({ origin: "http://localhost:8000", getAccessToken: async () => null, fetchImpl: impl });
+  await assert.rejects(client.post("//evil.example/claims", {}), TypeError);
+  await assert.rejects(client.post("/claims", {}), (error: unknown) => error instanceof ApiError && error.kind === "signed_out");
+  assert.equal(calls.length, 0);
+});
+
+test("explains known backend refusals in the UI's wording", async () => {
+  const cases: Array<[number, string, string, string]> = [
+    [409, "This listing is already reserved", "conflict", "This listing is already reserved."],
+    [403, "This organisation cannot reserve food", "forbidden", "This organisation cannot reserve food right now."],
+    [400, "X-Organisation-Id is required to reserve food", "invalid", "Choose the organisation you are reserving for."],
+    [404, "Reservation not found", "not_found", "This reservation could not be found."],
+  ];
+  for (const [status, detail, kind, message] of cases) {
+    const { client } = clientAnswering(status, { detail });
+    await assert.rejects(client.post("/claims", {}), (error: unknown) => {
+      assert.ok(error instanceof ApiError);
+      assert.deepEqual([error.kind, error.status, error.message], [kind, status, message]);
+      return true;
+    });
+  }
+});
+
+test("never shows validation arrays, unknown text or non-JSON error bodies", async () => {
+  const bodies: unknown[] = [
+    { detail: [{ loc: ["body", "quantity"], msg: "Input should be greater than 0" }] },
+    { detail: "constructor" },
+    { detail: "This listing is already reserved; DROP TABLE" },
+    {},
+    null,
+  ];
+  for (const body of bodies) {
+    const { client } = clientAnswering(422, body);
+    await assert.rejects(client.post("/claims", {}), (error: unknown) => error instanceof ApiError && error.message === API_ERROR_MESSAGES.invalid);
+  }
+  const { impl } = fakeFetch(() => new Response("<html>oops</html>", { status: 409 }));
+  const client = createApiClient({ origin: "http://localhost:8000", getAccessToken: async () => TOKEN, fetchImpl: impl });
+  await assert.rejects(client.post("/claims", {}), (error: unknown) => error instanceof ApiError && error.message === API_ERROR_MESSAGES.conflict);
 });
