@@ -27,13 +27,18 @@ from app.api.v1.schemas import (
     ClaimCompleteIn,
     ClaimCreateIn,
     ClaimOut,
+    JoinableOrganisationOut,
     ListingCreateIn,
     ListingOut,
     ListingRejectIn,
     ListingReviewOut,
+    MembershipDecisionOut,
     MembershipOut,
+    MembershipRequestIn,
+    MembershipRequestOut,
     MeOut,
     PendingListingOut,
+    PendingMembershipOut,
     PickupCodeOut,
     PickupDetailsOut,
     ProfileCreateIn,
@@ -51,6 +56,7 @@ from app.identity.errors import bad_request, not_found, unavailable
 from app.identity.provisioning import create_own_profile
 from app.identity.supabase_jwt import VerifiedToken
 from app.listings import service as listings
+from app.memberships import service as memberships_service
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -300,6 +306,57 @@ def submit_listing(
         .one()
     )
     return ListingOut(**row)
+
+
+@router.get("/organisations/joinable", response_model=list[JoinableOrganisationOut])
+def read_joinable_organisations(
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    rows = memberships_service.joinable_organisations(context.session)
+    return [JoinableOrganisationOut(**row) for row in rows]
+
+
+@router.post(
+    "/memberships",
+    response_model=MembershipRequestOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def request_membership(
+    body: MembershipRequestIn,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    memberships_service.request_membership(context.session, body.organisation_id)
+    return MembershipRequestOut(organisation_id=body.organisation_id, status="pending")
+
+
+@router.get("/admin/memberships/pending", response_model=list[PendingMembershipOut])
+def read_pending_memberships(
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    rows = memberships_service.pending_memberships(context.session)
+    return [PendingMembershipOut(**row) for row in rows]
+
+
+@router.post(
+    "/admin/memberships/{membership_id}/approve", response_model=MembershipDecisionOut
+)
+def approve_membership(
+    membership_id: uuid.UUID,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    memberships_service.decide(context.session, membership_id, approve=True)
+    return MembershipDecisionOut(id=membership_id, status="active")
+
+
+@router.post(
+    "/admin/memberships/{membership_id}/reject", response_model=MembershipDecisionOut
+)
+def reject_membership(
+    membership_id: uuid.UUID,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    memberships_service.decide(context.session, membership_id, approve=False)
+    return MembershipDecisionOut(id=membership_id, status="rejected")
 
 
 @router.get("/admin/overview", response_model=AdminOverviewOut)

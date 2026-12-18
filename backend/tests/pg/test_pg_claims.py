@@ -61,6 +61,10 @@ FUNCTIONS = [
     "app_private.create_own_profile(text)",
     "app_private.admin_overview()",
     "app_private.admin_claims()",
+    "app_private.joinable_organisations()",
+    "app_private.request_membership(uuid)",
+    "app_private.pending_memberships()",
+    "app_private.decide_membership(uuid,boolean)",
 ]
 
 MISMATCHES = text(
