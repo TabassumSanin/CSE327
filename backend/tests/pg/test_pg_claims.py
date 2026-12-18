@@ -48,6 +48,12 @@ FUNCTIONS = [
     "app_private.confirm_claim(uuid)",
     "app_private.cancel_claim(uuid,text)",
     "app_private.has_active_claim(uuid)",
+    # Listings session 1
+    "app_private.submit_listing(text,text,text,numeric,text,text,numeric,text[],"
+    "timestamptz,timestamptz,timestamptz,timestamptz,text,text,boolean)",
+    "app_private.pending_listings()",
+    "app_private.approve_listing(uuid)",
+    "app_private.reject_listing(uuid,text)",
 ]
 
 MISMATCHES = text(

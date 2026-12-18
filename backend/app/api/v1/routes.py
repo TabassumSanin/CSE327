@@ -4,8 +4,9 @@ The read queries add no ownership condition of their own: what a caller sees
 is decided by the policies keyed on app.user_id / app.org_id. The caller's id
 is used only to compute display flags (is_own, side).
 
-Claim writes (claims session 1) go through app_private functions only; see
-app.claims.service. Abandoned holds are released at the start of every
+Claim writes (claims session 1) and listing submission and review (listings
+session 1) go through app_private functions only; see app.claims.service and
+app.listings.service. Abandoned holds are released at the start of every
 listing and claim request (D4).
 """
 
@@ -21,13 +22,18 @@ from app.api.v1.schemas import (
     ClaimCancelIn,
     ClaimCreateIn,
     ClaimOut,
+    ListingCreateIn,
     ListingOut,
+    ListingRejectIn,
+    ListingReviewOut,
     MembershipOut,
     MeOut,
+    PendingListingOut,
 )
 from app.claims import service as claims
 from app.identity.context import RequestContext, require_role
 from app.identity.errors import bad_request, not_found
+from app.listings import service as listings
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -36,6 +42,9 @@ router = APIRouter(prefix="/api/v1", tags=["v1"])
 any_signed_in_role = require_role("donor", "recipient", "admin")
 # Only recipients reserve food (D3); the functions re-check this.
 recipient_only = require_role("recipient")
+# Listings session 1: the functions re-check both roles.
+donor_only = require_role("donor")
+admin_only = require_role("admin")
 
 # The organisation row is read through RLS (P3 verified, P4 own active
 # membership). If it is hidden, the name is NULL and verified is false.
@@ -54,7 +63,9 @@ _LISTINGS = text(
     " available_quantity, allergens, safe_until, pickup_start, pickup_end,"
     " status::text AS status,"
     " review_status::text AS review_status, organisation_id,"
-    " (donor_user_id = :user_id) AS is_own"
+    " (donor_user_id = :user_id) AS is_own,"
+    " CASE WHEN donor_user_id = :user_id THEN rejection_reason END"
+    " AS rejection_reason"
     " FROM public.listings ORDER BY created_at DESC, id"
 )
 # The id filter only picks the row; RLS still decides whether it is visible.
@@ -63,7 +74,9 @@ _LISTING_ONE = text(
     " available_quantity, allergens, safe_until, pickup_start, pickup_end,"
     " status::text AS status,"
     " review_status::text AS review_status, organisation_id,"
-    " (donor_user_id = :user_id) AS is_own"
+    " (donor_user_id = :user_id) AS is_own,"
+    " CASE WHEN donor_user_id = :user_id THEN rejection_reason END"
+    " AS rejection_reason"
     " FROM public.listings WHERE id = CAST(:listing_id AS uuid)"
 )
 
@@ -198,3 +211,49 @@ def cancel_claim(
     if result != "cancelled":
         return _stale(result)
     return _claim_out(context, claim_id)
+
+
+@router.post(
+    "/listings", response_model=ListingOut, status_code=status.HTTP_201_CREATED
+)
+def submit_listing(
+    body: ListingCreateIn,
+    context: RequestContext = Depends(donor_only, scope="function"),
+):
+    listing_id = listings.submit_listing(context.session, body)
+    row = (
+        context.session.execute(
+            _LISTING_ONE,
+            {"user_id": str(context.user.id), "listing_id": str(listing_id)},
+        )
+        .mappings()
+        .one()
+    )
+    return ListingOut(**row)
+
+
+@router.get("/admin/listings/pending", response_model=list[PendingListingOut])
+def read_pending_listings(
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    rows = listings.pending_listings(context.session)
+    return [PendingListingOut(**row) for row in rows]
+
+
+@router.post("/admin/listings/{listing_id}/approve", response_model=ListingReviewOut)
+def approve_listing(
+    listing_id: uuid.UUID,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    listings.approve_listing(context.session, listing_id)
+    return ListingReviewOut(id=listing_id, review_status="approved")
+
+
+@router.post("/admin/listings/{listing_id}/reject", response_model=ListingReviewOut)
+def reject_listing(
+    listing_id: uuid.UUID,
+    body: ListingRejectIn,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    listings.reject_listing(context.session, listing_id, body.reason)
+    return ListingReviewOut(id=listing_id, review_status="rejected")
