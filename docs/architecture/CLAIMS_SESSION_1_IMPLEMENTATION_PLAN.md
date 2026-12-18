@@ -9,6 +9,34 @@ checks against the Supabase **test** project `cse327-smart-food-waste-test`
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing here may be executed, installed or changed
 until the Project Lead explicitly authorizes it (§11).
 
+> **Authorization notice (added 18 December 2026).** The Project Lead stated in chat:
+> "Authorize as written". This plan, Revision 1, is therefore **AUTHORIZED** with D1–D10 as
+> recommended, within the scope and exclusions of §11. The status line above is kept as
+> originally written.
+
+> **Phase A result and amendment, Revision 2 (added 18 December 2026).** Phase A1 matched on
+> owners, RLS (enabled, not forced), the absent `app_private` schema, `CREATE` privilege,
+> settings 15/15, Hope Community Kitchen (verified, active), 0 test-recipient memberships and
+> the single expected non-SELECT grant (`INSERT` on `activity_logs`). It did **not** match on
+> two points, both traced to the mock seed file:
+> - **6 active claims, not 0.** All are stale (deadlines 3–6 December 2026).
+> - **3 reserved-counter mismatches:** Packaged Rice & Lentils 20 against 10, Wedding Banquet
+>   Surplus 45 against 20, Milk Powder Cartons 0 against 5. Expiring the Milk Powder claim
+>   would make its counter negative, and the check constraint would fail every request that
+>   runs expiry (D4).
+>
+> The Project Lead stated in chat: "Approve A-1 to A-3".
+> - **A-1:** in Phase C, after the migration, a one-time repair in one transaction sets the 3
+>   counters to their active-claim sums. One `activity_logs` row per listing records the old
+>   and new values (design decisions §4.6). Then `expire_stale_claims()` runs once by hand,
+>   and the result is verified: 0 active claims, 0 mismatches.
+> - **A-2:** the expiry handles each listing's stale claims in its own sub-transaction. A
+>   claim that cannot be released stays active and is logged once as `claim_expiry_failed`,
+>   instead of failing the request.
+> - **A-3:** the mock seed file is not changed in this session (follow-up).
+>
+> **Expected visible effect:** available quantities rise once the stale holds are released.
+
 **Builds on, without replacing:**
 - `docs/database/DATABASE_DESIGN_DECISIONS.md`:
   - §4 (U1/U2): claim state machine, one active reservation per listing, 15-minute

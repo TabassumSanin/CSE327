@@ -58,6 +58,10 @@ REF_LISTINGS = text(
               SELECT 1 FROM organisation_members m
                WHERE m.organisation_id = CAST(:org AS uuid)
                  AND m.user_id = CAST(:uid AS uuid) AND m.status = 'active'))
+        OR EXISTS (SELECT 1 FROM claims c WHERE c.listing_id = l.id
+                     AND c.recipient_user_id = CAST(:uid AS uuid)
+                     AND c.status IN ('provisional', 'reserved', 'on_the_way',
+                                      'awaiting_confirmation'))
     """
 )
 REF_CLAIMS = text(

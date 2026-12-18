@@ -1,23 +1,41 @@
-"""First read endpoints. Every row returned is filtered by RLS, not by Python.
+"""The /api/v1 endpoints. Every row returned is filtered by RLS, not by Python.
 
-The queries add no ownership condition of their own: what a caller sees is
-decided by the session 3 policies keyed on app.user_id / app.org_id. The
-caller's id is used only to compute display flags (is_own, side).
+The read queries add no ownership condition of their own: what a caller sees
+is decided by the policies keyed on app.user_id / app.org_id. The caller's id
+is used only to compute display flags (is_own, side).
+
+Claim writes (claims session 1) go through app_private functions only; see
+app.claims.service. Abandoned holds are released at the start of every
+listing and claim request (D4).
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+import uuid
+
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1.schemas import ClaimOut, ListingOut, MembershipOut, MeOut
+from app.api.v1.schemas import (
+    ClaimCancelIn,
+    ClaimCreateIn,
+    ClaimOut,
+    ListingOut,
+    MembershipOut,
+    MeOut,
+)
+from app.claims import service as claims
 from app.identity.context import RequestContext, require_role
+from app.identity.errors import bad_request, not_found
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
 # DEC-1 is undecided, so an admin is treated like any signed-in user here and
 # RLS shows them only their own rows.
 any_signed_in_role = require_role("donor", "recipient", "admin")
+# Only recipients reserve food (D3); the functions re-check this.
+recipient_only = require_role("recipient")
 
 _MY_MEMBERSHIPS = text(
     "SELECT organisation_id, member_role::text AS member_role, status::text AS status"
@@ -31,6 +49,14 @@ _LISTINGS = text(
     " (donor_user_id = :user_id) AS is_own"
     " FROM public.listings ORDER BY created_at DESC, id"
 )
+# The id filter only picks the row; RLS still decides whether it is visible.
+_LISTING_ONE = text(
+    "SELECT id, title, category, quantity_total, quantity_unit, available_quantity,"
+    " allergens, safe_until, pickup_start, pickup_end, status::text AS status,"
+    " review_status::text AS review_status, organisation_id,"
+    " (donor_user_id = :user_id) AS is_own"
+    " FROM public.listings WHERE id = CAST(:listing_id AS uuid)"
+)
 
 _CLAIMS = text(
     "SELECT c.id, c.listing_id, c.status::text AS status, c.quantity_reserved,"
@@ -40,6 +66,15 @@ _CLAIMS = text(
     "                   WHERE l.id = c.listing_id AND l.donor_user_id = :user_id)"
     "      THEN 'donor' ELSE 'organisation' END AS side"
     " FROM public.claims c ORDER BY c.reserved_at DESC, c.id"
+)
+_CLAIM_ONE = text(
+    "SELECT c.id, c.listing_id, c.status::text AS status, c.quantity_reserved,"
+    " c.reserved_at, c.expires_at, c.collected_at,"
+    " CASE WHEN c.recipient_user_id = :user_id THEN 'recipient'"
+    "      WHEN EXISTS (SELECT 1 FROM public.listings l"
+    "                   WHERE l.id = c.listing_id AND l.donor_user_id = :user_id)"
+    "      THEN 'donor' ELSE 'organisation' END AS side"
+    " FROM public.claims c WHERE c.id = CAST(:claim_id AS uuid)"
 )
 
 
@@ -59,13 +94,90 @@ def read_me(context: RequestContext = Depends(any_signed_in_role, scope="functio
 def read_listings(
     context: RequestContext = Depends(any_signed_in_role, scope="function"),
 ):
+    claims.expire_stale_claims(context.session)
     rows = context.session.execute(_LISTINGS, {"user_id": str(context.user.id)})
     return [ListingOut(**row) for row in rows.mappings().all()]
+
+
+@router.get("/listings/{listing_id}", response_model=ListingOut)
+def read_listing(
+    listing_id: uuid.UUID,
+    context: RequestContext = Depends(any_signed_in_role, scope="function"),
+):
+    claims.expire_stale_claims(context.session)
+    row = (
+        context.session.execute(
+            _LISTING_ONE,
+            {"user_id": str(context.user.id), "listing_id": str(listing_id)},
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        raise not_found("Listing not found")
+    return ListingOut(**row)
 
 
 @router.get("/claims", response_model=list[ClaimOut])
 def read_claims(
     context: RequestContext = Depends(any_signed_in_role, scope="function"),
 ):
+    claims.expire_stale_claims(context.session)
     rows = context.session.execute(_CLAIMS, {"user_id": str(context.user.id)})
     return [ClaimOut(**row) for row in rows.mappings().all()]
+
+
+def _claim_out(context: RequestContext, claim_id: uuid.UUID) -> ClaimOut:
+    row = (
+        context.session.execute(
+            _CLAIM_ONE, {"user_id": str(context.user.id), "claim_id": str(claim_id)}
+        )
+        .mappings()
+        .one()
+    )
+    return ClaimOut(**row)
+
+
+def _stale(result: str) -> JSONResponse:
+    # Returned, not raised, so the transaction commits any release first.
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={"detail": claims.STALE_RESULTS.get(result, "Conflict")},
+    )
+
+
+@router.post("/claims", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
+def create_claim(
+    body: ClaimCreateIn,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    # Stage 4B.1 D7: individual claims are unavailable, so an organisation
+    # context is required.
+    if context.org_id is None:
+        raise bad_request("X-Organisation-Id is required to reserve food")
+    claims.expire_stale_claims(context.session)
+    claim_id = claims.create_claim(context.session, body.listing_id, body.quantity)
+    return _claim_out(context, claim_id)
+
+
+@router.post("/claims/{claim_id}/confirm", response_model=ClaimOut)
+def confirm_claim(
+    claim_id: uuid.UUID,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    result = claims.confirm_claim(context.session, claim_id)
+    if result != "reserved":
+        return _stale(result)
+    return _claim_out(context, claim_id)
+
+
+@router.post("/claims/{claim_id}/cancel", response_model=ClaimOut)
+def cancel_claim(
+    claim_id: uuid.UUID,
+    body: ClaimCancelIn,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    result = claims.cancel_claim(context.session, claim_id, body.reason)
+    if result != "cancelled":
+        return _stale(result)
+    return _claim_out(context, claim_id)

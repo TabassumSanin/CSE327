@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class MembershipOut(BaseModel):
@@ -55,3 +56,20 @@ class ClaimOut(BaseModel):
     expires_at: datetime
     collected_at: datetime | None
     side: Literal["recipient", "donor", "organisation"]
+
+
+class ClaimCreateIn(BaseModel):
+    """POST /api/v1/claims. The organisation comes from X-Organisation-Id."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    listing_id: uuid.UUID
+    quantity: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
+
+
+class ClaimCancelIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
+    ]
