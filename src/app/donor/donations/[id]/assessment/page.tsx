@@ -19,7 +19,7 @@ import { InfoRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CRITICAL_LEVEL, RISK_BANDS } from "@/lib/assessment";
 import { useCountdown } from "@/lib/use-countdown";
-import { categorySlug, formatDate, formatDateTime } from "@/lib/utils";
+import { categoryImageSrc, formatDate, formatDateTime } from "@/lib/utils";
 import type { DonationAssessment } from "@/types";
 
 const levelStyles: Record<DonationAssessment["level"], string> = {
@@ -85,7 +85,7 @@ export default function FreshnessAssessmentPage() {
           <SectionCard bodyClassName="p-0 md:p-0">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-lightgreen">
               <Image
-                src={`/images/food-${categorySlug(donation.category)}.svg`}
+                src={categoryImageSrc(donation.category)}
                 alt={`${donation.name} illustration`}
                 fill
                 className="object-cover"

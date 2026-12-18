@@ -32,7 +32,7 @@ import { Field, Input } from "@/components/ui/form";
 import { InfoRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { currentRecipient } from "@/data/mock";
-import { categorySlug, daysUntil, formatDate, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
+import { categoryImageSrc, daysUntil, formatDate, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
 
 /**
  * With sign-in configured, this shows the live listing and its reserve form.
@@ -132,7 +132,7 @@ function DemoFoodDetail() {
           <SectionCard bodyClassName="p-0 md:p-0">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-lightgreen">
               <Image
-                src={`/images/food-${categorySlug(donation.category)}.svg`}
+                src={categoryImageSrc(donation.category)}
                 alt={`${donation.name} illustration`}
                 fill
                 className="object-cover"

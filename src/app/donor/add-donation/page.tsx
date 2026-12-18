@@ -23,7 +23,7 @@ import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/empty-state";
-import { categorySlug, isExpired, isValidDate } from "@/lib/utils";
+import { categoryImageSrc, isExpired, isValidDate } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const categories: Donation["category"][] = [
@@ -344,7 +344,7 @@ function DemoAddDonation() {
           <SectionCard title="Donation Preview">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-lightgreen">
               <Image
-                src={`/images/food-${categorySlug(form.category)}.svg`}
+                src={categoryImageSrc(form.category)}
                 alt={`${form.category} illustration`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 33vw"

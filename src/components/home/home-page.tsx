@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { foodCategories } from "@/lib/nav";
+import { categoryImageSrc } from "@/lib/utils";
 import type { Donation } from "@/types";
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -98,6 +99,7 @@ export function HomePage() {
               alt={`${c.hero.photoLabel}. ${c.hero.photoCaption}`}
               label={c.hero.photoLabel}
               caption={c.hero.photoCaption}
+              src="/images/hero-catering-trays.jpg"
               aspect="portrait"
               priority
               className="mx-auto w-full max-w-[520px]"
@@ -232,6 +234,7 @@ export function HomePage() {
             alt={c.categories.photoLabel}
             label={c.categories.photoLabel}
             caption={c.categories.photoCaption}
+            src="/images/produce-market-crates.jpg"
             aspect="portrait"
             className="w-full"
           />
@@ -306,6 +309,7 @@ export function HomePage() {
                 <PhotoPlaceholder
                   alt={`${donation.name} from ${donorName}, ${donation.pickupLocation}`}
                   label={donation.name}
+                  src={categoryImageSrc(donation.category)}
                   aspect="card"
                   framed={false}
                   className="rounded-none border-b border-line"

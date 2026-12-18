@@ -81,6 +81,19 @@ const categoryImageSlugs: Record<string, string> = {
   Frozen: "frozen",
 };
 
+const categoryImageJpgs: Record<string, string> = {
+  "Prepared Food": "/images/food-prepared.jpg",
+  "Packaged Food": "/images/food-packaged.jpg",
+  Produce: "/images/food-produce.jpg",
+  Bakery: "/images/food-bakery.jpg",
+  Refrigerated: "/images/food-refrigerated.jpg",
+  Frozen: "/images/food-frozen.jpg",
+};
+
 export function categorySlug(category: string) {
   return categoryImageSlugs[category] ?? category.toLowerCase().replace(/\s+/g, "-");
+}
+
+export function categoryImageSrc(category: string) {
+  return categoryImageJpgs[category] ?? `/images/food-${categorySlug(category)}.svg`;
 }

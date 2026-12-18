@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, MapPin, Package } from "lucide-react";
 import type { Donation } from "@/types";
-import { categorySlug, daysUntil, formatDate, getExpiryLabel, isExpired } from "@/lib/utils";
+import { daysUntil, formatDate, getExpiryLabel, isExpired } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
 import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
 import { RiskBadge, type RiskLevel } from "@/components/ui/risk-badge";
@@ -11,12 +11,14 @@ export function FoodCard({
   href,
   action,
   risk,
+  imageSrc,
 }: {
   donation: Donation;
   href: string;
   action?: React.ReactNode;
   /** Risk agent result. Pass it from the page so the reason stays specific. */
   risk?: { level: RiskLevel; reason: string };
+  imageSrc?: string;
 }) {
   const days = daysUntil(donation.expiresAt);
   const expiryText = getExpiryLabel(donation.expiresAt);
@@ -30,6 +32,7 @@ export function FoodCard({
         <PhotoPlaceholder
           alt={`${donation.name} from ${donation.donor.organization ?? donation.donor.name}, ${donation.pickupLocation}`}
           label={donation.name}
+          src={imageSrc}
           aspect="card"
           framed={false}
           className="rounded-none"

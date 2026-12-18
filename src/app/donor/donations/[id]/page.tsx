@@ -34,7 +34,7 @@ import { Timeline } from "@/components/ui/timeline";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InfoRow } from "@/components/ui/table";
 import { currentDonor } from "@/data/mock";
-import { categorySlug, formatDate, formatDateTime, getExpiryLabel } from "@/lib/utils";
+import { categoryImageSrc, formatDate, formatDateTime, getExpiryLabel } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 export default function DonorDonationDetailPage() {
@@ -214,7 +214,7 @@ export default function DonorDonationDetailPage() {
           <SectionCard bodyClassName="p-0 md:p-0">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-lightgreen">
               <Image
-                src={`/images/food-${categorySlug(donation.category)}.svg`}
+                src={categoryImageSrc(donation.category)}
                 alt={`${donation.name} illustration`}
                 fill
                 className="object-cover"
@@ -232,7 +232,7 @@ export default function DonorDonationDetailPage() {
               <div className="flex gap-2 overflow-x-auto p-3">
                 {Array.from({ length: Math.min(donation.photos, 4) }).map((_, index) => (
                   <div key={index} className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-line">
-                    <Image src={`/images/food-${categorySlug(donation.category)}.svg`} alt={`${donation.name} photo ${index + 1}`} fill className="object-cover" sizes="80px" />
+                    <Image src={categoryImageSrc(donation.category)} alt={`${donation.name} photo ${index + 1}`} fill className="object-cover" sizes="80px" />
                   </div>
                 ))}
               </div>

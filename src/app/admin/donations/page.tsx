@@ -15,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Donation } from "@/types";
-import { categorySlug, formatDate, formatDateTime, isExpired, isValidDate } from "@/lib/utils";
+import { categoryImageSrc, formatDate, formatDateTime, isExpired, isValidDate } from "@/lib/utils";
 
 const PER_PAGE = 6;
 
@@ -235,7 +235,7 @@ export default function AdminDonationsPage() {
               <div key={donation.id} className="card p-4">
                 <div className="flex items-start gap-3">
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-lightgreen">
-                    <Image src={`/images/food-${categorySlug(donation.category)}.svg`} alt="" fill className="object-cover" sizes="56px" />
+                    <Image src={categoryImageSrc(donation.category)} alt="" fill className="object-cover" sizes="56px" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-label font-semibold text-ink">{donation.name}</p>
