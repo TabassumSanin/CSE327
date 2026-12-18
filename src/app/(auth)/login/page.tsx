@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
   ArrowRight,
   Building2,
   Eye,
@@ -15,9 +16,10 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { useApp } from "@/components/providers/app-provider";
+import { authErrorMessage, googleSignInUrl } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const roles = [
@@ -26,8 +28,33 @@ const roles = [
   { id: "admin", label: "Administrator", icon: ShieldCheck, email: "admin@smartfoodexchange.org" },
 ] as const;
 
-export default function LoginPage() {
+/** Google's "G" mark, as the sign-in button guidelines require. */
+function GoogleMark() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden focusable="false">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.45c-.28 1.5-1.125 2.775-2.395 3.63v3.02h3.875c2.265-2.085 3.56-5.16 3.56-8.865z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-3.02c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.29v3.105C3.265 21.31 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.285 14.275c-.24-.72-.38-1.49-.38-2.275s.14-1.555.38-2.275V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.995-3.105z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.775c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.265 2.69 1.29 6.62l3.995 3.105c.945-2.835 3.59-4.945 6.715-4.945z"
+      />
+    </svg>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const params = useSearchParams();
   const { notify, t } = useApp();
   const [role, setRole] = useState<(typeof roles)[number]["id"]>("donor");
   const [email, setEmail] = useState("nusrat@greenharvest.org");
@@ -36,6 +63,10 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // The backend's OAuth callback is a top-level navigation, so it cannot
+  // render an error itself. It redirects here with a coarse `?error=<slug>`.
+  const authError = authErrorMessage(params.get("error"));
 
   const selectRole = (next: (typeof roles)[number]) => {
     setRole(next.id);
@@ -120,7 +151,31 @@ export default function LoginPage() {
           <h2 className="text-h1 text-ink">{t("login")}</h2>
           <p className="mt-1 text-small text-muted">Choose a workspace and sign in to continue.</p>
 
-          <div className="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label="Account role">
+          {authError ? (
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-risk-review/30 bg-risk-review-bg p-3"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-risk-review" aria-hidden />
+              <p className="text-caption text-risk-review">{authError}</p>
+            </div>
+          ) : null}
+
+          {/* A real navigation, not a fetch: the backend answers with a 307 to
+              Google and the callback sets its cookie on a redirect. See
+              src/lib/auth.ts for why script cannot follow that chain. */}
+          <a href={googleSignInUrl()} className={cn(buttonStyles("outline", "md"), "mt-5 w-full")}>
+            <GoogleMark />
+            Continue with Google
+          </a>
+
+          <div className="my-5 flex items-center gap-3" aria-hidden>
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-caption text-muted">or use the demo form</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Account role">
             {roles.map((item) => {
               const Icon = item.icon;
               return (
@@ -228,5 +283,22 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  // `useSearchParams` needs a Suspense boundary or the route cannot be
+  // prerendered. Same shape as the register page.
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-md px-4 py-16">
+          <div className="h-8 w-40 animate-pulse rounded-lg bg-[#E8EEEA]" />
+          <div className="mt-6 h-96 animate-pulse rounded-2xl bg-[#E8EEEA]" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

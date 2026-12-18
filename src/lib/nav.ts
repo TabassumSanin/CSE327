@@ -15,6 +15,8 @@ import {
   UserCog,
   UtensilsCrossed,
   Apple,
+  Sparkles,
+  Megaphone,
 } from "lucide-react";
 
 export interface NavItem {
@@ -48,6 +50,8 @@ export const donorNav: NavItem[] = [
 export const recipientNav: NavItem[] = [
   { label: "Dashboard", labelBn: "ড্যাশবোর্ড", href: "/recipient/dashboard", icon: LayoutDashboard },
   { label: "Available Food", labelBn: "উপলব্ধ খাবার", href: "/recipient/available-food", icon: UtensilsCrossed },
+  { label: "Suggested Matches", labelBn: "প্রস্তাবিত মিল", href: "/recipient/matches", icon: Sparkles },
+  { label: "Post Demand", labelBn: "চাহিদা পোস্ট", href: "/recipient/demand", icon: Megaphone },
   { label: "Reservations", labelBn: "সংরক্ষণ", href: "/recipient/reservations", icon: CalendarCheck },
   { label: "Collections", labelBn: "সংগ্রহ", href: "/recipient/collections", icon: Package },
   { label: "History", labelBn: "ইতিহাস", href: "/recipient/history", icon: History },
@@ -66,9 +70,9 @@ export const mobileNav: Record<string, NavItem[]> = {
   recipient: [
     recipientNav[0],
     recipientNav[1],
-    recipientNav[2],
-    recipientNav[5],
-    recipientNav[6],
+    recipientNav[3],
+    recipientNav[4],
+    recipientNav[8],
   ],
   admin: [adminNav[0], adminNav[2], adminNav[3], adminNav[4], adminNav[7]],
 };

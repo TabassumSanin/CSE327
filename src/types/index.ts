@@ -29,6 +29,66 @@ export type FoodCategory =
   | "Refrigerated"
   | "Frozen";
 
+/**
+ * Approved urgency vocabulary (SRS E16): demand urgency only.
+ * Urgency is not a food-safety concept and never maps to a risk level.
+ */
+export type Urgency = "low" | "normal" | "high" | "urgent";
+
+export type DemandStatus = "open" | "fulfilled" | "closed" | "expired";
+
+export interface Demand {
+  id: string;
+  recipient: string;
+  category: FoodCategory;
+  quantity: number;
+  unit: string;
+  urgency: Urgency;
+  dietaryNeeds: string;
+  transport: "Van" | "Bike" | "On foot";
+  pickupAddress: string;
+  neededBy: string;
+  status: DemandStatus;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export type MatchStatus = "suggested" | "accepted" | "declined" | "expired";
+
+export interface Match {
+  id: string;
+  donationId: string;
+  foodName: string;
+  donorName: string;
+  demandId?: string;
+  score: number;
+  breakdown: { label: string; value: number }[];
+  distanceKm: number;
+  etaMinutes: number;
+  status: MatchStatus;
+  suggestedAt: string;
+  expiresAt: string;
+  note: string;
+}
+
+/**
+ * Food-risk vocabulary (SRS E15). The four levels and their provisional score
+ * bands are approved project policy (Stage 4B.1 D2): Low 0–33, Medium 34–66,
+ * High 67–84, Critical 85–100. AI & QA confirmation of the mapping remains
+ * pending (Appendix C, TBD-8).
+ */
+export type RiskLevelData = "low" | "medium" | "high" | "critical";
+
+export interface DonationAssessment {
+  source: "ai" | "rules";
+  score: number;
+  level: RiskLevelData;
+  confidence: string;
+  observations: string[];
+  storageTip: string;
+  assessedAt: string;
+}
+
 export interface DonorInfo {
   id: string;
   name: string;
@@ -62,6 +122,8 @@ export interface Donation {
   flags: string[];
   reviewNotes?: string;
   createdAt: string;
+  /** Perishability Agent result. Absent means the listing is not AI-checked. */
+  assessment?: DonationAssessment;
 }
 
 export interface ReservationEvent {
@@ -86,6 +148,8 @@ export interface Reservation {
   collectionDate?: string;
   collectionWindow: string;
   collectedQty?: number;
+  /** Actual collected weight in kg when known (U14). Never estimated. */
+  collectedWeightKg?: number;
   address: string;
   instructions: string;
   timeline: ReservationEvent[];

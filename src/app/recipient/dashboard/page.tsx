@@ -19,6 +19,7 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { FoodCard } from "@/components/ui/food-card";
 import { ProgressBar, DonutChart } from "@/components/ui/charts";
 import { currentRecipient } from "@/data/mock";
+import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 import { daysUntil, formatDate } from "@/lib/utils";
 
 export default function RecipientDashboardPage() {
@@ -30,6 +31,9 @@ export default function RecipientDashboardPage() {
   const active = mine.filter((item) => ["confirmed", "in-progress"].includes(item.status));
   const completed = mine.filter((item) => item.status === "completed");
   const received = completed.reduce((sum, item) => sum + (item.collectedQty ?? item.quantity), 0);
+  // Approved U4/U14/U19 impact rules (see src/lib/impact.ts): completed pickups
+  // only, known collected kilograms only, estimated meals = known kg / 0.4.
+  const impact = computeImpactStats(mine);
   const unread = notifications.filter((item) => item.audience === "recipient" && !item.read).length;
 
   const recommended = [...available]
@@ -76,10 +80,10 @@ export default function RecipientDashboardPage() {
       ) : null}
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Available Food" value={available.length} icon={UtensilsCrossed} hint={`${available.reduce((sum, item) => sum + item.availableQty, 0)} kg available`} />
+        <StatCard label="Available Food" value={available.length} icon={UtensilsCrossed} hint={`${available.reduce((sum, item) => sum + item.availableQty, 0)} units available`} />
         <StatCard label="Awaiting Confirmation" value={pending.length} icon={CalendarCheck} tone="amber" hint="Provisional holds" />
         <StatCard label="Active Reservations" value={active.length} icon={Package} tone="blue" hint="Confirmed or collecting" />
-        <StatCard label="Food Received" value={`${received} kg`} icon={PackageCheck} hint="Confirmed collected only" />
+        <StatCard label="Food Received" value={`${received} units`} icon={PackageCheck} hint="Confirmed collected only" />
       </div>
 
       <div className="mt-4">
@@ -143,13 +147,13 @@ export default function RecipientDashboardPage() {
 
         <SectionCard title="Food Received" description="Share of collected food by category">
           {categoryData.length ? (
-            <DonutChart data={categoryData} centerValue={`${received}`} centerLabel="kg received" />
+            <DonutChart data={categoryData} centerValue={`${received}`} centerLabel="units received" />
           ) : (
             <p className="text-small text-muted">Your category breakdown will appear after your first completed collection.</p>
           )}
           <div className="mt-4">
             <ProgressBar label="Monthly collection goal" value={received} max={50} color="#3B8062" />
-            <p className="mt-2 text-caption text-muted">{received} of 50 kg collected this month · {completed.length} completed collection{completed.length === 1 ? "" : "s"}</p>
+            <p className="mt-2 text-caption text-muted">{received} of 50 units collected this month · {completed.length} completed collection{completed.length === 1 ? "" : "s"}</p>
           </div>
         </SectionCard>
       </div>
@@ -176,7 +180,7 @@ export default function RecipientDashboardPage() {
           </div>
           <div className="mt-3 flex items-center gap-3 rounded-xl bg-page p-3">
             <Users className="h-4 w-4 text-secondary" />
-            <p className="text-caption text-muted">Serving approximately <strong className="text-ink">{Math.round(received * 3)}</strong> meals from confirmed collections.</p>
+            <p className="text-caption text-muted">Serving approximately <strong className="text-ink">{formatEstimatedMeals(impact.estimatedMeals)}</strong> meals from confirmed collections.</p>
           </div>
         </SectionCard>
 

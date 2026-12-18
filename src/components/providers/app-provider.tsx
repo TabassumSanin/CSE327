@@ -6,15 +6,20 @@ import {
   activities as seedActivities,
   currentDonor,
   currentRecipient,
+  demands as seedDemands,
   donations as seedDonations,
+  matches as seedMatches,
   notifications as seedNotifications,
   reservations as seedReservations,
   users as seedUsers,
 } from "@/data/mock";
+import { assessFreshness } from "@/lib/assessment";
 import type {
   ActivityItem,
   AppUser,
+  Demand,
   Donation,
+  Match,
   Notification,
   Reservation,
   ReservationStatus,
@@ -37,6 +42,17 @@ export interface DonationFormInput {
   photos?: number;
 }
 
+export interface DemandFormInput {
+  category: Donation["category"];
+  quantity: number;
+  unit: string;
+  urgency: Demand["urgency"];
+  dietaryNeeds: string;
+  transport: Demand["transport"];
+  pickupAddress: string;
+  neededBy: string;
+}
+
 interface Toast {
   id: number;
   message: string;
@@ -50,6 +66,8 @@ interface AppContextValue {
   t: (key: string) => string;
   donations: Donation[];
   reservations: Reservation[];
+  demands: Demand[];
+  matches: Match[];
   notifications: Notification[];
   users: AppUser[];
   activities: ActivityItem[];
@@ -61,6 +79,9 @@ interface AppContextValue {
   updateDonation: (id: string, patch: Partial<Donation>) => void;
   reserveFood: (donationId: string, quantity: number) => Reservation | null;
   updateReservation: (id: string, status: ReservationStatus, collectedQty?: number) => void;
+  createDemand: (input: DemandFormInput) => Demand | null;
+  closeDemand: (id: string) => void;
+  respondToMatch: (id: string, response: "accepted" | "declined") => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: (audience: Notification["audience"]) => void;
   updateUserStatus: (id: string, status: AppUser["status"]) => void;
@@ -77,6 +98,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
   const [donations, setDonations] = useState<Donation[]>(seedDonations);
   const [reservations, setReservations] = useState<Reservation[]>(seedReservations);
+  const [demands, setDemands] = useState<Demand[]>(seedDemands);
+  const [matches, setMatches] = useState<Match[]>(seedMatches);
   const [notifications, setNotifications] = useState<Notification[]>(seedNotifications);
   const [users, setUsers] = useState<AppUser[]>(seedUsers);
   const [activities, setActivities] = useState<ActivityItem[]>(seedActivities);
@@ -120,6 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const needsReview =
         input.allergens.length === 0 ||
         (["Refrigerated", "Frozen"].includes(input.category) && !input.temperature);
+      const assessment = assessFreshness(input, input.photos ?? 0);
       const donation: Donation = {
         id: `DON-${Math.floor(1100 + Math.random() * 800)}`,
         name: input.name,
@@ -145,6 +169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         flags: needsReview ? ["Automated verification flagged incomplete safety details"] : [],
         reviewNotes: needsReview ? "Queued for administrator review." : undefined,
         createdAt: new Date().toISOString(),
+        assessment,
       };
       setDonations((prev) => [donation, ...prev]);
       setNotifications((prev) => [
@@ -348,6 +373,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         })
       );
 
+      if (status === "completed") {
+        // SRS UC-06: a demand closes when fulfilled. In this demo the link is
+        // the active suggested/accepted match for the completed listing.
+        const linkedMatch = matches.find(
+          (item) =>
+            item.donationId === target.donationId &&
+            (item.status === "suggested" || item.status === "accepted") &&
+            item.demandId
+        );
+        if (linkedMatch?.demandId) {
+          setDemands((prev) =>
+            prev.map((demand) =>
+              demand.id === linkedMatch.demandId && demand.status === "open"
+                ? { ...demand, status: "fulfilled" }
+                : demand
+            )
+          );
+          notify(`${linkedMatch.demandId} closed — the matched claim was completed.`, "info");
+        }
+      }
+
       if (status === "confirmed") {
         setNotifications((prev) => [
           {
@@ -375,7 +421,79 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         kind: "reservation",
       });
     },
-    [notify, pushActivity, reservations]
+    [matches, notify, pushActivity, reservations]
+  );
+
+  const createDemand = useCallback(
+    (input: DemandFormInput) => {
+      // Approved SRS rules (UC-06): a recipient can have at most 3 open demands.
+      const openCount = demands.filter(
+        (item) => item.recipient === currentRecipient.organization && item.status === "open"
+      ).length;
+      if (openCount >= 3) {
+        notify("You already have 3 open demands. Close one before posting another.", "error");
+        return null;
+      }
+      // Approved SRS rule (UC-06): a demand closes automatically after 24 hours.
+      const createdAt = new Date();
+      const expiresAt = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000);
+      const demand: Demand = {
+        id: `DEM-${Math.floor(3100 + Math.random() * 800)}`,
+        recipient: currentRecipient.organization,
+        category: input.category,
+        quantity: input.quantity,
+        unit: input.unit,
+        urgency: input.urgency,
+        dietaryNeeds: input.dietaryNeeds,
+        transport: input.transport,
+        pickupAddress: input.pickupAddress,
+        neededBy: input.neededBy,
+        status: "open",
+        createdAt: createdAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+      };
+      setDemands((prev) => [demand, ...prev]);
+      setNotifications((prev) => [
+        {
+          id: `N-${Date.now()}`,
+          audience: "recipient",
+          type: "demand",
+          title: "Demand posted",
+          message: `Your demand for ${input.quantity} ${input.unit} of ${input.category} food is open and visible to the Matching Agent.`,
+          time: stamp(),
+          read: false,
+        },
+        ...prev,
+      ]);
+      pushActivity({
+        title: "Demand posted",
+        message: `${currentRecipient.organization} posted a demand for ${input.quantity} ${input.unit} of ${input.category} food.`,
+        kind: "user",
+      });
+      notify("Demand posted. It stays open for 24 hours.");
+      return demand;
+    },
+    [demands, notify, pushActivity]
+  );
+
+  const closeDemand = useCallback(
+    (id: string) => {
+      setDemands((prev) => prev.map((item) => (item.id === id ? { ...item, status: "closed" } : item)));
+      notify(`${id} closed.`, "info");
+    },
+    [notify]
+  );
+
+  const respondToMatch = useCallback(
+    (id: string, response: "accepted" | "declined") => {
+      setMatches((prev) => prev.map((item) => (item.id === id ? { ...item, status: response } : item)));
+      if (response === "accepted") {
+        notify("Suggestion accepted for review. Submit a claim from the listing to reserve food.", "info");
+      } else {
+        notify("Suggestion declined. It stays in your history and can be replaced.", "info");
+      }
+    },
+    [notify]
   );
 
   const markNotificationRead = useCallback((id: string) => {
@@ -422,6 +540,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       donations,
       reservations,
+      demands,
+      matches,
       notifications,
       users,
       activities,
@@ -433,6 +553,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateDonation,
       reserveFood,
       updateReservation,
+      createDemand,
+      closeDemand,
+      respondToMatch,
       markNotificationRead,
       markAllNotificationsRead,
       updateUserStatus,
@@ -445,6 +568,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       donations,
       reservations,
+      demands,
+      matches,
       notifications,
       users,
       activities,
@@ -456,6 +581,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateDonation,
       reserveFood,
       updateReservation,
+      createDemand,
+      closeDemand,
+      respondToMatch,
       markNotificationRead,
       markAllNotificationsRead,
       updateUserStatus,

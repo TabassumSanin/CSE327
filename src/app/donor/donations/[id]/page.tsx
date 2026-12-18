@@ -385,7 +385,7 @@ export default function DonorDonationDetailPage() {
                 <p className="text-caption text-muted">{donation.donor.phone}</p>
               </div>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-caption text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Verified donor account</p>
+            <p className="mt-3 flex items-center gap-1.5 text-caption text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Donor organisation verified</p>
           </SectionCard>
         </aside>
       </div>

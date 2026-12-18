@@ -6,7 +6,6 @@ import {
   CalendarDays,
   CheckCircle2,
   HeartHandshake,
-  History,
   PackageCheck,
   SearchX,
   Users,
@@ -23,6 +22,7 @@ import { DonutChart } from "@/components/ui/charts";
 import { TableWrap, Th, Td, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { currentDonor } from "@/data/mock";
+import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 import { formatDate } from "@/lib/utils";
 
 interface HistoryEntry {
@@ -87,9 +87,15 @@ export default function DonorHistoryPage() {
     })
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  const redistributed = myDonations.reduce((sum, item) => sum + item.collectedQty, 0);
   const recipients = new Set(myReservations.filter((item) => item.status === "completed").map((item) => item.recipientName));
-  const meals = Math.round(redistributed * 3);
+
+  // Impact statistics follow the approved U4/U14/U19 rules:
+  // completed claims only; every completed pickup counts; kilograms use known
+  // actual collected weight only (never litres or other units); estimated
+  // meals = known kg / 0.4. The real platform computes these through the
+  // impact-statistics database VIEW; this demo simulates the same rules.
+  const claimsOnMyListings = reservations.filter((item) => myDonationIds.has(item.donationId));
+  const impact = computeImpactStats(claimsOnMyListings);
 
   const outcomeData = [
     { name: "Completed", value: closedDonations.filter((item) => item.status === "completed").length, color: "#245C45" },
@@ -128,12 +134,21 @@ export default function DonorHistoryPage() {
         actions={<Button variant="outline" onClick={exportHistory}><ArrowDownToLine className="h-4 w-4" /> Export history</Button>}
       />
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Food Redistributed" value={`${redistributed} kg`} icon={PackageCheck} hint="Confirmed collected only" />
-        <StatCard label="Meals Provided" value={meals.toLocaleString()} icon={HeartHandshake} tone="blue" hint="Estimated at 3 meals per kg" />
-        <StatCard label="Recipients Served" value={recipients.size} icon={Users} tone="amber" />
-        <StatCard label="Closed Records" value={entries.length} icon={History} hint="Donations and reservations" />
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Completed Pickups" value={impact.completedPickups} icon={PackageCheck} hint="Every completed claim, weight known or not" />
+        <StatCard label="Food Rescued" value={impact.kgRescued === null ? "—" : `${impact.kgRescued} kg`} icon={HeartHandshake} tone="blue" hint="Known actual collected weight only" />
+        <StatCard label="Estimated Meals" value={formatEstimatedMeals(impact.estimatedMeals)} icon={Users} tone="amber" hint="Known kg ÷ 0.4 per meal — an estimate, not meals served" />
+        <StatCard label="Recipients Served" value={recipients.size} icon={HeartHandshake} />
       </div>
+
+      <p className="mt-2 flex items-start gap-2 text-caption text-muted">
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+        Impact statistics are derived from completed pickup records through the impact-statistics
+        database VIEW (U4/U19). This frontend demo simulates the same rules over mock data — it does
+        not claim a live VIEW integration. Unknown collected weight is never estimated
+        ({impact.pickupsWithUnknownWeight} of {impact.completedPickups} completed pickups have no
+        recorded weight).
+      </p>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1.6fr]">
         <SectionCard title="Donation Outcomes" description="How your closed donations ended">

@@ -241,7 +241,7 @@ export default function FoodReviewsPage() {
                 </p>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {[
-                    { label: "Expiry window", ok: donation.expiresAt > "2026-11-06" },
+                    { label: "Expiry window", ok: new Date(donation.expiresAt).getTime() > Date.now() },
                     { label: "Preparation date", ok: true },
                     { label: "Storage conditions provided", ok: Boolean(donation.storage) },
                     { label: "Temperature logged", ok: Boolean(donation.temperature) || !["Frozen", "Refrigerated"].includes(donation.category) },

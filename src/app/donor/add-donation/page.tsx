@@ -41,8 +41,8 @@ const initialForm = {
   description: "",
   quantity: "",
   unit: "kg",
-  preparedAt: "2026-11-06T08:00",
-  expiresAt: "2026-11-07T20:00",
+  preparedAt: "2026-12-18T08:00",
+  expiresAt: "2026-12-18T20:00",
   storage: "Hot holding above 60°C",
   temperature: "",
   pickupLocation: "",
@@ -123,7 +123,7 @@ export default function AddDonationPage() {
       photos: photos.length,
     });
     notify(`Donation ${donation.id} submitted${donation.status === "pending-review" ? " for review" : " and verified"}.`);
-    router.push(`/donor/donations/${donation.id}`);
+    router.push(`/donor/donations/${donation.id}/assessment`);
   };
 
   const completion = useMemo(() => {

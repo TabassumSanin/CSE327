@@ -172,7 +172,7 @@ export default function AdminReportsPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <StatCard label="Total Donations" value={filteredDonations.length} icon={HeartHandshake} />
-        <StatCard label="Food Redistributed" value={`${redistributed} kg`} icon={PackageCheck} hint="Confirmed collected only" />
+        <StatCard label="Food Redistributed" value={`${redistributed} units`} icon={PackageCheck} hint="Confirmed collected only" />
         <StatCard label="Successful Matches" value={completedReservations.length} icon={CheckCircle2} tone="blue" />
         <StatCard label="Active Donors" value={activeDonors} icon={Building2} tone="amber" />
         <StatCard label="Active Recipients" value={activeRecipients} icon={Users} />
@@ -269,7 +269,7 @@ export default function AdminReportsPage() {
             ["Donations in range", `${filteredDonations.length}`],
             ["Available now", `${filteredDonations.filter((item) => item.status === "available").length}`],
             ["Reservations completed", `${completedReservations.length}`],
-            ["Food redistributed", `${redistributed} kg`],
+            ["Food redistributed", `${redistributed} units`],
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl border border-line p-3">
               <p className="text-caption text-muted">{label}</p>

@@ -43,8 +43,8 @@ const steps: ProcessStep[] = [
     stage: "Matching",
     title: "AI matches eligible recipients",
     description:
-      "Approved donations are matched only with eligible recipients. Urgency is prioritised, followed by match score, and a provisional reservation is created.",
-    details: ["Eligibility filtering", "Urgency-first prioritisation", "Provisional reservation and notification"],
+      "Approved listings are suggested to eligible recipients by urgency and match score. A suggestion never reserves food — the recipient's submitted claim creates the provisional hold.",
+    details: ["Eligibility filtering", "Urgency-first prioritisation", "Claim creates the provisional hold"],
   },
   {
     icon: Truck,
@@ -61,7 +61,7 @@ const reservationStages: ReservationStage[] = [
     icon: Sparkles,
     status: "Provisional",
     title: "Provisional reservation",
-    description: "AI places a time-limited hold for a selected eligible recipient.",
+    description: "The recipient's submitted claim places a time-limited hold on the quantity.",
   },
   {
     icon: BellRing,
