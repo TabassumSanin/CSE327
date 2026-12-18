@@ -127,7 +127,7 @@ def _require_google_config() -> tuple[str, str, str]:
 
 
 def _frontend_url(path: str, error: str | None = None) -> str:
-    base = settings.frontend_origin.rstrip("/")
+    base = settings.frontend_origins[0]
     if error is None:
         return f"{base}{path}"
     return f"{base}{path}?error={error}"
