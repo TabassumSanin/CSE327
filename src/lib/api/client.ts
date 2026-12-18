@@ -53,8 +53,8 @@ export const API_ERROR_MESSAGES: Record<ApiErrorKind, string> = {
 
 /**
  * The backend's fixed `detail` texts that the UI explains, with the wording
- * shown. They come from `backend/app/claims/service.py` and
- * `backend/app/identity/context.py`. A text missing here is not shown.
+ * shown. They come from `backend/app/claims/service.py`,
+ * `backend/app/listings/service.py` and `backend/app/identity/context.py`. A text missing here is not shown.
  */
 const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   // backend/app/claims/service.py
@@ -70,6 +70,17 @@ const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   ["This reservation is not waiting for confirmation", "This reservation is not waiting for confirmation."],
   ["The pickup window has ended", "The pickup window has ended."],
   ["This reservation is no longer active", "This reservation is no longer active."],
+  // backend/app/listings/service.py
+  ["Some listing details are not valid", "Some details are not valid. Check the form and try again."],
+  ["A temperature is required for refrigerated or frozen food", "Enter the temperature for refrigerated or frozen food."],
+  ["The preparation time cannot be in the future", "The preparation time cannot be in the future."],
+  ["The safe time has already passed", "The safe time has already passed."],
+  ["The safe time is longer than allowed for this food and storage", "The safe time is longer than allowed for this food and storage."],
+  ["The pickup window must end in the future and before the safe time", "The pickup window must end in the future and before the safe time."],
+  ["This listing is not waiting for review", "This listing is no longer waiting for review."],
+  ["This listing is past its safe time or pickup window", "This food is past its safe time or pickup window, so it cannot be approved."],
+  ["This listing is missing required details", "This listing is missing required details, so it cannot be approved."],
+  ["A rejection reason is required", "Enter a reason for rejecting."],
   // backend/app/identity/context.py
   ["Not an active member of this organisation", "You are not an active member of this organisation."],
   ["Account is not active", "Your account is not active. Please contact an administrator."],

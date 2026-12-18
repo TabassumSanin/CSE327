@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { HeartHandshake, PackageCheck, Plus, SearchX, Sparkles } from "lucide-react";
+import { LiveDonations } from "@/components/donor/live-donations";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -28,7 +30,14 @@ const statusOptions = [
 
 const PAGE_SIZE = 6;
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function DonorDonationsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoDonations />;
+  return <LiveDonations />;
+}
+
+function DemoDonations() {
   const { donations } = useApp();
   const [status, setStatus] = useState("all");
   const [category, setCategory] = useState("all");

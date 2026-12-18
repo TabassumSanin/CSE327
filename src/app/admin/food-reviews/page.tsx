@@ -19,7 +19,9 @@ import {
   Thermometer,
   User,
 } from "lucide-react";
+import { LiveFoodReviews } from "@/components/admin/live-food-reviews";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -77,7 +79,14 @@ function getReviewBlockedReason(donation: Donation) {
   return "No review actions available";
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function FoodReviewsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoFoodReviews />;
+  return <LiveFoodReviews />;
+}
+
+function DemoFoodReviews() {
   const { donations, updateDonationStatus, updateDonation, notify } = useApp();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");

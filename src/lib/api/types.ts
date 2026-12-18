@@ -48,6 +48,8 @@ export interface ListingSummary {
   review_status: string;
   organisation_id: string | null;
   is_own: boolean;
+  /** Only filled for the caller's own rejected listing. */
+  rejection_reason?: string | null;
 }
 
 export interface ClaimSummary {
@@ -64,4 +66,26 @@ export interface ClaimSummary {
   quantity_unit: string | null;
   /** The organisation's name when the claim was made. */
   recipient_organisation_name: string | null;
+}
+
+/** A listing waiting for review, for administrators only. */
+export interface PendingListing {
+  id: string;
+  title: string | null;
+  description: string | null;
+  category: string | null;
+  quantity_total: number | null;
+  quantity_unit: string | null;
+  storage_condition: string | null;
+  temperature_c: number | null;
+  allergens: string[];
+  prepared_at: string | null;
+  rule_safe_until: string | null;
+  safe_until: string | null;
+  pickup_start: string | null;
+  pickup_end: string | null;
+  pickup_address: string | null;
+  submitted_at: string;
+  donor_name: string;
+  organisation_name: string | null;
 }

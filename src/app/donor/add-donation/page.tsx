@@ -16,7 +16,9 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { LiveAddDonation } from "@/components/donor/live-add-donation";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -50,7 +52,14 @@ const initialForm = {
   transportation: "Donor can deliver within 5 km",
 };
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AddDonationPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAddDonation />;
+  return <LiveAddDonation />;
+}
+
+function DemoAddDonation() {
   const { addDonation, notify } = useApp();
   const router = useRouter();
   const [form, setForm] = useState(initialForm);

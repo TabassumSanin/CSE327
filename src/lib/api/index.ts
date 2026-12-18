@@ -12,4 +12,4 @@ export const api = createApiClient({
 });
 
 export { ApiError, API_ERROR_MESSAGES, type ApiErrorKind } from "./client";
-export type { AppRole, ClaimSummary, ListingSummary, MeResponse } from "./types";
+export type { AppRole, ClaimSummary, ListingSummary, MeResponse, PendingListing } from "./types";
