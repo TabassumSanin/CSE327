@@ -59,6 +59,8 @@ FUNCTIONS = [
     "app_private.issue_pickup_code(uuid,text)",
     "app_private.complete_claim(uuid,text)",
     "app_private.create_own_profile(text)",
+    "app_private.admin_overview()",
+    "app_private.admin_claims()",
 ]
 
 MISMATCHES = text(
