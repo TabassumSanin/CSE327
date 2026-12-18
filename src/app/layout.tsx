@@ -25,7 +25,7 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "Smart Food Exchange | Surplus food, matched in Dhaka",
+  title: "Smart Food Waste Exchange Platform",
   description:
     "A food redistribution platform for Dhaka. Donors list surplus food, automated checks flag safety risks, and eligible recipients are matched to nearby pickups.",
 };

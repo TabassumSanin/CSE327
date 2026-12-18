@@ -19,7 +19,7 @@ import {
   type ReservationStage,
 } from "@/components/how-it-works/reservation-stepper";
 
-export const metadata = { title: "How It Works | Smart Food Exchange" };
+export const metadata = { title: "Smart Food Waste Exchange Platform" };
 
 const steps: ProcessStep[] = [
   {
