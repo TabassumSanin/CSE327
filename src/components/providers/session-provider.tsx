@@ -25,6 +25,7 @@ export type SessionState =
   | { status: "loading" }
   | { status: "unconfigured" }
   | { status: "signed-out" }
+  | { status: "needs-profile"; next?: string }
   | { status: "signed-in"; user: SignedInUser }
   | { status: "error"; message: string };
 
@@ -41,6 +42,7 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 const PROFILE_FORBIDDEN =
   "Your account is not set up or not active yet. Please contact an administrator.";
+const PROFILE_NOT_SET_UP = "Your account is not set up yet. Please contact an administrator.";
 const UNKNOWN_ROLE = "Your account has a role this app does not recognise. Please contact an administrator.";
 const WRONG_CREDENTIALS = "Email or password is incorrect.";
 const SIGN_IN_UNREACHABLE = "The sign-in service could not be reached. Check your connection and try again.";
@@ -75,6 +77,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       if (error instanceof ApiError && error.kind === "forbidden") {
+        const next =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("next") ?? undefined
+            : undefined;
+        if (error.message === PROFILE_NOT_SET_UP) {
+          setState({ status: "needs-profile", next });
+          return;
+        }
         setState({ status: "error", message: PROFILE_FORBIDDEN });
         return;
       }

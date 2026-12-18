@@ -40,9 +40,9 @@ export function getSupabase(): SupabaseClient | null {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      // Only email and password sign-in exists so far; no tokens are ever
-      // expected in the URL, so the library should not look for any.
+      // The OAuth callback page exchanges the code explicitly; no automatic URL detection.
       detectSessionInUrl: false,
+      flowType: "pkce",
     },
   });
   return browserClient;
