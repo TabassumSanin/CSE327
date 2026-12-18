@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 **Decision authority:** Project Lead (Nasib)
 **Status:** Approved — Decision A approved by Project Lead, 13 December 2026
-**Revision:** 5.14 — Revision 5.14 (18 December 2026) records claims session 1: the first write path (reserve, confirm, cancel and expiry of claims) through `SECURITY DEFINER` functions in `app_private`, one new policy (P13) and a logged one-time repair of three seed counters, verified end to end against the test project (§9.9; changes listed at §2.21). Revision 5.13 (18 December 2026) records frontend session 1: Supabase email sign-in in the Next.js app and the first screen reading live listings through `/api/v1`, verified end to end against the test project (§9.8; changes listed at §2.20). Revision 5.12 (18 December 2026) records A7 session 1: Supabase JWT verification and the first RLS-backed read endpoints, verified end to end against the test project (§9.7; changes listed at §2.19). Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
+**Revision:** 5.15 — Revision 5.15 (18 December 2026) records frontend claims session 1: the live listing page with a reserve form and the live "My Reservations" page, with read-only response fields added to `/api/v1`, verified signed in against the test project (§9.10; changes listed at §2.22). Revision 5.14 (18 December 2026) records claims session 1: the first write path (reserve, confirm, cancel and expiry of claims) through `SECURITY DEFINER` functions in `app_private`, one new policy (P13) and a logged one-time repair of three seed counters, verified end to end against the test project (§9.9; changes listed at §2.21). Revision 5.13 (18 December 2026) records frontend session 1: Supabase email sign-in in the Next.js app and the first screen reading live listings through `/api/v1`, verified end to end against the test project (§9.8; changes listed at §2.20). Revision 5.12 (18 December 2026) records A7 session 1: Supabase JWT verification and the first RLS-backed read endpoints, verified end to end against the test project (§9.7; changes listed at §2.19). Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
 **Review status:** Two §9.2 stop conditions are met. **Project Lead review is required** before any implementation step is considered (§2.8.4 item 5). No approval, status or date of A-Q1–A-Q5, B-Q1 or B-Q2 is changed.
 
 > **This document records security configuration decisions only. It is not
@@ -100,6 +100,12 @@
 > three seed counters repaired with audit rows, six stale claims expired, one test
 > membership and one cancelled test claim. The established fingerprint is unchanged.
 > A5, A6 and A7 remain OPEN.
+
+> **Revision 5.15 (18 December 2026).** **Frontend claims session 1 is complete** (§9.10). A
+> signed-in recipient can open a live listing, reserve, confirm and cancel in the web app.
+> The backend gained read-only response fields that use the existing RLS policies. No
+> database object, role, grant or policy changed. Data: three test claims, none active. A5,
+> A6 and A7 remain OPEN.
 
 ---
 
@@ -951,6 +957,19 @@ verified (§9.9).
 |---|---|
 | Header | Revision line updated; notice added after the Revision 5.13 header notice |
 | §9.9 | **New:** claims session 1 record, including CL1-D2 |
+
+### 2.22 Revision 5.15 — frontend claims session 1 (18 December 2026)
+
+Frontend claims session 1 (`docs/architecture/FE_CLAIMS_SESSION_1_IMPLEMENTATION_PLAN.md`,
+Revision 1) was authorized by the Project Lead ("Authorize as written") and verified (§9.10).
+- **Evidence:** retained in
+  `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_CLAIMS_SESSION1.md`.
+- **Unchanged:** every earlier decision, and the A5 / A6 / A7 and Stage 4B.1 statuses.
+
+| Location | Change |
+|---|---|
+| Header | Revision line updated; notice added after the Revision 5.14 header notice |
+| §9.10 | **New:** frontend claims session 1 record |
 
 ---
 
@@ -3340,3 +3359,27 @@ endpoints, registration and every other screen are not connected yet.
 claims remain unavailable (D7 deferral). The mock seed file still contains the stale claims
 and counter mismatches (A-3). Collection, pickup codes, completion, notifications and the
 claims screens in the frontend are not built yet.
+
+### 9.10 Implementation record — frontend claims session 1 (Revision 5.15)
+
+**Status: IMPLEMENTED AND VERIFIED against the test project only.**
+
+| Item | Value |
+|---|---|
+| Authorization | Project Lead, 18 December 2026: "Authorize as written" (plan Revision 1, D1–D12 as recommended). Scoped Phase 3. GO A, B, C and E given in chat. |
+| Code | `672baa3` (read fields in `/me`, listings and claims), `f286957` (API client `post` and error mapping, reserve form, live "My Reservations") |
+| Database objects | **None changed.** The new fields are read through the existing RLS policies. |
+| Data | Three test claims by `a7.recipient` (two cancelled, one expired) with 7 audit rows; 0 active afterwards |
+| Evidence | `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_CLAIMS_SESSION1.md` |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| Local | Backend on PostgreSQL 17: 535 pass plus one known failure. Frontend: 52 tests, type check and build pass; demo mode unchanged. |
+| Signed in, test project | Reserve, double-booking refusal, confirm, cancel, hold expiry, role guard and stopped-backend message as expected (E1–E9) |
+| Reconciliation | Established fingerprint `914 … 0b062c8d…` **unchanged**; 13 policies; `activity_logs` 18 → 25; claims 13 → 16; 0 active; 0 mismatches |
+
+**Unchanged:** A5, A6 and A7 remain **OPEN**. Stage 4B.1 remains NOT CLOSED. Pickup details,
+collection, pickup codes, completion, notifications, registration and live donor and admin
+screens are not built yet.

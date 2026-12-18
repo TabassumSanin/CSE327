@@ -14,6 +14,17 @@ until the Project Lead explicitly authorizes it (§10).
 > recommended, within the scope and exclusions of §10. The status line above is kept as
 > originally written.
 
+> **Completion notice (added 18 December 2026).** Phases A to E are complete: GO A, B, C and E.
+> - **Code:** `672baa3` (backend read fields) and `f286957` (frontend).
+> - **Database:** no migration, grant, policy or function changed; the established
+>   fingerprint is unchanged (`914 … 0b062c8d…`).
+> - **Signed-in checks:** E1–E10 pass. Three test claims remain as history; 0 active claims
+>   and 0 mismatches.
+> - **Deviation:** the first E1–E7 and E9 results were withdrawn (donor account in use) and
+>   the checks rerun as the recipient.
+> - **Evidence:** `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_CLAIMS_SESSION1.md`.
+> - **Record:** TEST-ENV-03 Revision 5.15, §9.10.
+
 **Builds on, without replacing:**
 - `FE_SESSION_1_IMPLEMENTATION_PLAN.md`:
   - Supabase sign-in, the role taken from `/api/v1/me`, and the role guard;
