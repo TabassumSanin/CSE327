@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
     session_ttl_seconds: int = 7 * 24 * 60 * 60
 
+    # Supabase Auth JWT verification (AUTH-01, A7). Not secrets. Without
+    # SUPABASE_URL every /api/v1 endpoint answers 503; /health still works.
+    # Example: https://<project-ref>.supabase.co (no trailing path).
+    supabase_url: str | None = None
+    jwt_leeway_seconds: int = 30
+    jwks_cache_seconds: int = 300
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
@@ -37,6 +44,7 @@ class Settings(BaseSettings):
         "google_client_id",
         "google_client_secret",
         "session_secret",
+        "supabase_url",
         mode="before",
     )
     @classmethod

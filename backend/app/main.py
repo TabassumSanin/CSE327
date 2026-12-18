@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.routes import router as api_v1_router
 from app.auth.router import router as auth_router
 from app.config import settings
 
@@ -21,6 +22,10 @@ app.add_middleware(
 # return 503 until GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and SESSION_SECRET
 # are all present. Nothing here has been run against Google.
 app.include_router(auth_router)
+
+# Supabase Auth JWT + RLS read endpoints (AUTH-01, A7 session 1). Answers 503
+# until SUPABASE_URL and DATABASE_URL are configured.
+app.include_router(api_v1_router)
 
 
 @app.get("/health")

@@ -84,6 +84,48 @@ scripts/db_setup.sh --migrate --seed      # both, in that order
 
 It refuses to seed while migrations are pending, refuses to seed when `APP_ENV=production`, aborts on a checksum mismatch against a file it has already applied, and never drops, truncates, or resets anything. It does not create roles, grants, or row-level security policies, and it does not change any Supabase project setting.
 
+## Supabase Auth API (`/api/v1`)
+
+This is the approved identity path (AUTH-01). It sits alongside the older
+custom Google sign-in below, which was never approved and is left untouched.
+
+Endpoints, all read-only:
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/me` | The caller's profile and own memberships |
+| `GET /api/v1/listings` | Listings the caller may see |
+| `GET /api/v1/claims` | Claims the caller may see |
+
+Send the Supabase access token as `Authorization: Bearer <token>`. You can also
+send `X-Organisation-Id: <uuid>` to act within an organisation; you get 403
+unless you are an active member.
+
+How a request works (`app/identity/`):
+1. The token is verified locally against the project's public JWKS: ES256 or
+   RS256 only, plus `iss`, `aud = authenticated`, time claims with 30 s leeway,
+   `sub` as a UUID and `role = authenticated`. Nothing touches the database
+   before this succeeds.
+2. One explicit transaction is opened as `app_backend`.
+3. `set_config('app.user_id', <sub>, true)` sets the caller, using a bound
+   parameter and transaction-local scope.
+4. The caller's own profile is loaded. A missing profile gets 403, and so does
+   an account that isn't active.
+5. If `X-Organisation-Id` was sent, active membership is checked first, then
+   `app.org_id` is set.
+
+Row-level security decides which rows come back; the routes add no ownership
+filters of their own. Pickup addresses, exact locations and pickup codes are
+never returned.
+
+Configuration: `SUPABASE_URL`, plus `DATABASE_URL` using `app_backend`. See
+`.env.example`.
+
+PostgreSQL integration tests (`tests/pg/`) are skipped unless both
+`TEST_DATABASE_URL` (as `app_backend`) and `TEST_OWNER_DATABASE_URL` (as the
+owner) point at a **throwaway** database built from the repository
+migrations and seed.
+
 ## Google sign-in
 
 The sign-in path is a custom OAuth 2.0 authorization-code client with PKCE, not Supabase Auth.
