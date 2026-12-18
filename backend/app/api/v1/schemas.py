@@ -20,6 +20,9 @@ class MembershipOut(BaseModel):
     organisation_id: uuid.UUID
     member_role: str
     status: str
+    # Read through RLS: NULL / false when the organisation row is hidden.
+    organisation_name: str | None = None
+    organisation_verified: bool = False
 
 
 class MeOut(BaseModel):
@@ -33,6 +36,7 @@ class MeOut(BaseModel):
 class ListingOut(BaseModel):
     id: uuid.UUID
     title: str | None
+    description: str | None = None
     category: str | None
     quantity_total: float | None
     quantity_unit: str | None
@@ -56,6 +60,11 @@ class ClaimOut(BaseModel):
     expires_at: datetime
     collected_at: datetime | None
     side: Literal["recipient", "donor", "organisation"]
+    # NULL when the listing is no longer visible to the caller (RLS).
+    listing_title: str | None = None
+    quantity_unit: str | None = None
+    # U13 snapshot taken when the claim was created.
+    recipient_organisation_name: str | None = None
 
 
 class ClaimCreateIn(BaseModel):

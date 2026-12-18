@@ -533,3 +533,82 @@ def test_cancel_and_expiry_race_releases_once(client, key, owner_engine, attempt
         c=claim["id"],
     )
     assert releases == 1
+
+
+# ----------------------------------------- FE claims session 1 projections (D2-D4)
+ROKEYA = "ab2d9063-4443-581a-83b8-f10987a829a3"  # pending member, org under review
+ASSORTED_BREAD = "37bc3299-6589-552d-9b15-c025c85b1d89"  # Imran's completed claim
+FROZEN_CHICKEN = "043fe7cd-a4c2-5394-a759-c859329cbc48"  # Imran's cancelled claim
+
+
+def test_me_names_a_verified_active_organisation(client, key):
+    body = client.get("/api/v1/me", headers=as_user(key, IMRAN)).json()
+    assert body["memberships"] == [
+        {
+            "organisation_id": HOPE,
+            "member_role": "owner",
+            "status": "active",
+            "organisation_name": "Hope Community Kitchen",
+            "organisation_verified": True,
+        }
+    ]
+
+
+def test_me_hidden_organisation_is_unnamed_and_unverified(client, key):
+    (membership,) = client.get("/api/v1/me", headers=as_user(key, ROKEYA)).json()[
+        "memberships"
+    ]
+    assert membership["status"] == "pending"
+    assert membership["organisation_name"] is None  # neither P3 nor P4 applies
+    assert membership["organisation_verified"] is False
+
+
+def test_me_deactivated_organisation_is_not_verified(client, key, owner_engine):
+    params = {"o": HOPE, "admin": "4adbaa2f-5a69-59b1-858a-f48692c8d246"}
+    with owner_engine.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE organisations SET deactivated_at = now(),"
+                " deactivated_by_user_id = CAST(:admin AS uuid)"
+                " WHERE id = CAST(:o AS uuid)"
+            ),
+            params,
+        )
+    try:
+        (membership,) = client.get("/api/v1/me", headers=as_user(key, IMRAN)).json()[
+            "memberships"
+        ]
+        assert membership["organisation_verified"] is False
+    finally:
+        with owner_engine.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE organisations SET deactivated_at = NULL,"
+                    " deactivated_by_user_id = NULL WHERE id = CAST(:o AS uuid)"
+                ),
+                params,
+            )
+
+
+def test_listing_detail_carries_description(client, key, owner_engine):
+    expected = scalar(
+        owner_engine,
+        "SELECT description FROM listings WHERE id = CAST(:l AS uuid)",
+        l=MILK,
+    )
+    body = client.get(f"/api/v1/listings/{MILK}", headers=as_user(key, IMRAN)).json()
+    assert body["description"] == expected
+
+
+def test_claim_titles_follow_listing_visibility(client, key):
+    created = create(client, key).json()
+    assert created["listing_title"] == "Milk Powder Cartons"
+    assert created["quantity_unit"] == "kg"
+    assert created["recipient_organisation_name"] == "Bright Futures School"
+
+    mine = client.get("/api/v1/claims", headers=as_user(key, IMRAN)).json()
+    titles = {c["listing_id"]: c["listing_title"] for c in mine}
+    # History on listings Imran can no longer see: no title, no error.
+    assert titles[ASSORTED_BREAD] is None
+    assert titles[FROZEN_CHICKEN] is None
+    assert not {"recipient_user_id", "pickup_code_hash"} & set(mine[0])

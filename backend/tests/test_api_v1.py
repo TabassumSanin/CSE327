@@ -109,7 +109,13 @@ def test_me_returns_profile_and_memberships():
     client = client_with(
         rows={
             "memberships": [
-                {"organisation_id": org, "member_role": "owner", "status": "active"}
+                {
+                    "organisation_id": org,
+                    "member_role": "owner",
+                    "status": "active",
+                    "organisation_name": "Hope Community Kitchen",
+                    "organisation_verified": True,
+                }
             ],
             "listings": [],
             "claims": [],
@@ -118,8 +124,52 @@ def test_me_returns_profile_and_memberships():
     body = client.get("/api/v1/me").json()
     assert body["id"] == str(USER) and body["role"] == "donor"
     assert body["memberships"] == [
-        {"organisation_id": str(org), "member_role": "owner", "status": "active"}
+        {
+            "organisation_id": str(org),
+            "member_role": "owner",
+            "status": "active",
+            "organisation_name": "Hope Community Kitchen",
+            "organisation_verified": True,
+        }
     ]
+
+
+def test_membership_with_hidden_organisation_is_unnamed_and_unverified():
+    """FE claims D2: a hidden organisation row gives NULL / false, never an error."""
+    org = uuid.uuid4()
+    body = (
+        client_with(
+            rows={
+                "memberships": [
+                    {
+                        "organisation_id": org,
+                        "member_role": "staff",
+                        "status": "pending",
+                        "organisation_name": None,
+                        "organisation_verified": False,
+                    }
+                ],
+                "listings": [],
+                "claims": [],
+            }
+        )
+        .get("/api/v1/me")
+        .json()
+    )
+    assert body["memberships"][0]["organisation_name"] is None
+    assert body["memberships"][0]["organisation_verified"] is False
+
+
+def test_projection_additions_are_in_the_sql():
+    """FE claims D2-D4: the new fields are selected, still without a WHERE clause."""
+    memberships = str(routes._MY_MEMBERSHIPS)
+    assert "LEFT JOIN public.organisations" in memberships
+    assert "organisation_verified" in memberships
+    assert "description" in str(routes._LISTINGS)
+    assert "description" in str(routes._LISTING_ONE)
+    for sql in (str(routes._CLAIMS), str(routes._CLAIM_ONE)):
+        assert "LEFT JOIN public.listings" in sql
+        assert "listing_title" in sql and "recipient_organisation_name" in sql
 
 
 def test_listings_projection_drops_sensitive_columns_even_if_selected():

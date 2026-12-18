@@ -37,22 +37,31 @@ any_signed_in_role = require_role("donor", "recipient", "admin")
 # Only recipients reserve food (D3); the functions re-check this.
 recipient_only = require_role("recipient")
 
+# The organisation row is read through RLS (P3 verified, P4 own active
+# membership). If it is hidden, the name is NULL and verified is false.
 _MY_MEMBERSHIPS = text(
-    "SELECT organisation_id, member_role::text AS member_role, status::text AS status"
-    " FROM public.organisation_members ORDER BY organisation_id"
+    "SELECT m.organisation_id, m.member_role::text AS member_role,"
+    " m.status::text AS status, o.name AS organisation_name,"
+    " COALESCE(o.verification_status = 'verified' AND o.deactivated_at IS NULL,"
+    " false) AS organisation_verified"
+    " FROM public.organisation_members m"
+    " LEFT JOIN public.organisations o ON o.id = m.organisation_id"
+    " ORDER BY m.organisation_id"
 )
 
 _LISTINGS = text(
-    "SELECT id, title, category, quantity_total, quantity_unit, available_quantity,"
-    " allergens, safe_until, pickup_start, pickup_end, status::text AS status,"
+    "SELECT id, title, description, category, quantity_total, quantity_unit,"
+    " available_quantity, allergens, safe_until, pickup_start, pickup_end,"
+    " status::text AS status,"
     " review_status::text AS review_status, organisation_id,"
     " (donor_user_id = :user_id) AS is_own"
     " FROM public.listings ORDER BY created_at DESC, id"
 )
 # The id filter only picks the row; RLS still decides whether it is visible.
 _LISTING_ONE = text(
-    "SELECT id, title, category, quantity_total, quantity_unit, available_quantity,"
-    " allergens, safe_until, pickup_start, pickup_end, status::text AS status,"
+    "SELECT id, title, description, category, quantity_total, quantity_unit,"
+    " available_quantity, allergens, safe_until, pickup_start, pickup_end,"
+    " status::text AS status,"
     " review_status::text AS review_status, organisation_id,"
     " (donor_user_id = :user_id) AS is_own"
     " FROM public.listings WHERE id = CAST(:listing_id AS uuid)"
@@ -61,20 +70,28 @@ _LISTING_ONE = text(
 _CLAIMS = text(
     "SELECT c.id, c.listing_id, c.status::text AS status, c.quantity_reserved,"
     " c.reserved_at, c.expires_at, c.collected_at,"
+    " lt.title AS listing_title, lt.quantity_unit,"
+    " c.recipient_organisation_name,"
     " CASE WHEN c.recipient_user_id = :user_id THEN 'recipient'"
     "      WHEN EXISTS (SELECT 1 FROM public.listings l"
     "                   WHERE l.id = c.listing_id AND l.donor_user_id = :user_id)"
     "      THEN 'donor' ELSE 'organisation' END AS side"
-    " FROM public.claims c ORDER BY c.reserved_at DESC, c.id"
+    " FROM public.claims c"
+    " LEFT JOIN public.listings lt ON lt.id = c.listing_id"
+    " ORDER BY c.reserved_at DESC, c.id"
 )
 _CLAIM_ONE = text(
     "SELECT c.id, c.listing_id, c.status::text AS status, c.quantity_reserved,"
     " c.reserved_at, c.expires_at, c.collected_at,"
+    " lt.title AS listing_title, lt.quantity_unit,"
+    " c.recipient_organisation_name,"
     " CASE WHEN c.recipient_user_id = :user_id THEN 'recipient'"
     "      WHEN EXISTS (SELECT 1 FROM public.listings l"
     "                   WHERE l.id = c.listing_id AND l.donor_user_id = :user_id)"
     "      THEN 'donor' ELSE 'organisation' END AS side"
-    " FROM public.claims c WHERE c.id = CAST(:claim_id AS uuid)"
+    " FROM public.claims c"
+    " LEFT JOIN public.listings lt ON lt.id = c.listing_id"
+    " WHERE c.id = CAST(:claim_id AS uuid)"
 )
 
 
