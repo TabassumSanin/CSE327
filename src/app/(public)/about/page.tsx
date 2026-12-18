@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 
-export const metadata = { title: "About | Smart Food Exchange" };
+export const metadata = { title: "Smart Food Waste Exchange Platform" };
 
 export default function AboutPage() {
   return (

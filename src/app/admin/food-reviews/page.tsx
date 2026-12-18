@@ -32,7 +32,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Modal, ConfirmDialog } from "@/components/ui/modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Donation } from "@/types";
-import { categorySlug, formatDateTime, isExpired } from "@/lib/utils";
+import { categoryImageSrc, formatDateTime, isExpired } from "@/lib/utils";
 
 type Decision = { donation: Donation; action: "approve" | "reject" } | null;
 
@@ -310,7 +310,7 @@ function DemoFoodReviews() {
               <div className="grid gap-4 p-4 sm:grid-cols-[140px_1fr]">
                 <div>
                   <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-lightgreen">
-                    <Image src={`/images/food-${categorySlug(donation.category)}.svg`} alt="" fill className="object-cover" sizes="140px" />
+                    <Image src={categoryImageSrc(donation.category)} alt="" fill className="object-cover" sizes="140px" />
                     <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-ink">
                       {donation.photos} photos
                     </span>
@@ -483,7 +483,7 @@ function DemoFoodReviews() {
             <div className="grid grid-cols-3 gap-2">
               {[0, 1, 2].map((index) => (
                 <div key={index} className="relative aspect-square overflow-hidden rounded-xl bg-lightgreen">
-                  <Image src={`/images/food-${categorySlug(detail.category)}.svg`} alt={`${detail.name} photo ${index + 1}`} fill className="object-cover" sizes="200px" />
+                  <Image src={categoryImageSrc(detail.category)} alt={`${detail.name} photo ${index + 1}`} fill className="object-cover" sizes="200px" />
                 </div>
               ))}
             </div>

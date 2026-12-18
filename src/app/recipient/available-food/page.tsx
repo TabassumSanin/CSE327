@@ -42,7 +42,7 @@ import {
   sortListings,
   type ListingSort,
 } from "@/lib/api/listings";
-import { daysUntil, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
+import { categoryImageSrc, daysUntil, formatDateTime, getExpiryLabel, isExpired } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const PAGE_SIZE = 6;
@@ -265,7 +265,15 @@ function LiveListingCard({ listing, now }: { listing: ListingSummary; now: numbe
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card">
       <div className="relative">
-        <PhotoPlaceholder alt={title} label={title} aspect="card" framed={false} className="rounded-none" sizes="(max-width: 768px) 100vw, 33vw" />
+        <PhotoPlaceholder
+          alt={title}
+          label={title}
+          src={categoryImageSrc(categoryLabel(listing.category))}
+          aspect="card"
+          framed={false}
+          className="rounded-none"
+          sizes="(max-width: 768px) 100vw, 33vw"
+        />
         <span className="absolute left-3 top-3 rounded-lg border border-line bg-white/95 px-2.5 py-1 text-caption font-medium text-ink">
           {categoryLabel(listing.category)}
         </span>
@@ -451,6 +459,7 @@ function DemoAvailableFood() {
                 key={donation.id}
                 donation={donation}
                 href={`/recipient/food/${donation.id}`}
+                imageSrc={categoryImageSrc(donation.category)}
                 action={<Button size="sm" variant="soft" onClick={() => openReserve(donation)}>Reserve</Button>}
               />
             ))}
