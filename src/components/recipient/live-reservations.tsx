@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck, Clock, Package, PackageCheck, Radio, SearchX, Truck } from "lucide-react";
 import { ApiErrorNotice } from "@/components/recipient/api-error-notice";
+import { PickupPanel } from "@/components/recipient/pickup-panel";
 import { useApp } from "@/components/providers/app-provider";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -266,6 +267,8 @@ function ReservationCard({
       </dl>
       {claim.status === "provisional" ? <HoldCountdown claim={claim} onEnded={onHoldEnded} /> : null}
       {deadline ? <p className="mt-2 text-caption text-muted">{deadline}</p> : null}
+      {claim.status === "reserved" ? <PickupPanel claim={claim} /> : null}
+      {claim.collected_at ? <p className="mt-2 text-caption text-muted">Collected {formatDateTime(claim.collected_at)}</p> : null}
       {tab === "pending" || tab === "confirmed" ? (
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           {tab === "pending" ? (
