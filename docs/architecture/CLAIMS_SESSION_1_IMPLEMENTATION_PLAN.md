@@ -37,6 +37,22 @@ until the Project Lead explicitly authorizes it (§11).
 >
 > **Expected visible effect:** available quantities rise once the stale holds are released.
 
+> **Completion notice (added 18 December 2026).** Phases A to E are complete. Phase A was a
+> NO-GO as written; the session continued under amendment Revision 2. GO B, C, D and E.
+> - **Code:** `960dab9`.
+> - **Migration:** applied to the test project; 5 functions and P13 verified in the catalog.
+> - **Data:** A-1 repaired 3 counters and the manual expiry released 6 stale claims.
+> - **End to end:** E1–E9 as expected.
+> - **Fingerprint:** the established fingerprint is unchanged (`914 … 0b062c8d…`) with the
+>   new `app_private` objects set aside.
+> - **Deviations:**
+>   - the end-to-end script was rewritten after bash 3.2 garbled its first run (no data
+>     reached the database);
+>   - the first E10 query lacked the established exclusions and was re-run with them.
+> - **Evidence:** `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_CLAIMS_SESSION1.md`.
+> - **Record:** TEST-ENV-03 Revision 5.14, §9.9, which also registers D2 as design decision
+>   CL1-D2.
+
 **Builds on, without replacing:**
 - `docs/database/DATABASE_DESIGN_DECISIONS.md`:
   - §4 (U1/U2): claim state machine, one active reservation per listing, 15-minute
