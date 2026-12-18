@@ -7,6 +7,18 @@
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing here may be executed until the Project Lead
 explicitly authorizes it (§9).
 
+> **Authorization notice (added 19 December 2026).** The Project Lead authorized this plan:
+> "Authorize listings session 1 as written, D1–D7 as recommended". The status line above is
+> kept as originally written.
+
+> **Completion notice (added 19 December 2026).** Phases A to E are done. GO B, C and D given;
+> GO E: given 19 December 2026.
+> - **Code:** `6c10e42` (database functions and backend) and `726f24b` (screens).
+> - **Database:** four functions added; fingerprint, grants and 13 policies unchanged.
+> - **Checks:** E1–E8 pass. 0 active claims and 0 mismatches.
+> - **Evidence:** `docs/database/baselines/TEST_ENV_03_BASELINE_20261219_LISTINGS_SESSION1.md`.
+> - **Record:** TEST-ENV-03 Revision 5.16, §9.11.
+
 ## 1. Goal
 
 With real sign-in and saved data, in the web app:
