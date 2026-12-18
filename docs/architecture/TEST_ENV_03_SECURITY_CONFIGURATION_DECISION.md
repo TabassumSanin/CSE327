@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 **Decision authority:** Project Lead (Nasib)
 **Status:** Approved — Decision A approved by Project Lead, 13 December 2026
-**Revision:** 5.12 — Revision 5.12 (18 December 2026) records A7 session 1: Supabase JWT verification and the first RLS-backed read endpoints, verified end to end against the test project (§9.7; changes listed at §2.19). Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
+**Revision:** 5.13 — Revision 5.13 (18 December 2026) records frontend session 1: Supabase email sign-in in the Next.js app and the first screen reading live listings through `/api/v1`, verified end to end against the test project (§9.8; changes listed at §2.20). Revision 5.12 (18 December 2026) records A7 session 1: Supabase JWT verification and the first RLS-backed read endpoints, verified end to end against the test project (§9.7; changes listed at §2.19). Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
 **Review status:** Two §9.2 stop conditions are met. **Project Lead review is required** before any implementation step is considered (§2.8.4 item 5). No approval, status or date of A-Q1–A-Q5, B-Q1 or B-Q2 is changed.
 
 > **This document records security configuration decisions only. It is not
@@ -85,6 +85,12 @@
 > transaction as `app_backend`. A real sign-in on the test project returned only the
 > caller's rows through `/api/v1`. No database object, role, grant or policy changed. One
 > synthetic Auth user and profile were added. A7 remains OPEN.
+
+> **Revision 5.13 (18 December 2026).** **Frontend session 1 is complete** (§9.8). The
+> Next.js app signs in through Supabase Auth, takes the role only from `/api/v1/me`, and
+> the recipient "Available food" screen shows live listings that matched an owner-side
+> reference. No database object, role, grant or policy changed. One synthetic Auth user
+> and profile (`a7.recipient@example.com`) were added. A5, A6 and A7 remain OPEN.
 
 ---
 
@@ -907,6 +913,19 @@ authorized by the Project Lead ("Authorize A7 session 1") and verified (§9.7).
 |---|---|
 | Header | Revision line updated; notice added after the Revision 5.11 header notice |
 | §9.7 | **New:** A7 session 1 record |
+
+### 2.20 Revision 5.13 — frontend session 1 (18 December 2026)
+
+Frontend session 1 (`docs/architecture/FE_SESSION_1_IMPLEMENTATION_PLAN.md`, Revision 1)
+was authorized by the Project Lead ("Authorize as written") and verified (§9.8).
+- **Evidence:** retained in
+  `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_SESSION1.md`.
+- **Unchanged:** no decision, and the A5 / A6 / A7 and Stage 4B.1 statuses.
+
+| Location | Change |
+|---|---|
+| Header | Revision line updated; notice added after the Revision 5.12 header notice |
+| §9.8 | **New:** frontend session 1 record |
 
 ---
 
@@ -3235,3 +3254,28 @@ connected.
 > rewritten at the Project Lead's request to remove a co-author line. File contents,
 > authors and dates are unchanged, but the commit IDs in the table above changed: `09cebeb`
 > is now `dc8ed22`, and `db045e7` is now `1380013`. The table is kept as originally written.
+
+### 9.8 Implementation record — frontend session 1 (Revision 5.13)
+
+**Status: IMPLEMENTED AND VERIFIED; frontend code in the repository, runtime checks against
+the test project only.**
+
+| Item | Value |
+|---|---|
+| Authorization | Project Lead, 18 December 2026: "Authorize as written" (plan Revision 1, D1–D10 as recommended). Scoped Phase 3. |
+| Code | `021c467` (pre-existing frontend work, first committed), `f625fe5` (Supabase sign-in, session, role guard, API client, live "Available food"), `0864080` (merge of GitHub `nasib` after `main` was merged into it), `dfe4bbf` (restores an import the GitHub web merge dropped), `97c9dcc` (tests moved to Vitest) |
+| Package | `@supabase/supabase-js` 2.120.1 (exact) |
+| Database changes | **None** to objects, roles, grants or policies. Data: one Auth user (`a7.recipient@example.com`, created in the dashboard, auto-confirmed) and one `public.users` profile (`A7 Test Recipient`, recipient, active). |
+| Evidence | `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_FE_SESSION1.md` |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| Local | Type check and production build pass. 39 Vitest tests pass (24 project tests including 18 new, plus 15 from `main`). |
+| End to end, test project | Signed-out access redirected to `/login`; a wrong password gave a generic error; the recipient and donor test users landed on their own dashboards with their real names; "Available food" showed 5 live listings whose names equal an owner-side reference taken at the same time; a wrong-role URL redirected; sign-out worked; with the backend stopped, sign-in showed "server could not be reached". |
+| Existing objects | Fingerprint `914 \| 9 \| 51 \| 0 \| 854 \| 0b062c8d…a7ec`; 25 default-privilege rows; 12 policies; `users` 16 rows; `activity_logs` 6 rows |
+
+**Unchanged:** A5, A6 and A7 remain **OPEN**. Stage 4B.1 remains NOT CLOSED. The custom
+Google OAuth code is unchanged and still unapproved; its button is no longer shown. Write
+endpoints, registration and every other screen are not connected yet.
