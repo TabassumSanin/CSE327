@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 **Decision authority:** Project Lead (Nasib)
 **Status:** Approved — Decision A approved by Project Lead, 13 December 2026
-**Revision:** 5.10 — Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
+**Revision:** 5.11 — Revision 5.11 (18 December 2026) records test-project session 3: the `app_backend` runtime role, its grants and the first 12 RLS policies (§9.6; changes listed at §2.18). Revision 5.10 (18 December 2026) records test-project session 2: the application schema, explicit RLS and the synthetic seed (§9.5; changes listed at §2.17). Revision 5.9 (18 December 2026) records the implementation and verification of Decision A in the test project, session 1 (§9.4; changes listed at §2.16). Revision 5.8 (18 December 2026) records the Project Lead's review of stop condition 5(a) and the re-basing of the first two §9.2 bullets (§9.2.1; changes listed at §2.15). Revision 5.7 (18 December 2026) records the Project Lead's approval of the R-5 discharge rule (§6.1.1), which resolves Q-R5-4 (changes listed at §2.14). Revision 5.6 (18 December 2026) records the Project Lead's approval of the A-Q5 baseline, verification and rollback rule (§3.6.3), which resolves Q-R5-7 (changes listed at §2.13). Revision 5.5 (18 December 2026) records the Project Lead's approval of **A-Q10** (§3.6.2, `public` only), which resolves Q-R5-3 (changes listed at §2.12). Revision 5.4 (18 December 2026) records the Project Lead's approval of **A-Q9** (§3.5.1), which resolves Q-R5-2 (changes listed at §2.11). Revision 5.3 (18 December 2026) records the Project Lead's approval of **A-Q8** (§3.4.5), which resolves Q-R5-1 (changes listed at §2.10). Revision 5.2 (18 December 2026) records the fact-finding results for Q-R5-5, Q-R5-6 and Q-R5-8 (§2.9; changes listed at §2.9.7). Revision 5 (18 December 2026) recorded a live-catalog correction (§2.8). Revision 5.1 (18 December 2026) applies a read-only review of Revision 5: it corrects §2.8, revises the §3.3 and §3.6 notices, adds notices at §1, §6.2, §7.2, §9.1 and §9.2, and revises §8 and §9.1 (changes listed at §2.8.7). Revision 4 recorded the Decision A approval (13 December 2026).
 **Review status:** Two §9.2 stop conditions are met. **Project Lead review is required** before any implementation step is considered (§2.8.4 item 5). No approval, status or date of A-Q1–A-Q5, B-Q1 or B-Q2 is changed.
 
 > **This document records security configuration decisions only. It is not
@@ -69,6 +69,16 @@
 > - Every new object is owned by `postgres` and grants no privilege to `anon`,
 >   `authenticated` or `service_role`.
 > - The identity of the Supabase CLI's migration connection remains **unverified**.
+
+> **Revision 5.11 (18 December 2026).** **Test-project session 3 is complete** (§9.6).
+> - The runtime role `app_backend` exists: `LOGIN`, non-owner, `NOBYPASSRLS`,
+>   `NOINHERIT`, no memberships, with a password set from a locally generated SCRAM
+>   verifier.
+> - It holds `SELECT` on 6 tables and `INSERT` on `activity_logs`, and nothing else.
+> - 12 fail-closed RLS policies key on the transaction-local `app.user_id` and `app.org_id`.
+> - A connection as `app_backend` through the session pooler was verified against an
+>   owner-computed reference for six identities.
+> - This was a **scoped Phase 3 authorization for the test project only**. A6 remains OPEN.
 
 ---
 
@@ -858,6 +868,26 @@ Every verification passed (§9.5).
 | §9.3.2 | Notice: migration-connection outcome for R-5 requirement 3 |
 | §9.3.3 | Notice: standing status unchanged |
 | §9.5 | **New:** session 2 implementation record |
+
+### 2.18 Revision 5.11 — test-project session 3 (18 December 2026)
+
+Session 3 was authorized by the Project Lead ("authorize session 3 as written, with D1–D9
+as recommended") and executed by the Project Lead. It applied migration
+`20261218000002_app_backend_runtime_access`, set the `app_backend` password from a SCRAM
+verifier, and verified the runtime connection. Every verification passed (§9.6).
+- **Evidence:** retained in
+  `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_SESSION3.md`.
+- **Unchanged:** no approval, scope or date of any decision; A5 / A6 / A7 remain OPEN;
+  Stage 4B.1 remains NOT CLOSED; Phase 3 is authorized only for the session 3 slice in the
+  test project.
+
+| Location | Change |
+|---|---|
+| Header | Revision line updated; notice added after the Revision 5.10 header notice |
+| §8 | Session 3 row added; notice after the Revision 5.10 notice |
+| §9.1 | Revision 5.11 status notice |
+| §9.3.3 | Notice: standing statuses |
+| §9.6 | **New:** session 3 implementation record |
 
 ---
 
@@ -2394,6 +2424,7 @@ nothing in Decision A alters them.
 | Stop condition 5(a) review and re-basing of the first two §9.2 bullets onto §2.8.8 (Option 1) | **Reviewed by Project Lead — 18 December 2026 (§9.2.1).** Added in Revision 5.8. Authorizes no implementation. |
 | Decision A implementation — **test project only** (A-Q1–A-Q5, A-Q8–A-Q10), session 1 | **Implemented and verified — 18 December 2026 (§9.4).** Added in Revision 5.9. Production: not implemented. |
 | Test-project session 2: schema (migrations 0001, 0002), explicit RLS (`20261218000001_enable_rls`), synthetic seed | **Applied and verified — 18 December 2026 (§9.5).** Added in Revision 5.10. Applied through the SQL Editor. CLI migration history not recorded. Production: not applied. |
+| Test-project session 3: `app_backend` runtime role, grants and 12 RLS policies (`20261218000002_app_backend_runtime_access`) | **Applied and verified — 18 December 2026 (§9.6).** Added in Revision 5.11. Scoped Phase 3 authorization, test project only. Production: not applied. |
 | B — Automatic RLS activation behavior | Acknowledged by Project Lead — original proposal withdrawn; no change proposed |
 | B-Q1 — automatic RLS enablement as a custom platform guarantee | Approved by Project Lead — not required or authorized; application tables must have RLS explicitly enabled and verified through the approved migration process (§4.4.1) |
 | B-Q2 — event-trigger census and `ensure_rls` function inspection | Closed by Project Lead as a read-only catalog inspection — not a runtime test (§4.4.2) |
@@ -2461,6 +2492,10 @@ decision and strictly limited to A-Q1, A-Q2, A-Q3, A-Q4 and A-Q5.** The approved
 > **Revision 5.10 (18 December 2026).** Test-project session 2 was authorized and carried
 > out on 18 December 2026 (§9.5). It applied the schema, explicit RLS and the synthetic
 > seed. It changed no decision in this table.
+
+> **Revision 5.11 (18 December 2026).** Test-project session 3 was authorized and carried
+> out on 18 December 2026 (§9.6). It created the `app_backend` runtime role, its grants and
+> the first RLS policies. It changed no decision in this table.
 
 **The approval date for Decision A is 13 December 2026.** The A-Q1–A-Q5 sub-decisions
 carry their original individual approval dates of 8 December 2026, which are unchanged.
@@ -2563,6 +2598,12 @@ change to privileges on objects that already exist.
 > - whether SQL Editor application satisfies B-Q1's "approved database migration process".
 >
 > Q-R5-5 (`demo_items`) remains open.
+
+> **Revision 5.11 status (18 December 2026).** Test-project session 3 is complete (§9.6).
+> Still open after it: DEC-1 (administrator access), A5 (`impact_stats`,
+> `security_invoker`, DEC-2, DEC-5), the CLI migration identity (MIG-04), MIG-03, B-Q1's
+> SQL Editor question and Q-R5-5. The runtime credential is not yet shared with the
+> teammate (session 3 D8).
 
 B-Q1 is resolved: it was approved by the Project Lead — no custom platform-level
 automatic-RLS guarantee through a newly created event trigger or function is required or
@@ -2910,6 +2951,12 @@ prevent this record being read as gate-closing work:
 > **Revision 5.10 (18 December 2026).** Session 2 (§9.5) **changes none of the statuses
 > above.** A5, A6 and A7 remain OPEN, Stage 4B.1 remains NOT CLOSED, and Stage 4B.2 /
 > Phase 3 remains NOT AUTHORIZED.
+>
+> **Revision 5.11 (18 December 2026).** Session 3 (§9.6) was a **scoped Phase 3
+> authorization for the test project only**. Otherwise Phase 3 remains NOT AUTHORIZED.
+> A5, A6 and A7 remain OPEN: A6 needs the production principal (MIG-03) and the A7 code;
+> A7 needs JWT verification, transactional identity propagation and pool-isolation tests in
+> the backend. Stage 4B.1 remains NOT CLOSED.
 
 #### 9.3.4 What the approval does not authorize
 
@@ -3067,3 +3114,73 @@ reviewed against §6.1–§6.2 and §9.2.
 - `ensure_rls`, `public.rls_auto_enable()` and `demo_items` were not touched.
 - The application has no database connection yet. That needs `app_backend` (A6), RLS
   policies (DEC-1) and data endpoints, which are Phase 3.
+
+### 9.6 Implementation record — test project, session 3 (Revision 5.11)
+
+**Status: APPLIED AND VERIFIED in the test project only.**
+- **Project:** `cse327-smart-food-waste-test` (`mvmwdbmipymmevoidbyf`), 18 December 2026.
+  Database time starts at 09:17:20 Z.
+- **Production:** nothing was changed in any production environment or in the original
+  CSE327 project.
+
+| Item | Value |
+|---|---|
+| Authorization | Project Lead, 18 December 2026: "authorize session 3 as written, with D1–D9 as recommended" (`docs/architecture/TEST_ENV_03_SESSION_3_IMPLEMENTATION_PLAN.md`, Revision 1). A scoped Phase 3 authorization, test project only. |
+| Executed by | Project Lead. SQL ran in the Supabase SQL Editor (`postgres` / `postgres` / `none`); the password generator and the `psql` verification ran in the Project Lead's own terminal. Claude prepared the files and statements and did not connect. |
+| Applied | `supabase/migrations/20261218000002_app_backend_runtime_access.sql`; then `ALTER ROLE app_backend PASSWORD '<SCRAM verifier>'` from `scripts/make_scram_verifier.py` |
+| Runtime connection | Supabase session pooler, port 5432, user `app_backend.mvmwdbmipymmevoidbyf`, `sslmode=require` |
+| Evidence | `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_SESSION3.md` |
+| Rollback | Not run (plan R1) |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| Pre-checks A1–A2 | Identity, 25 default-privilege rows, 17 `public` relations, no role or policy present, RLS on 14 tables, 14 seed users |
+| Role (E1a) | `LOGIN` only; not superuser, `NOINHERIT`, `NOBYPASSRLS`, no `CREATEROLE` / `CREATEDB` / `REPLICATION`; member of nothing; owns nothing. `postgres` holds `ADMIN` over it with `INHERIT` and `SET` false (PostgreSQL 16+ automatic grant). |
+| Grants (E1a, V2) | Exactly `SELECT` on `users`, `organisations`, `organisation_members`, `listings`, `claims`, `platform_settings` and `INSERT` on `activity_logs`; `USAGE` on `public` (`app_backend=U/pg_database_owner`); no `CREATE`; no `EXECUTE` on `public.set_updated_at()` |
+| Policies (E1a) | 12, all `TO app_backend` |
+| Identity (V1) | `session_user = current_user = app_backend`, not superuser, through the pooler |
+| Fail-closed (V3, V4) | With no identity, and with a stale transaction-local setting, every table returns 0 rows and no error |
+| Row isolation (V5 vs E1b) | For six identities (donor, recipient, individual, pending member, spoofed organisation, admin), the `app_backend` results equal the owner-computed reference row for row |
+| Denials (V6, V7) | 7 reads denied (including `impact_stats`, `demo_items`, `auth.users`, `activity_logs`); 7 writes or escalations denied (including `CREATE` in `public` and `SET ROLE postgres`) |
+| Audit insert (V8) | Own `actor_user_id` accepted; another user's rejected by RLS; rolled back (`activity_logs` still 6 rows) |
+| Existing objects (E3) | 914-object fingerprint unchanged (`0b062c8d…a7ec`), with session 2 and 3 objects set aside |
+| Default privileges (E3) | Unchanged: 25 rows |
+
+**Findings and corrections:**
+1. **Credential exposure, remediated before use.** The first generator run was entered
+   through the chat's command input, so its output (password and verifier) entered the
+   conversation transcript. That verifier was applied once; the Project Lead then generated
+   a new password in the macOS Terminal app, outside Claude, and applied its verifier. A
+   role holds one password, so the exposed one is superseded; it was never used to log in.
+   The value is recorded nowhere in the repository. **Lesson:** credential-producing
+   commands must be run outside Claude.
+2. **Plan expectation errors, not database faults:**
+   - A1 counted non-NULL ACLs across all of `public`; the 2 found are the pre-existing
+     `demo_items` objects (unchanged since session 1);
+   - the schema grant's grantor is `pg_database_owner`, not `postgres`.
+3. **Pooler support for custom roles (plan D6 risk): confirmed** for this project.
+4. **Local dry run.** Claude ran the migrations, seed, this migration and the
+   verification script in a throwaway local PostgreSQL 17.12 cluster before Phase C. It
+   was not evidence for the test project.
+
+**Known limitations, carried forward:**
+- Column-level exposure (for example `listings.pickup_address`, `claims.pickup_code_hash`)
+  is controlled only by the API's column selection.
+- No administrator policies (DEC-1); no access to `impact_stats` (A5).
+- A recipient cannot see a claimed listing once it leaves browse; no organisation roster.
+- The runtime credential is not shared with the teammate (D8).
+
+**What the application still needs before it can read this data (not authorized):**
+JWT verification against the project JWKS, an explicit transaction in `get_db()`,
+`set_config('app.user_id', …, true)` from the verified `sub`, organisation verification
+before `app.org_id`, pool-isolation tests, first read endpoints, `DATABASE_URL` using
+`app_backend`, and the frontend on Supabase Auth (AUTH-01).
+
+**Unchanged by session 3:**
+- A5, A6 and A7 remain **OPEN**.
+- Stage 4B.1 remains **NOT CLOSED**.
+- Phase 3 is authorized only for this slice in the test project.
+- No default privilege was changed. `ensure_rls`, `public.rls_auto_enable()` and
+  `demo_items` were not touched.

@@ -6,6 +6,36 @@
 **Plan revision:** 1
 **Status:** **PREPARED — NOT AUTHORIZED.** Nothing in this plan may be executed, and no file
 it describes may be changed, until the Project Lead explicitly authorizes it (§10).
+
+> **Authorization notice (added 18 December 2026).** The Project Lead stated in chat:
+> "authorize session 3 as written, with D1–D9 as recommended". This plan, Revision 1, is
+> therefore **AUTHORIZED** as a scoped Phase 3 authorization for the test project only,
+> covering Phases A–E and §9, with the Phase B repository changes subject to GO / NO-GO B.
+> R1 still needs a separate instruction. The text above and below is unchanged.
+
+> **In-session amendments (18 December 2026).** These correct expectations only; no step
+> changes.
+> 1. **A1 `public_non_null_acls`** is 2, not 0. The count covers the whole `public` schema,
+>    and the two pre-existing `demo_items` objects carry explicit grants (confirmed by a
+>    follow-up query; identical to the session 1 C4 rows). All 15 session 2 objects still
+>    have NULL ACLs.
+> 2. **E1a `public_schema_acl`** gains `app_backend=U/pg_database_owner`, not
+>    `…/postgres`: `pg_database_owner` owns the schema, so it is recorded as the grantor.
+> 3. **E2 V2** also reports `set_updated_at_execute`. Expected **false** on the test project
+>    (session 1 default privileges stored `{postgres=X/postgres}` with no `PUBLIC`).
+> 4. **Local dry run.** Before Phase C, Claude ran 0001 (with PostGIS types replaced by
+>    `text`), 0002, `enable_rls`, the seed, this migration (twice) and the full V1–V8
+>    script in a throwaway local PostgreSQL 17.12 cluster in the session scratchpad, with
+>    a dummy password set through `scripts/make_scram_verifier.py`. All blocks behaved as
+>    expected and V5 matched E1b row for row. The cluster was stopped and the dummy
+>    password deleted. This was not a Supabase connection and is not evidence for the
+>    test project.
+
+> **Completion notice (18 December 2026).** Phases A–E were carried out and every check
+> passed (GO A, GO B, GO E). Results:
+> `docs/database/baselines/TEST_ENV_03_BASELINE_20261218_SESSION3.md`; record Revision
+> 5.11, §9.6. One incident: the first password was exposed through the chat and was
+> replaced before any use (baseline §6).
 **Governing record:** `docs/architecture/TEST_ENV_03_SECURITY_CONFIGURATION_DECISION.md`,
 Revision 5.10
 **Builds on:**
