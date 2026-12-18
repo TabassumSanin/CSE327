@@ -21,7 +21,9 @@ import {
   Smartphone,
   Trash2,
 } from "lucide-react";
+import { LiveProfile } from "@/components/dashboard/live-profile";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -58,7 +60,14 @@ function SettingRow({ title, description, children }: { title: string; descripti
   );
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function DonorProfilePage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoDonorProfile />;
+  return <LiveProfile />;
+}
+
+function DemoDonorProfile() {
   const { users, donations, updateUser, notify, language, setLanguage } = useApp();
   const profileUser = users.find((item) => item.id === currentDonor.id);
   const [profile, setProfile] = useState(() => ({

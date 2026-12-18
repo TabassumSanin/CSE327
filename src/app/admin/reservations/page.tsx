@@ -13,7 +13,9 @@ import {
   User,
   Activity,
 } from "lucide-react";
+import { LiveAdminReservations } from "@/components/admin/live-admin-reservations";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -49,7 +51,14 @@ function confirmationFor(status: Reservation["status"]) {
   return "Pending";
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminReservationsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminReservations />;
+  return <LiveAdminReservations />;
+}
+
+function DemoAdminReservations() {
   const { reservations, updateReservation } = useApp();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");

@@ -12,7 +12,9 @@ import {
   Plus,
   Users,
 } from "lucide-react";
+import { LiveAdminDashboard } from "@/components/admin/live-admin-dashboard";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { AreaChart, DonutChart } from "@/components/ui/charts";
@@ -69,7 +71,14 @@ function getMonthBuckets(start: Date, end: Date) {
   return buckets;
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminDashboardPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminDashboard />;
+  return <LiveAdminDashboard />;
+}
+
+function DemoAdminDashboard() {
   const { donations, users, activities, notify } = useApp();
   const [range, setRange] = useState("6m");
   const [search, setSearch] = useState("");

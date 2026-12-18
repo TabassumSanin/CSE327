@@ -19,7 +19,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.admin import service as admin
 from app.api.v1.schemas import (
+    AdminClaimOut,
+    AdminOverviewOut,
     ClaimCancelIn,
     ClaimCompleteIn,
     ClaimCreateIn,
@@ -297,6 +300,20 @@ def submit_listing(
         .one()
     )
     return ListingOut(**row)
+
+
+@router.get("/admin/overview", response_model=AdminOverviewOut)
+def read_admin_overview(
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    return AdminOverviewOut(**admin.overview(context.session))
+
+
+@router.get("/admin/claims", response_model=list[AdminClaimOut])
+def read_admin_claims(
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    return [AdminClaimOut(**row) for row in admin.claims(context.session)]
 
 
 @router.get("/admin/listings/pending", response_model=list[PendingListingOut])

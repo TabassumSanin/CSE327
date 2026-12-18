@@ -161,6 +161,62 @@ class PendingListingOut(BaseModel):
     organisation_name: str | None
 
 
+class AdminCategoryOut(BaseModel):
+    category: str | None
+    count: int
+
+
+class AdminDonationOut(BaseModel):
+    id: uuid.UUID
+    title: str | None
+    category: str | None
+    quantity_total: float | None
+    quantity_unit: str | None
+    available_quantity: float | None
+    status: str
+    review_status: str
+    safe_until: datetime | None
+    created_at: datetime
+    donor_name: str
+
+
+class AdminUserOut(BaseModel):
+    id: uuid.UUID
+    full_name: str
+    role: str
+    account_status: str
+    created_at: datetime
+
+
+class AdminOverviewOut(BaseModel):
+    """The admin dashboard. Emails, phones and addresses are left out."""
+
+    users: int
+    donations: int
+    pending_reviews: int
+    active_reservations: int
+    completed_collections: int
+    categories: list[AdminCategoryOut]
+    recent_donations: list[AdminDonationOut]
+    recent_users: list[AdminUserOut]
+
+
+class AdminClaimOut(BaseModel):
+    """A reservation for administrators. No pickup address or code data."""
+
+    id: uuid.UUID
+    status: str
+    quantity_reserved: float
+    quantity_unit: str | None
+    reserved_at: datetime
+    expires_at: datetime
+    collected_at: datetime | None
+    listing_title: str | None
+    donor_name: str
+    recipient_name: str
+    recipient_organisation_name: str | None
+
+
 class ListingRejectIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
