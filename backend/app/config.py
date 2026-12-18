@@ -13,6 +13,8 @@ GOOGLE_OAUTH_FIELDS = ("google_client_id", "google_client_secret", "session_secr
 
 class Settings(BaseSettings):
     app_env: str = "development"
+    # One website address, or several separated by commas (the first is the
+    # main one), e.g. "https://example.vercel.app,http://localhost:3000".
     frontend_origin: str = "http://localhost:3000"
     database_url: SecretStr | None = None
 
@@ -57,6 +59,12 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @property
+    def frontend_origins(self) -> list[str]:
+        """The allowed website addresses, without trailing slashes. Never "*"."""
+        parts = (part.strip().rstrip("/") for part in self.frontend_origin.split(","))
+        return [part for part in parts if part and part != "*"]
 
     @property
     def google_oauth_configured(self) -> bool:
