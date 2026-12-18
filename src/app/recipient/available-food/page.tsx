@@ -115,7 +115,7 @@ export default function AvailableFoodPage() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Available Listings" value={available.length} icon={UtensilsCrossed} />
-        <StatCard label="Total Available" value={`${totalAvailable} kg`} icon={PackageCheck} tone="blue" />
+        <StatCard label="Total Available" value={`${totalAvailable} units`} icon={PackageCheck} tone="blue" />
         <StatCard label="Expiring Soon" value={expiringSoon} icon={CalendarClock} tone="amber" hint="Within 24 hours" />
         <StatCard label="Verified Food" value={verified} icon={CheckCircle2} hint="Passed advisory checks" />
       </div>
@@ -226,7 +226,7 @@ export default function AvailableFoodPage() {
                 <p className="mt-1 text-h3 text-ink">{getExpiryLabel(reserving.expiresAt)}</p>
               </div>
             </div>
-            <Field label={`Quantity (${reserving.unit})`} htmlFor="reserve-quantity" required hint="The quantity is held for you until you confirm or the hold expires.">
+            <Field label={`Quantity (${reserving.unit})`} htmlFor="reserve-quantity" required hint="Submitting a claim holds this quantity provisionally for 15 minutes.">
               <Input
                 id="reserve-quantity"
                 type="number"
@@ -244,7 +244,7 @@ export default function AvailableFoodPage() {
               ))}
             </div>
             <div className="rounded-xl bg-lightgreen p-3 text-caption text-muted">
-              After creating this hold, confirm it from your Reservations page to keep the allocation. Unconfirmed holds expire automatically.
+              Claiming holds the quantity immediately. Confirm it from your Reservations page within 15 minutes to keep the allocation.
             </div>
           </div>
         ) : null}

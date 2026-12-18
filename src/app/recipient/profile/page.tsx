@@ -204,7 +204,7 @@ export default function RecipientProfilePage() {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4 text-center sm:grid-cols-4">
               <div><p className="text-h3 text-ink">{completed.length}</p><p className="text-caption text-muted">Collections</p></div>
-              <div><p className="text-h3 text-ink">{received} kg</p><p className="text-caption text-muted">Received</p></div>
+              <div><p className="text-h3 text-ink">{received} units</p><p className="text-caption text-muted">Received</p></div>
               <div><p className="text-h3 text-ink">{donors.size}</p><p className="text-caption text-muted">Donors</p></div>
               <div><p className="text-h3 text-ink">{memberSince}</p><p className="text-caption text-muted">Member since</p></div>
             </div>

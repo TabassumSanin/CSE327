@@ -129,7 +129,7 @@ export default function RecipientCollectionsPage() {
         <StatCard label="Ready for Pickup" value={upcoming.length} icon={CalendarCheck} tone="amber" hint="Confirmed reservations" />
         <StatCard label="In Progress" value={inProgress.length} icon={Truck} tone="blue" hint="Collection underway" />
         <StatCard label="Completed" value={completed.length} icon={PackageCheck} hint="Confirmed collected" />
-        <StatCard label="Food Received" value={`${received} kg`} icon={Package} />
+        <StatCard label="Food Received" value={`${received} units`} icon={Package} />
       </div>
 
       <div className="card mt-4 p-3 md:p-4">

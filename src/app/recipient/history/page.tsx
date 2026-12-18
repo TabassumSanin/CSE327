@@ -6,7 +6,6 @@ import {
   CalendarDays,
   CheckCircle2,
   HeartHandshake,
-  History,
   PackageCheck,
   SearchX,
   Users,
@@ -23,6 +22,7 @@ import { DonutChart } from "@/components/ui/charts";
 import { TableWrap, Th, Td, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { currentRecipient } from "@/data/mock";
+import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 import { formatDate } from "@/lib/utils";
 
 interface HistoryEntry {
@@ -75,9 +75,11 @@ export default function RecipientHistoryPage() {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const completed = mine.filter((item) => item.status === "completed");
-  const received = completed.reduce((sum, item) => sum + (item.collectedQty ?? item.quantity), 0);
   const donors = new Set(completed.map((item) => item.donorName));
-  const meals = Math.round(received * 3);
+
+  // U4/U14/U19: completed pickups only; kilograms use known actual collected
+  // weight only; estimated meals = known kg / 0.4. Never sum other units as kg.
+  const impact = computeImpactStats(mine);
 
   const outcomes = [
     { name: "Completed", value: closed.filter((item) => item.status === "completed").length, color: "#245C45" },
@@ -116,11 +118,11 @@ export default function RecipientHistoryPage() {
         actions={<Button variant="outline" onClick={exportHistory}><ArrowDownToLine className="h-4 w-4" /> Export history</Button>}
       />
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Food Received" value={`${received} kg`} icon={PackageCheck} hint="Confirmed collected only" />
-        <StatCard label="Meals Provided" value={meals.toLocaleString()} icon={UtensilsCrossed} tone="blue" hint="Estimated at 3 meals per kg" />
-        <StatCard label="Donors Supported" value={donors.size} icon={HeartHandshake} tone="amber" />
-        <StatCard label="Closed Records" value={entries.length} icon={History} />
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Completed Pickups" value={impact.completedPickups} icon={PackageCheck} hint="Weight known or not" />
+        <StatCard label="Food Received" value={impact.kgRescued === null ? "—" : `${impact.kgRescued} kg`} icon={PackageCheck} tone="blue" hint="Known actual collected weight only" />
+        <StatCard label="Estimated Meals" value={formatEstimatedMeals(impact.estimatedMeals)} icon={UtensilsCrossed} tone="amber" hint="Known kg ÷ 0.4 per meal" />
+        <StatCard label="Donors Supported" value={donors.size} icon={HeartHandshake} />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1.6fr]">
@@ -224,21 +226,30 @@ export default function RecipientHistoryPage() {
       <SectionCard className="mt-4" title="Impact Summary">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-line p-3">
-            <p className="text-caption text-muted">Completed collections</p>
-            <p className="mt-1 text-h3 text-ink">{completed.length}</p>
+            <p className="text-caption text-muted">Completed pickups</p>
+            <p className="mt-1 text-h3 text-ink">{impact.completedPickups}</p>
+            <p className="mt-0.5 text-caption text-muted">Counted even when weight is unknown</p>
           </div>
           <div className="rounded-xl border border-line p-3">
-            <p className="text-caption text-muted">Verified food received</p>
-            <p className="mt-1 text-h3 text-ink">{received} kg</p>
+            <p className="text-caption text-muted">Food received</p>
+            <p className="mt-1 text-h3 text-ink">{impact.kgRescued === null ? "—" : `${impact.kgRescued} kg`}</p>
+            <p className="mt-0.5 text-caption text-muted">Known actual collected weight only</p>
           </div>
           <div className="flex items-center justify-between gap-2 rounded-xl bg-lightgreen p-3">
             <div>
-              <p className="text-caption text-muted">Estimated meals served</p>
-              <p className="mt-1 text-h3 text-primary">{meals.toLocaleString()}</p>
+              <p className="text-caption text-muted">Estimated meals</p>
+              <p className="mt-1 text-h3 text-primary">{formatEstimatedMeals(impact.estimatedMeals)}</p>
+              <p className="mt-0.5 text-caption text-muted">Known kg ÷ 0.4 — an estimate</p>
             </div>
             <Users className="h-6 w-6 text-primary" />
           </div>
         </div>
+        <p className="mt-3 text-caption text-muted">
+          Derived from completed pickup records through the impact-statistics database VIEW (U4/U19).
+          This frontend demo simulates the same rules over mock data; unknown collected weight
+          ({impact.pickupsWithUnknownWeight} pickup{impact.pickupsWithUnknownWeight === 1 ? "" : "s"})
+          is never estimated.
+        </p>
       </SectionCard>
     </>
   );

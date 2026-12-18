@@ -32,7 +32,9 @@ export default function DonorDashboardPage() {
   const active = myDonations.filter((item) => item.status === "available" || item.status === "reserved").length;
   const pendingReviews = myDonations.filter((item) => item.status === "pending-review").length;
   const collected = myDonations.reduce((sum, item) => sum + item.collectedQty, 0);
-  const meals = Math.round(collected * 3);
+  // Approved U4/U14/U19 impact rules (see src/lib/impact.ts): completed pickups
+  // only, known collected kilograms only, estimated meals = known kg / 0.4.
+  const impact = computeImpactStats(myReservations);
   const unread = notifications.filter((item) => item.audience === "donor" && !item.read).length;
 
   const now = new Date();
@@ -98,7 +100,7 @@ export default function DonorDashboardPage() {
         <StatCard label="Active Donations" value={active} icon={HeartHandshake} hint={`${myDonations.length} total donations`} />
         <StatCard label="Pending Review" value={pendingReviews} icon={ClipboardCheck} tone="amber" hint="Awaiting verification" />
         <StatCard label="Food Collected" value={`${collected} kg`} icon={PackageCheck} tone="blue" hint="Confirmed collected only" />
-        <StatCard label="Meals Provided" value={meals.toLocaleString()} icon={Users} hint="Estimated from collected food" />
+        <StatCard label="Meals Provided" value={formatEstimatedMeals(impact.estimatedMeals)} icon={Users} hint="Known kg ÷ 0.4 — an estimate" />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">

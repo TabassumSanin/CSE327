@@ -120,18 +120,20 @@ export function Topbar({
           {language === "en" ? "বাংলা" : "EN"}
         </button>
 
-        <Link
-          href={`/${role}/notifications`}
-          className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-muted transition hover:text-primary"
-          aria-label={`${t("notifications")}${unread ? `, ${unread} unread` : ""}`}
-        >
-          <Bell className="h-[18px] w-[18px]" />
-          {unread > 0 ? (
-            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#B4473D] px-1 text-[10px] font-semibold text-white">
-              {unread}
-            </span>
-          ) : null}
-        </Link>
+        {role === "admin" ? null : (
+          <Link
+            href={`/${role}/notifications`}
+            className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-muted transition hover:text-primary"
+            aria-label={`${t("notifications")}${unread ? `, ${unread} unread` : ""}`}
+          >
+            <Bell className="h-[18px] w-[18px]" />
+            {unread > 0 ? (
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#B4473D] px-1 text-[10px] font-semibold text-white">
+                {unread}
+              </span>
+            ) : null}
+          </Link>
+        )}
 
         <div className="relative">
           <button
@@ -169,13 +171,15 @@ export function Topbar({
                   <p className="text-caption text-muted">{user.subtitle}</p>
                 </div>
                 <div className="p-1.5">
-                  <Link
-                    href={`/${role}/profile`}
-                    role="menuitem"
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-small text-ink hover:bg-lightgreen hover:text-primary"
-                  >
-                    <UserRound className="h-4 w-4" /> {t("profile")}
-                  </Link>
+                  {role === "admin" ? null : (
+                    <Link
+                      href={`/${role}/profile`}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-small text-ink hover:bg-lightgreen hover:text-primary"
+                    >
+                      <UserRound className="h-4 w-4" /> {t("profile")}
+                    </Link>
+                  )}
                   <Link
                     href={role === "admin" ? "/admin/settings" : `/${role}/profile`}
                     role="menuitem"

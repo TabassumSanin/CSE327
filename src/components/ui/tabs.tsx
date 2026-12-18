@@ -14,7 +14,7 @@ export function Tabs({
   className?: string;
 }) {
   return (
-    <div className={cn("-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 scrollbar-thin", className)}>
+    <div className={cn("-mx-1 flex flex-wrap gap-1 px-1 pb-1", className)}>
       {options.map((option) => (
         <button
           key={option.value}

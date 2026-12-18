@@ -74,7 +74,7 @@ export default function RecipientFoodDetailPage() {
     }
     const reservation = reserveFood(donation.id, amount);
     if (reservation) {
-      notify(`Provisional hold created for ${amount} ${donation.unit}. Confirm it to keep the allocation.`);
+      notify(`Claim submitted for ${amount} ${donation.unit}. The quantity is held provisionally — confirm within 15 minutes.`);
       router.push("/recipient/reservations");
     }
   };
@@ -102,12 +102,17 @@ export default function RecipientFoodDetailPage() {
           {getExpiryLabel(donation.expiresAt)}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-lightgreen px-2.5 py-0.5 text-caption font-medium text-primary">
-          <Sparkles className="h-3.5 w-3.5" /> 92% match score
+          <Sparkles className="h-3.5 w-3.5" /> Suggested match · 92%
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-caption text-muted">
           <MapPin className="h-3.5 w-3.5" /> {donation.pickupLocation.split(",").slice(-2).join(",").trim()}
         </span>
       </div>
+
+      <p className="mt-2 max-w-2xl text-caption text-muted">
+        A suggested match is advisory only. Viewing this listing or accepting a suggestion does not reserve
+        food — the quantity is held only when you submit a claim below.
+      </p>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
@@ -123,7 +128,7 @@ export default function RecipientFoodDetailPage() {
               />
               <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-[#1B2C23]/70 to-transparent p-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-caption font-medium text-ink">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Automatically verified
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Passed advisory safety checks
                 </span>
                 <span className="rounded-full bg-white/90 px-2.5 py-1 text-caption text-muted">
                   {donation.availableQty} {donation.unit} available
@@ -192,10 +197,13 @@ export default function RecipientFoodDetailPage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-label font-semibold text-ink">{donation.donor.organization ?? donation.donor.name}</p>
-                <p className="text-caption text-muted">{donation.donor.name} · Verified donor</p>
+                <p className="text-caption text-muted">{donation.donor.name} · Donor organisation verified</p>
               </div>
               <StatusBadge status="verified" />
             </div>
+            <p className="mt-2 text-caption text-muted">
+              Verification applies to the donor organisation, not to an individual donor.
+            </p>
             <div className="mt-3 rounded-xl border border-dashed border-line bg-page p-3">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-ink"><Phone className="h-3.5 w-3.5 text-secondary" /> Contact details protected</p>
               <p className="mt-1 text-caption text-muted">The donor's phone number and exact pickup contact are shared after your reservation is confirmed.</p>
@@ -204,14 +212,14 @@ export default function RecipientFoodDetailPage() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:h-fit">
-          <SectionCard title="Reserve this food" description="Create a provisional hold">
+          <SectionCard title="Claim this food" description="How the provisional hold works">
             <div className="rounded-xl bg-lightgreen p-3">
               <p className="text-caption text-muted">Available now</p>
               <p className="mt-1 text-h1 text-primary">{donation.availableQty} <span className="text-h3 font-medium">{donation.unit}</span></p>
-              <p className="mt-0.5 text-caption text-muted">Expires {formatDate(donation.expiresAt)}</p>
+              <p className="mt-0.5 text-caption text-muted">Safe until {formatDate(donation.expiresAt)}</p>
             </div>
             <div className="mt-3">
-              <Field label={`Quantity (${donation.unit})`} htmlFor="food-quantity" required error={error} hint="The quantity is held while you confirm.">
+              <Field label={`Quantity (${donation.unit})`} htmlFor="food-quantity" required error={error} hint="Submitting a claim holds this quantity provisionally for 15 minutes.">
                 <Input
                   id="food-quantity"
                   type="number"
@@ -230,17 +238,22 @@ export default function RecipientFoodDetailPage() {
                 ))}
               </div>
               <Button className="mt-3 w-full" onClick={reserve}>
-                <UtensilsCrossed className="h-4 w-4" /> Create provisional hold
+                <UtensilsCrossed className="h-4 w-4" /> Claim this food
               </Button>
-              <p className="mt-2 text-center text-caption text-muted">No payment required. Subject to donor confirmation.</p>
+              <p className="mt-2 text-center text-caption text-muted">
+                The claim holds the quantity immediately. Confirm within 15 minutes to keep the allocation.
+              </p>
             </div>
             <div className="mt-3 border-t border-line pt-3">
-              <p className="text-caption font-semibold text-ink">Eligibility</p>
+              <p className="text-caption font-semibold text-ink">Your account status</p>
               <ul className="mt-1.5 space-y-1 text-caption text-muted">
-                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Account approved as {currentRecipient.recipientType}</li>
-                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Pickup location within your service area</li>
-                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Quantity available for your request</li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Approval status: {currentRecipient.approvalStatus} ({currentRecipient.recipientType})</li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> No payment required to claim food</li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-secondary" /> Contact details are shared after the claim is confirmed</li>
               </ul>
+              <p className="mt-2 text-caption text-muted">
+                Recipient eligibility rules for individual accounts are still being defined by the team.
+              </p>
             </div>
           </SectionCard>
 

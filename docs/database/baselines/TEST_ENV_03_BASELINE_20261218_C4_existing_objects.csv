@@ -1,0 +1,915 @@
+kind,name,sub,acl,owner
+function,auth.email(),f,"{=X/supabase_auth_admin,supabase_auth_admin=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",supabase_auth_admin
+function,auth.jwt(),f,"{=X/supabase_auth_admin,postgres=X/supabase_auth_admin,supabase_auth_admin=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",supabase_auth_admin
+function,auth.role(),f,"{=X/supabase_auth_admin,supabase_auth_admin=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",supabase_auth_admin
+function,auth.uid(),f,"{=X/supabase_auth_admin,supabase_auth_admin=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",supabase_auth_admin
+function,"extensions._postgis_deprecate(oldname text, newname text, versi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._postgis_index_extent(tbl regclass, col text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._postgis_join_selectivity(regclass, text, regclass, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions._postgis_pgsql_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions._postgis_scripts_pgsql_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._postgis_selectivity(tbl regclass, att_name text, ge",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._postgis_stats(tbl regclass, att_name text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_3ddfullywithin(geom1 geometry, geom2 geometry, d",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_3ddwithin(geom1 geometry, geom2 geometry, double",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_3dintersects(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_asgml(integer, geometry, integer, integer, text,",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_asx3d(integer, geometry, integer, integer, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions._st_bestsrid(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_bestsrid(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_contains(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_containsproperly(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_coveredby(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_coveredby(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_covers(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_covers(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_crosses(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_dfullywithin(geom1 geometry, geom2 geometry, dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_distancetree(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_distancetree(geography, geography, double precis",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_distanceuncached(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_distanceuncached(geography, geography, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_distanceuncached(geography, geography, double pr",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_dwithin(geog1 geography, geog2 geography, tolera",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_dwithin(geom1 geometry, geom2 geometry, double p",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_dwithinuncached(geography, geography, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_dwithinuncached(geography, geography, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_equals(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_expand(geography, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_geomfromgml(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_intersects(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_linecrossingdirection(line1 geometry, line2 geom",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_longestline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_maxdistance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_orderingequals(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_overlaps(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions._st_pointoutside(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions._st_sortablehash(geom geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_touches(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_voronoi(g1 geometry, clip geometry, tolerance do",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions._st_within(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.addauth(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.addgeometrycolumn(catalog_name character varying, sc",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.addgeometrycolumn(schema_name character varying, tab",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.addgeometrycolumn(table_name character varying, colu",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.armor(bytea),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.armor(bytea, text[], text[])",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.box(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2d(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2d_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2d_out(box2d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2df_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box2df_out(box2df),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box3d(box2d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box3d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box3d_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box3d_out(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.box3dtobox(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.bytea(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.bytea(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.checkauth(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.checkauth(text, text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.checkauthtrigger(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.contains_2d(box2df, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.contains_2d(box2df, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.contains_2d(geometry, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.crypt(text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.dearmor(text),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.decrypt(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.decrypt_iv(bytea, bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.digest(bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.digest(text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.disablelongtransactions(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.dropgeometrycolumn(catalog_name character varying, s",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.dropgeometrycolumn(schema_name character varying, ta",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.dropgeometrycolumn(table_name character varying, col",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.dropgeometrytable(catalog_name character varying, sc",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.dropgeometrytable(schema_name character varying, tab",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.dropgeometrytable(table_name character varying),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.enablelongtransactions(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.encrypt(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.encrypt_iv(bytea, bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.equals(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.find_srid(character varying, character varying, char",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.gen_random_bytes(integer),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.gen_random_uuid(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.gen_salt(text),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.gen_salt(text, integer)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.geog_brin_inclusion_add_value(internal, internal, in",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography(geography, integer, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_analyze(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_cmp(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_distance_knn(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_eq(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_ge(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_gist_compress(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_consistent(internal, geography, integ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_gist_decompress(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_distance(internal, geography, integer",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_penalty(internal, internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_picksplit(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_same(box2d, box2d, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gist_union(bytea, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_gt(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_in(cstring, oid, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_le(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_lt(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_out(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_overlaps(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_recv(internal, oid, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_send(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_spgist_choose_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_spgist_compress_nd(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_spgist_config_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_spgist_inner_consistent_nd(internal, inter",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_spgist_leaf_consistent_nd(internal, intern",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geography_spgist_picksplit_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_typmod_in(cstring[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geography_typmod_out(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geom2d_brin_inclusion_add_value(internal, internal, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geom3d_brin_inclusion_add_value(internal, internal, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geom4d_brin_inclusion_add_value(internal, internal, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(box2d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry(geometry, integer, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(path),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(point),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(polygon),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_above(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_analyze(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_below(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_cmp(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_contained_3d(geom1 geometry, geom2 geometry",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_contains(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_contains_3d(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_contains_nd(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_distance_box(geom1 geometry, geom2 geometry",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_distance_centroid(geom1 geometry, geom2 geo",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_distance_centroid_nd(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_distance_cpa(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_eq(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_ge(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_gist_compress_2d(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_gist_compress_nd(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_consistent_2d(internal, geometry, inte",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_consistent_nd(internal, geometry, inte",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_gist_decompress_2d(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_gist_decompress_nd(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_distance_2d(internal, geometry, intege",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_distance_nd(internal, geometry, intege",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_penalty_2d(internal, internal, interna",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_penalty_nd(internal, internal, interna",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_picksplit_2d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_picksplit_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_same_2d(geom1 geometry, geom2 geometry",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_same_nd(geometry, geometry, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_gist_sortsupport_2d(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_union_2d(bytea, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gist_union_nd(bytea, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_gt(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_hash(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_le(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_left(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_lt(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_out(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overabove(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overbelow(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overlaps(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overlaps_3d(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overlaps_nd(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overleft(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_overright(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_recv(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_right(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_same(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_same_3d(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_same_nd(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_send(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_sortsupport(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_choose_2d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_choose_3d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_choose_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_spgist_compress_2d(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_spgist_compress_3d(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_spgist_compress_nd(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_config_2d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_config_3d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_config_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_inner_consistent_2d(internal, intern",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_inner_consistent_3d(internal, intern",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_inner_consistent_nd(internal, intern",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_leaf_consistent_2d(internal, interna",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_leaf_consistent_3d(internal, interna",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_leaf_consistent_nd(internal, interna",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_picksplit_2d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_picksplit_3d(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_spgist_picksplit_nd(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_typmod_in(cstring[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometry_typmod_out(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_within(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.geometry_within_nd(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometrytype(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geometrytype(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geomfromewkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.geomfromewkt(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.get_proj4_from_srid(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.gettransactionid(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.gidx_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.gidx_out(gidx),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.grant_pg_cron_access(),f,"{=X/supabase_admin,supabase_admin=X*/supabase_admin,dashboard_user=X/supabase_admin}",supabase_admin
+function,extensions.grant_pg_graphql_access(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.grant_pg_net_access(),f,"{=X/supabase_admin,supabase_admin=X*/supabase_admin,dashboard_user=X/supabase_admin}",supabase_admin
+function,"extensions.gserialized_gist_joinsel_2d(internal, oid, internal,",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.gserialized_gist_joinsel_nd(internal, oid, internal,",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.gserialized_gist_sel_2d(internal, oid, internal, int",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.gserialized_gist_sel_nd(internal, oid, internal, int",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.hmac(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.hmac(text, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.is_contained_2d(box2df, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.is_contained_2d(box2df, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.is_contained_2d(geometry, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.json(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.jsonb(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.lockrow(text, text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.lockrow(text, text, text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.lockrow(text, text, text, text, timestamp without ti",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.lockrow(text, text, text, timestamp without time zon",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.longtransactionsenabled(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_2d(box2df, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_2d(box2df, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_2d(geometry, box2df)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_geog(geography, gidx)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_geog(gidx, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_geog(gidx, gidx)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_nd(geometry, gidx)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_nd(gidx, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.overlaps_nd(gidx, gidx)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.path(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pg_stat_statements(showtext boolean, OUT userid oid,",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pg_stat_statements_info(OUT dealloc bigint, OUT stat",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pg_stat_statements_reset(userid oid, dbid oid, query",f,"{postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.pgis_asflatgeobuf_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asflatgeobuf_transfn(internal, anyelement)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asflatgeobuf_transfn(internal, anyelement, bool",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asflatgeobuf_transfn(internal, anyelement, bool",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_asgeobuf_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asgeobuf_transfn(internal, anyelement)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asgeobuf_transfn(internal, anyelement, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_combinefn(internal, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_deserialfn(bytea, internal)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_asmvt_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_asmvt_serialfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_transfn(internal, anyelement)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_transfn(internal, anyelement, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_transfn(internal, anyelement, text, integ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_transfn(internal, anyelement, text, integ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_asmvt_transfn(internal, anyelement, text, integ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_accum_transfn(internal, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_accum_transfn(internal, geometry, doub",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_accum_transfn(internal, geometry, doub",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_clusterintersecting_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_clusterwithin_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_collect_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_makeline_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_polygonize_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_union_parallel_combinefn(internal, int",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_union_parallel_deserialfn(bytea, inter",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_union_parallel_finalfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgis_geometry_union_parallel_serialfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_union_parallel_transfn(internal, geome",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgis_geometry_union_parallel_transfn(internal, geome",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.pgp_armor_headers(text, OUT key text, OUT value text",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.pgp_key_id(bytea),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt(bytea, bytea)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt(bytea, bytea, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt_bytea(bytea, bytea)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt_bytea(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_decrypt_bytea(bytea, bytea, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_encrypt(text, bytea)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_encrypt(text, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_encrypt_bytea(bytea, bytea)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_pub_encrypt_bytea(bytea, bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_decrypt(bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_decrypt(bytea, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_decrypt_bytea(bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_decrypt_bytea(bytea, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_encrypt(text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_encrypt(text, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_encrypt_bytea(bytea, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.pgp_sym_encrypt_bytea(bytea, text, text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.pgrst_ddl_watch(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.pgrst_drop_watch(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.point(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.polygon(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.populate_geometry_columns(tbl_oid oid, use_typmod bo",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.populate_geometry_columns(use_typmod boolean),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_addbbox(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_cache_bbox(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.postgis_constraint_dims(geomschema text, geomtable t",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.postgis_constraint_srid(geomschema text, geomtable t",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.postgis_constraint_type(geomschema text, geomtable t",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_dropbbox(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_extensions_upgrade(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_full_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_geos_noop(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_geos_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_getbbox(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_hasbbox(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_index_supportfn(internal),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_lib_build_date(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_lib_revision(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_lib_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_libjson_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_liblwgeom_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_libprotobuf_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_libxml_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_noop(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_proj_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_scripts_build_date(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_scripts_installed(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_scripts_released(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_svn_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.postgis_transform_geometry(geom geometry, text, text",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.postgis_type_name(geomname character varying, coord_",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_typmod_dims(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_typmod_srid(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_typmod_type(integer),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.postgis_wagyu_version(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.set_graphql_placeholder(),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.spheroid_in(cstring),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.spheroid_out(spheroid),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dclosestpoint(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3ddfullywithin(geom1 geometry, geom2 geometry, do",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3ddistance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3ddwithin(geom1 geometry, geom2 geometry, double ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_3dextent(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dintersects(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_3dlength(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dlineinterpolatepoint(geometry, double precision",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dlongestline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dmakebox(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dmaxdistance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_3dperimeter(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_3dshortestline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_addmeasure(geometry, double precision, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_addpoint(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_addpoint(geom1 geometry, geom2 geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_affine(geometry, double precision, double precisi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_affine(geometry, double precision, double precisi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_angle(line1 geometry, line2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_angle(pt1 geometry, pt2 geometry, pt3 geometry, p",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_area(geog geography, use_spheroid boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_area(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_area(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_area2d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asbinary(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asbinary(geography, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asbinary(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asbinary(geometry, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asencodedpolyline(geom geometry, nprecision integ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asewkb(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asewkb(geometry, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asewkt(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asewkt(geography, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asewkt(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asewkt(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asewkt(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asflatgeobuf(anyelement),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asflatgeobuf(anyelement, boolean)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asflatgeobuf(anyelement, boolean, text)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asgeobuf(anyelement),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgeobuf(anyelement, text)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgeojson(geog geography, maxdecimaldigits intege",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgeojson(geom geometry, maxdecimaldigits integer",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgeojson(r record, geom_column text, maxdecimald",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asgeojson(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgml(geog geography, maxdecimaldigits integer, o",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgml(geom geometry, maxdecimaldigits integer, op",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asgml(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgml(version integer, geog geography, maxdecimal",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asgml(version integer, geom geometry, maxdecimald",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ashexewkb(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_ashexewkb(geometry, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_askml(geog geography, maxdecimaldigits integer, n",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_askml(geom geometry, maxdecimaldigits integer, np",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_askml(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_aslatlontext(geom geometry, tmpl text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmarc21(geom geometry, format text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_asmvt(anyelement),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmvt(anyelement, text)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmvt(anyelement, text, integer)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmvt(anyelement, text, integer, text)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmvt(anyelement, text, integer, text, text)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asmvtgeom(geom geometry, bounds box2d, extent int",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_assvg(geog geography, rel integer, maxdecimaldigi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_assvg(geom geometry, rel integer, maxdecimaldigit",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_assvg(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_astext(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_astext(geography, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_astext(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_astext(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_astext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_astwkb(geom geometry, prec integer, prec_z intege",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_astwkb(geom geometry[], ids bigint[], prec intege",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_asx3d(geom geometry, maxdecimaldigits integer, op",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_azimuth(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_azimuth(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_bdmpolyfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_bdpolyfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_boundary(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_boundingdiagonal(geom geometry, fits boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_box2dfromgeohash(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(geography, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(geography, double precision, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(geography, double precision, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(geom geometry, radius double precision, op",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(geom geometry, radius double precision, qu",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(text, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(text, double precision, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_buffer(text, double precision, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_buildarea(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_centroid(geography, use_spheroid boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_centroid(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_centroid(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_chaikinsmoothing(geometry, integer, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_cleangeometry(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_clipbybox2d(geom geometry, box box2d)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_closestpoint(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_closestpointofapproach(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_clusterdbscan(geometry, eps double precision, min",w,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_clusterintersecting(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_clusterintersecting(geometry[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_clusterkmeans(geom geometry, k integer, max_radiu",w,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_clusterwithin(geometry, double precision)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_clusterwithin(geometry[], double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_collect(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_collect(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_collect(geometry[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_collectionextract(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_collectionextract(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_collectionhomogenize(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_combinebbox(box2d, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_combinebbox(box3d, box3d)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_combinebbox(box3d, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_concavehull(param_geom geometry, param_pctconvex ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_contains(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_containsproperly(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_convexhull(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_coorddim(geometry geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_coveredby(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_coveredby(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_coveredby(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_covers(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_covers(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_covers(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_cpawithin(geometry, geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_crosses(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_curvetoline(geom geometry, tol double precision, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_delaunaytriangles(g1 geometry, tolerance double p",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_dfullywithin(geom1 geometry, geom2 geometry, doub",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_difference(geom1 geometry, geom2 geometry, gridsi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_dimension(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_disjoint(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distance(geog1 geography, geog2 geography, use_sp",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distance(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distancecpa(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distancesphere(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distancesphere(geom1 geometry, geom2 geometry, ra",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distancespheroid(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_distancespheroid(geom1 geometry, geom2 geometry, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_dump(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_dumppoints(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_dumprings(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_dumpsegments(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_dwithin(geog1 geography, geog2 geography, toleran",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_dwithin(geom1 geometry, geom2 geometry, double pr",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_dwithin(text, text, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_endpoint(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_envelope(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_equals(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_estimatedextent(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_estimatedextent(text, text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_estimatedextent(text, text, text, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(box box2d, dx double precision, dy double ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(box box3d, dx double precision, dy double ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(box2d, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(box3d, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(geom geometry, dx double precision, dy dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_expand(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_extent(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_exteriorring(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_filterbym(geometry, double precision, double prec",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_findextent(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_findextent(text, text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_flipcoordinates(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_force2d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_force3d(geom geometry, zvalue double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_force3dm(geom geometry, mvalue double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_force3dz(geom geometry, zvalue double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_force4d(geom geometry, zvalue double precision, m",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcecollection(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcecurve(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcepolygonccw(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcepolygoncw(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcerhr(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_forcesfs(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_forcesfs(geometry, version text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_frechetdistance(geom1 geometry, geom2 geometry, d",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_fromflatgeobuf(anyelement, bytea)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_fromflatgeobuftotable(text, text, bytea)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_generatepoints(area geometry, npoints integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_generatepoints(area geometry, npoints integer, se",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geogfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geogfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geographyfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geohash(geog geography, maxchars integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geohash(geom geometry, maxchars integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomcollfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomcollfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomcollfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomcollfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geometricmedian(g geometry, tolerance double prec",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geometryfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geometryfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geometryn(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geometrytype(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromewkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromewkt(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomfromgeohash(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromgeojson(json),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromgeojson(jsonb),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromgeojson(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromgml(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomfromgml(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromkml(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfrommarc21(marc21xml text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromtwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_geomfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_geomfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_gmltosql(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_gmltosql(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_hasarc(geometry geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_hausdorffdistance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_hausdorffdistance(geom1 geometry, geom2 geometry,",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_hexagon(size double precision, cell_i integer, ce",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_hexagongrid(size double precision, bounds geometr",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_interiorringn(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_interpolatepoint(line geometry, point geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersection(geography, geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersection(geom1 geometry, geom2 geometry, grid",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersection(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersects(geog1 geography, geog2 geography)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersects(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_intersects(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isclosed(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_iscollection(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isempty(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ispolygonccw(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ispolygoncw(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isring(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_issimple(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isvalid(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_isvalid(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_isvaliddetail(geom geometry, flags integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isvalidreason(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_isvalidreason(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_isvalidtrajectory(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_length(geog geography, use_spheroid boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_length(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_length(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_length2d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_length2dspheroid(geometry, spheroid)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_lengthspheroid(geometry, spheroid)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_letters(letters text, font json)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linecrossingdirection(line1 geometry, line2 geome",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linefromencodedpolyline(txtin text, nprecision in",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linefrommultipoint(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linefromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linefromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linefromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linefromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_lineinterpolatepoint(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_lineinterpolatepoints(geometry, double precision,",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linelocatepoint(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linemerge(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linemerge(geometry, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linestringfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linestringfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_linesubstring(geometry, double precision, double ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_linetocurve(geometry geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_locatealong(geometry geometry, measure double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_locatebetween(geometry geometry, frommeasure doub",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_locatebetweenelevations(geometry geometry, fromel",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_longestline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_m(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makebox2d(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makeenvelope(double precision, double precision, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makeline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_makeline(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_makeline(geometry[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makepoint(double precision, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makepoint(double precision, double precision, dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makepoint(double precision, double precision, dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makepointm(double precision, double precision, do",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_makepolygon(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makepolygon(geometry, geometry[])",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_makevalid(geom geometry, params text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_makevalid(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_maxdistance(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_maximuminscribedcircle(geometry, OUT center geome",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_memcollect(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_memsize(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_memunion(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_minimumboundingcircle(inputgeom geometry, segs_pe",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_minimumboundingradius(geometry, OUT center geomet",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_minimumclearance(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_minimumclearanceline(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mlinefromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mlinefromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mlinefromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mlinefromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mpointfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mpointfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mpointfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mpointfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mpolyfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mpolyfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_mpolyfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_mpolyfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multi(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multilinefromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multilinestringfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_multilinestringfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multipointfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multipointfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_multipointfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multipolyfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_multipolyfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_multipolygonfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_multipolygonfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ndims(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_node(g geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_normalize(geom geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_npoints(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_nrings(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_numgeometries(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_numinteriorring(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_numinteriorrings(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_numpatches(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_numpoints(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_offsetcurve(line geometry, distance double precis",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_orderingequals(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_orientedenvelope(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_overlaps(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_patchn(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_perimeter(geog geography, use_spheroid boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_perimeter(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_perimeter2d(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_point(double precision, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_point(double precision, double precision, srid in",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointfromgeohash(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_pointfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_pointfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointinsidecircle(geometry, double precision, dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointm(xcoordinate double precision, ycoordinate ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointn(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_pointonsurface(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_points(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointz(xcoordinate double precision, ycoordinate ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_pointzm(xcoordinate double precision, ycoordinate",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polyfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_polyfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polyfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_polyfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_polygon(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polygonfromtext(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_polygonfromtext(text, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polygonfromwkb(bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_polygonfromwkb(bytea, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polygonize(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_polygonize(geometry[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_project(geog geography, distance double precision",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_quantizecoordinates(g geometry, prec_x integer, p",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_reduceprecision(geom geometry, gridsize double pr",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_relate(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_relate(geom1 geometry, geom2 geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_relate(geom1 geometry, geom2 geometry, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_relatematch(text, text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_removepoint(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_removerepeatedpoints(geom geometry, tolerance dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_reverse(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotate(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotate(geometry, double precision, double precisi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotate(geometry, double precision, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotatex(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotatey(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_rotatez(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_scale(geometry, double precision, double precisio",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_scale(geometry, double precision, double precisio",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_scale(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_scale(geometry, geometry, origin geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_scroll(geometry, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_segmentize(geog geography, max_segment_length dou",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_segmentize(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_seteffectivearea(geometry, double precision, inte",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_setpoint(geometry, integer, geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_setsrid(geog geography, srid integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_setsrid(geom geometry, srid integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_sharedpaths(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_shiftlongitude(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_shortestline(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_simplify(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_simplify(geometry, double precision, boolean)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_simplifypolygonhull(geom geometry, vertex_fractio",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_simplifypreservetopology(geometry, double precisi",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_simplifyvw(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_snap(geom1 geometry, geom2 geometry, double preci",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_snaptogrid(geom1 geometry, geom2 geometry, double",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_snaptogrid(geometry, double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_snaptogrid(geometry, double precision, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_snaptogrid(geometry, double precision, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_split(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_square(size double precision, cell_i integer, cel",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_squaregrid(size double precision, bounds geometry",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_srid(geog geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_srid(geom geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_startpoint(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_subdivide(geom geometry, maxvertices integer, gri",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_summary(geography),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_summary(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_swapordinates(geom geometry, ords cstring)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_symdifference(geom1 geometry, geom2 geometry, gri",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_symmetricdifference(geom1 geometry, geom2 geometr",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_tileenvelope(zoom integer, x integer, y integer, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_touches(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_transform(geom geometry, from_proj text, to_proj ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_transform(geom geometry, from_proj text, to_srid ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_transform(geom geometry, to_proj text)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_transform(geometry, integer)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_translate(geometry, double precision, double prec",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_translate(geometry, double precision, double prec",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_transscale(geometry, double precision, double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_triangulatepolygon(g1 geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_unaryunion(geometry, gridsize double precision)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_union(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_union(geom1 geometry, geom2 geometry, gridsize do",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_union(geometry),a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_union(geometry, gridsize double precision)",a,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_union(geometry[]),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_voronoilines(g1 geometry, tolerance double precis",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_voronoipolygons(g1 geometry, tolerance double pre",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_within(geom1 geometry, geom2 geometry)",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_wkbtosql(wkb bytea),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_wkttosql(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.st_wrapx(geom geometry, wrap double precision, move ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_x(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_xmax(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_xmin(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_y(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ymax(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_ymin(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_z(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_zmax(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_zmflag(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.st_zmin(box3d),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.text(geometry),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.unlockrows(text),f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.updategeometrysrid(catalogn_name character varying, ",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.updategeometrysrid(character varying, character vary",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,"extensions.updategeometrysrid(character varying, character vary",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X*/supabase_admin}",supabase_admin
+function,extensions.uuid_generate_v1(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_generate_v1mc(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.uuid_generate_v3(namespace uuid, name text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_generate_v4(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"extensions.uuid_generate_v5(namespace uuid, name text)",f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_nil(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_ns_dns(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_ns_oid(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_ns_url(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,extensions.uuid_ns_x500(),f,"{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",postgres
+function,"graphql_public.graphql(""operationName"" text, query text, variab",f,"{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",supabase_admin
+function,pgbouncer.get_auth(p_usename text),f,"{supabase_admin=X/supabase_admin,pgbouncer=X/supabase_admin}",supabase_admin
+function,public.rls_auto_enable(),f,"{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",postgres
+function,"realtime.apply_rls(wal jsonb, max_record_bytes integer)",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.authorize(role_name text, topic_name text, claims text",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.broadcast_changes(topic_name text, event_name text, op",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.build_prepared_statement_sql(prepared_statement_name t,f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.cast(val text, type_ regtype)",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.check_equality_op(op realtime.equality_op, type_ regty",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.check_equality_op(op realtime.equality_op, type_ regty",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.filters_hash(filters realtime.user_defined_filter[]),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.is_visible_through_filters(columns realtime.wal_column,f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.list_changes(publication name, slot_name name, max_cha",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.list_changes_sync(publication name, slot_name name, ma",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.quote_wal2json(entity regclass),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.send(payload jsonb, event text, topic text, private bo",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.send_binary(payload bytea, event text, topic text, pri",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,"realtime.settled_changes(slot_name name, max_changes integer, V",f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.subscription_check_filters(),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.to_regrole(role_name text),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin,anon=X/supabase_realtime_admin,authenticated=X/supabase_realtime_admin,service_role=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.topic(),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,realtime.wal2json_escape_identifier(name text),f,"{=X/supabase_realtime_admin,supabase_realtime_admin=X/supabase_realtime_admin,postgres=X/supabase_realtime_admin,dashboard_user=X/supabase_realtime_admin}",supabase_realtime_admin
+function,storage.allow_any_operation(expected_operations text[]),f,<default>,supabase_storage_admin
+function,storage.allow_only_operation(expected_operation text),f,<default>,supabase_storage_admin
+function,"storage.can_insert_object(bucketid text, name text, owner uuid,",f,<default>,supabase_storage_admin
+function,storage.delete_lifecycle_objects(object_ids uuid[]),f,"{supabase_storage_admin=X/supabase_storage_admin,service_role=X/supabase_storage_admin}",supabase_storage_admin
+function,storage.enforce_bucket_lifecycle_service_role(),f,<default>,supabase_storage_admin
+function,storage.enforce_bucket_name_length(),f,<default>,supabase_storage_admin
+function,storage.enforce_versioning_status_transition(),f,<default>,supabase_storage_admin
+function,storage.extension(name text),f,<default>,supabase_storage_admin
+function,storage.filename(name text),f,<default>,supabase_storage_admin
+function,storage.foldername(name text),f,<default>,supabase_storage_admin
+function,"storage.get_common_prefix(p_key text, p_prefix text, p_delimite",f,<default>,supabase_storage_admin
+function,"storage.get_size_by_bucket(noncurrent_versions text, delete_mar",f,<default>,supabase_storage_admin
+function,"storage.list_multipart_uploads_with_delimiter(bucket_id text, p",f,<default>,supabase_storage_admin
+function,"storage.list_objects_with_delimiter(_bucket_id text, prefix_par",f,<default>,supabase_storage_admin
+function,storage.operation(),f,<default>,supabase_storage_admin
+function,storage.protect_active_lifecycle_states(),f,{supabase_storage_admin=X/supabase_storage_admin},supabase_storage_admin
+function,storage.protect_bucket_control_columns(),f,<default>,supabase_storage_admin
+function,storage.protect_delete(),f,<default>,supabase_storage_admin
+function,"storage.reconcile_lifecycle_state(target_bucket_id text, policy",f,"{supabase_storage_admin=X/supabase_storage_admin,service_role=X/supabase_storage_admin}",supabase_storage_admin
+function,"storage.search(prefix text, bucketname text, limits integer, le",f,<default>,supabase_storage_admin
+function,"storage.search_by_timestamp(p_prefix text, p_bucket_id text, p_",f,<default>,supabase_storage_admin
+function,"storage.search_v2(prefix text, bucket_name text, limits integer",f,<default>,supabase_storage_admin
+function,storage.update_updated_at_column(),f,<default>,supabase_storage_admin
+function,storage.wake_lifecycle_state(),f,{supabase_storage_admin=X/supabase_storage_admin},supabase_storage_admin
+function,"vault._crypto_aead_det_decrypt(message bytea, additional bytea,",f,"{supabase_admin=X/supabase_admin,postgres=X*/supabase_admin,service_role=X/supabase_admin}",supabase_admin
+function,"vault._crypto_aead_det_encrypt(message bytea, additional bytea,",f,{supabase_admin=X/supabase_admin},supabase_admin
+function,vault._crypto_aead_det_noncegen(),f,{supabase_admin=X/supabase_admin},supabase_admin
+function,"vault.create_secret(new_secret text, new_name text, new_descrip",f,"{supabase_admin=X/supabase_admin,postgres=X*/supabase_admin,service_role=X/supabase_admin}",supabase_admin
+function,"vault.update_secret(secret_id uuid, new_secret text, new_name t",f,"{supabase_admin=X/supabase_admin,postgres=X*/supabase_admin,service_role=X/supabase_admin}",supabase_admin
+relation,auth.audit_log_entries,r,"{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.custom_oauth_providers,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.flow_state,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.identities,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.instances,r,"{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.mfa_amr_claims,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.mfa_challenges,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.mfa_factors,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.mfa_recovery_code_sets,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.mfa_recovery_codes,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.oauth_authorizations,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.oauth_client_states,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.oauth_clients,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.oauth_consents,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.one_time_tokens,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.refresh_tokens,r,"{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.refresh_tokens_id_seq,S,"{supabase_auth_admin=rwU/supabase_auth_admin,dashboard_user=rwU/supabase_auth_admin,postgres=rwU/supabase_auth_admin}",supabase_auth_admin
+relation,auth.saml_providers,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.saml_relay_states,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.schema_migrations,r,"{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=r*/supabase_auth_admin}",supabase_auth_admin
+relation,auth.scim_tokens,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.scim_users,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.sessions,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.sso_domains,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.sso_providers,r,"{postgres=ar*wdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.users,r,"{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.webauthn_challenges,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,auth.webauthn_credentials,r,"{postgres=arwdDxtm/supabase_auth_admin,supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",supabase_auth_admin
+relation,extensions.geography_columns,v,"{supabase_admin=arwdDxtm/supabase_admin,postgres=a*r*w*d*D*x*t*m*/supabase_admin,=r/supabase_admin}",supabase_admin
+relation,extensions.geometry_columns,v,"{supabase_admin=arwdDxtm/supabase_admin,postgres=a*r*w*d*D*x*t*m*/supabase_admin,=r/supabase_admin}",supabase_admin
+relation,extensions.pg_stat_statements,v,"{postgres=a*r*w*d*D*x*t*m*/postgres,=r/postgres,dashboard_user=arwdDxtm/postgres}",postgres
+relation,extensions.pg_stat_statements_info,v,"{postgres=a*r*w*d*D*x*t*m*/postgres,=r/postgres,dashboard_user=arwdDxtm/postgres}",postgres
+relation,extensions.spatial_ref_sys,r,"{supabase_admin=arwdDxtm/supabase_admin,postgres=a*r*w*d*D*x*t*m*/supabase_admin,=r/supabase_admin}",supabase_admin
+relation,public.demo_items,r,"{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",postgres
+relation,public.demo_items_id_seq,S,"{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",postgres
+relation,realtime.messages,p,"{supabase_realtime_admin=arwdDxtm/supabase_realtime_admin,postgres=a*r*wdDxtm/supabase_realtime_admin,dashboard_user=arwdDxtm/supabase_realtime_admin,anon=arw/supabase_realtime_admin,authenticated=arw/supabase_realtime_admin,service_role=arw/supabase_realtime_admin}",supabase_realtime_admin
+relation,realtime.schema_migrations,r,{supabase_admin=arwdDxtm/supabase_admin},supabase_admin
+relation,realtime.subscription,r,"{supabase_realtime_admin=arwdDxtm/supabase_realtime_admin,postgres=arwdDxtm/supabase_realtime_admin,dashboard_user=arwdDxtm/supabase_realtime_admin,anon=r/supabase_realtime_admin,authenticated=r/supabase_realtime_admin,service_role=r/supabase_realtime_admin}",supabase_realtime_admin
+relation,realtime.subscription_id_seq,S,"{supabase_realtime_admin=rwU/supabase_realtime_admin,postgres=rwU/supabase_realtime_admin,dashboard_user=rwU/supabase_realtime_admin,anon=U/supabase_realtime_admin,authenticated=U/supabase_realtime_admin,service_role=U/supabase_realtime_admin}",supabase_realtime_admin
+relation,storage.bucket_lifecycle_states,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,postgres=r/supabase_storage_admin}",supabase_storage_admin
+relation,storage.buckets,r,"{supabase_storage_admin=a*r*w*d*D*x*t*m*/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwd/supabase_storage_admin,anon=arwd/supabase_storage_admin,postgres=a*r*w*d*D*x*t*m*/supabase_storage_admin}",supabase_storage_admin
+relation,storage.buckets_analytics,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwd/supabase_storage_admin,anon=arwd/supabase_storage_admin}",supabase_storage_admin
+relation,storage.buckets_vectors,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=r/supabase_storage_admin,anon=r/supabase_storage_admin,authenticated=r/supabase_storage_admin}",supabase_storage_admin
+relation,storage.lifecycle_abandoned_artifacts,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,postgres=r/supabase_storage_admin}",supabase_storage_admin
+relation,storage.migrations,r,<default>,supabase_storage_admin
+relation,storage.objects,r,"{supabase_storage_admin=a*r*w*d*D*x*t*m*/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwd/supabase_storage_admin,anon=arwd/supabase_storage_admin,postgres=a*r*w*d*D*x*t*m*/supabase_storage_admin}",supabase_storage_admin
+relation,storage.s3_multipart_uploads,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}",supabase_storage_admin
+relation,storage.s3_multipart_uploads_parts,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}",supabase_storage_admin
+relation,storage.vector_indexes,r,"{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=r/supabase_storage_admin,anon=r/supabase_storage_admin,authenticated=r/supabase_storage_admin}",supabase_storage_admin
+relation,vault.decrypted_secrets,v,"{supabase_admin=arwdDxtm/supabase_admin,postgres=r*d*D*x*/supabase_admin,service_role=rd/supabase_admin}",supabase_admin
+relation,vault.secrets,r,"{supabase_admin=arwdDxtm/supabase_admin,postgres=r*d*D*x*/supabase_admin,service_role=rd/supabase_admin}",supabase_admin
+schema,auth,,"{supabase_admin=UC/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin,supabase_auth_admin=UC/supabase_admin,dashboard_user=UC/supabase_admin,postgres=U/supabase_admin}",supabase_admin
+schema,extensions,,"{postgres=UC/postgres,anon=U/postgres,authenticated=U/postgres,service_role=U/postgres,dashboard_user=UC/postgres}",postgres
+schema,graphql,,"{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin}",supabase_admin
+schema,graphql_public,,"{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin}",supabase_admin
+schema,pgbouncer,,<default>,pgbouncer
+schema,public,,"{pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,postgres=U/pg_database_owner,anon=U/pg_database_owner,authenticated=U/pg_database_owner,service_role=U/pg_database_owner}",pg_database_owner
+schema,realtime,,"{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,service_role=U/supabase_admin,supabase_realtime_admin=UC/supabase_admin,authenticated=U/supabase_admin}",supabase_admin
+schema,storage,,"{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin,supabase_storage_admin=U*C*/supabase_admin,dashboard_user=UC/supabase_admin}",supabase_admin
+schema,vault,,"{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,service_role=U/supabase_admin}",supabase_admin
