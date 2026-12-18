@@ -143,3 +143,17 @@ export interface AdminClaim {
   recipient_name: string;
   recipient_organisation_name: string | null;
 }
+
+/** GET /organisations/joinable: verified organisations a recipient may ask to join. */
+export interface JoinableOrganisation {
+  id: string;
+  name: string;
+}
+
+/** GET /admin/memberships/pending, for administrators only. */
+export interface PendingMembership {
+  id: string;
+  full_name: string;
+  organisation_name: string;
+  requested_at: string;
+}

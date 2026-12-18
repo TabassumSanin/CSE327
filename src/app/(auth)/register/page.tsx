@@ -19,7 +19,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
+import { LiveRegister } from "@/components/auth/live-register";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
 
 type Role = "donor" | "recipient";
@@ -337,7 +339,10 @@ function RegisterForm() {
   );
 }
 
+/** With sign-in configured, people join with Google. Demo mode keeps the sample form. */
 export default function RegisterPage() {
+  const { state } = useSession();
+  if (state.status !== "unconfigured") return <LiveRegister />;
   return (
     <Suspense
       fallback={

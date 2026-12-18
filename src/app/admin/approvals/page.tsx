@@ -17,7 +17,9 @@ import {
   Building2,
   User,
 } from "lucide-react";
+import { LiveApprovals } from "@/components/admin/live-approvals";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -34,7 +36,14 @@ import { formatDate } from "@/lib/utils";
 const PER_PAGE = 5;
 type Decision = { user: AppUser; action: "approve" | "reject" } | null;
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminApprovalsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminApprovals />;
+  return <LiveApprovals />;
+}
+
+function DemoAdminApprovals() {
   const { users, updateUserStatus, notify } = useApp();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");

@@ -5,6 +5,7 @@ import { CalendarCheck, Clock, PackageCheck, Radio, UtensilsCrossed } from "luci
 import { DashboardList } from "@/components/dashboard/dashboard-list";
 import { useSession } from "@/components/providers/session-provider";
 import { ApiErrorNotice } from "@/components/recipient/api-error-notice";
+import { JoinOrganisation } from "@/components/recipient/join-organisation";
 import { RECIPIENT_STATUS } from "@/components/recipient/live-reservations";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
@@ -37,6 +38,7 @@ export function LiveRecipientDashboard() {
           </>
         }
       />
+      <JoinOrganisation />
       {error ? <ApiErrorNotice error={error} onRetry={reload} /> : null}
       {view === null || data === null ? (
         error ? null : <p role="status" className="mt-5 text-small text-muted">Loading dashboard…</p>
