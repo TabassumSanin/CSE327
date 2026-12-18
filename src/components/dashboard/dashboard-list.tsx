@@ -16,12 +16,14 @@ export function DashboardList({
   title,
   description,
   viewAllHref,
+  viewAllLabel = "View all",
   rows,
   emptyText,
 }: {
   title: string;
   description: string;
   viewAllHref: string;
+  viewAllLabel?: string;
   rows: DashboardRow[];
   emptyText: string;
 }) {
@@ -30,8 +32,8 @@ export function DashboardList({
       title={title}
       description={description}
       action={
-        <Link href={viewAllHref} aria-label={`View all: ${title}`} className="inline-flex items-center gap-1 text-caption font-semibold text-primary hover:underline">
-          View all <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        <Link href={viewAllHref} aria-label={`${viewAllLabel}: ${title}`} className="inline-flex items-center gap-1 text-caption font-semibold text-primary hover:underline">
+          {viewAllLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       }
       bodyClassName="p-0 md:p-0"

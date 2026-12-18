@@ -104,3 +104,42 @@ export interface PickupCode {
   code: string;
   expires_at: string;
 }
+
+/** GET /admin/overview, for administrators only. No emails, phones or addresses. */
+export interface AdminOverview {
+  users: number;
+  donations: number;
+  pending_reviews: number;
+  active_reservations: number;
+  completed_collections: number;
+  categories: { category: string | null; count: number }[];
+  recent_donations: {
+    id: string;
+    title: string | null;
+    category: string | null;
+    quantity_total: number | null;
+    quantity_unit: string | null;
+    available_quantity: number | null;
+    status: string;
+    review_status: string;
+    safe_until: string | null;
+    created_at: string;
+    donor_name: string;
+  }[];
+  recent_users: { id: string; full_name: string; role: string; account_status: string; created_at: string }[];
+}
+
+/** GET /admin/claims, for administrators only. No pickup address or code. */
+export interface AdminClaim {
+  id: string;
+  status: string;
+  quantity_reserved: number;
+  quantity_unit: string | null;
+  reserved_at: string;
+  expires_at: string;
+  collected_at: string | null;
+  listing_title: string | null;
+  donor_name: string;
+  recipient_name: string;
+  recipient_organisation_name: string | null;
+}
