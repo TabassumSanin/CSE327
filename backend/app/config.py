@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     jwt_leeway_seconds: int = 30
     jwks_cache_seconds: int = 300
 
+    # Keys the pickup-code hashes (U16, TQ6). At least 32 characters. Without
+    # it only the pickup-code endpoints answer 503.
+    pickup_code_secret: SecretStr | None = None
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
@@ -45,6 +49,7 @@ class Settings(BaseSettings):
         "google_client_secret",
         "session_secret",
         "supabase_url",
+        "pickup_code_secret",
         mode="before",
     )
     @classmethod

@@ -157,3 +157,27 @@ class ListingRejectIn(BaseModel):
 class ListingReviewOut(BaseModel):
     id: uuid.UUID
     review_status: Literal["approved", "rejected"]
+
+
+class PickupDetailsOut(BaseModel):
+    """Only for the recipient of a confirmed reservation."""
+
+    pickup_address: str | None
+    pickup_instructions: str | None
+    pickup_start: datetime | None
+    pickup_end: datetime | None
+
+
+class PickupCodeOut(BaseModel):
+    """The only response that ever carries a pickup code."""
+
+    code: str
+    expires_at: datetime
+
+
+class ClaimCompleteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    code: Annotated[
+        str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")
+    ]

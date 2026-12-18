@@ -13,6 +13,7 @@ from decimal import Decimal
 
 from fastapi import HTTPException
 from sqlalchemy import text
+from sqlalchemy.engine import Result
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
@@ -45,6 +46,10 @@ _ERRORS: dict[str, HTTPException] = {
     "claim_bad_quantity": unprocessable("That quantity is not available"),
     "claim_not_found": not_found("Reservation not found"),
     "claim_bad_reason": unprocessable("A cancellation reason is required"),
+    # Collection session 1
+    "claim_not_confirmed": conflict("This reservation is not confirmed"),
+    "claim_pickup_ended": conflict("The pickup window has ended"),
+    "claim_bad_code": unprocessable("That pickup code is not correct"),
 }
 
 # Status words returned (not raised) by confirm/cancel for stale state, so the
@@ -74,14 +79,18 @@ def map_database_error(exc: DBAPIError) -> HTTPException | None:
     return None
 
 
-def _call(session: Session, statement, params: dict) -> object:
+def call(session: Session, statement, params: dict) -> Result:
     try:
-        return session.execute(statement, params).scalar_one()
+        return session.execute(statement, params)
     except DBAPIError as exc:
         mapped = map_database_error(exc)
         if mapped is None:
             raise
         raise mapped from None
+
+
+def _call(session: Session, statement, params: dict) -> object:
+    return call(session, statement, params).scalar_one()
 
 
 def expire_stale_claims(session: Session) -> None:
