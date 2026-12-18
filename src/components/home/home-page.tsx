@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { foodCategories } from "@/lib/nav";
+import { formatPickup } from "@/lib/pickup-time";
 import type { Donation } from "@/types";
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -17,17 +18,6 @@ const featuredIds = ["DON-1001", "DON-1011", "DON-1005"];
 
 function formatNumber(value: number, language: "en" | "bn") {
   return value.toLocaleString(language === "bn" ? "bn-BD" : "en-US");
-}
-
-function formatPickup(value: string, language: "en" | "bn") {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
 }
 
 function shortPlace(value: string) {

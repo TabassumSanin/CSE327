@@ -17,7 +17,9 @@ import {
   Truck,
   XCircle,
 } from "lucide-react";
+import { LiveCollections } from "@/components/recipient/live-collections";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Tabs } from "@/components/ui/tabs";
@@ -38,7 +40,14 @@ const tabs = [
 
 const issueTypes = ["Quantity mismatch", "Food not as described", "Food safety concern", "Donor unreachable", "Collection point closed", "Other"];
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function RecipientCollectionsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoCollections />;
+  return <LiveCollections />;
+}
+
+function DemoCollections() {
   const { donations, reservations, updateReservation, notify } = useApp();
   const [tab, setTab] = useState("upcoming");
   const [completing, setCompleting] = useState<Reservation | null>(null);

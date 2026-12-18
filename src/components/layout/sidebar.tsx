@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { NavItem } from "@/lib/nav";
 import { useApp } from "@/components/providers/app-provider";
 import { useSession } from "@/components/providers/session-provider";
+import { organisationLine } from "@/lib/api/history";
 
 const roleMeta = {
   admin: { title: "Administrator", subtitle: "Platform control", icon: ShieldCheck },
@@ -38,10 +39,17 @@ export function Sidebar({
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const { t, language } = useApp();
-  const { signOut } = useSession();
+  const { state, signOut } = useSession();
   const router = useRouter();
   const meta = roleMeta[role];
   const RoleIcon = meta.icon;
+  // The sample organisation is for demo mode only; a signed-in person sees their own, or none.
+  const subtitle =
+    state.status === "unconfigured" || role === "admin"
+      ? meta.subtitle
+      : state.status === "signed-in"
+      ? organisationLine(state.user.memberships)
+      : null;
 
   const content = (
     <>
@@ -71,7 +79,7 @@ export function Sidebar({
         </span>
         <div className={cn("min-w-0", collapsed && "lg:hidden")}>
           <p className="truncate text-caption font-semibold text-primary">{meta.title}</p>
-          <p className="truncate text-[11px] text-muted">{meta.subtitle}</p>
+          {subtitle ? <p className="truncate text-[11px] text-muted">{subtitle}</p> : null}
         </div>
       </div>
 
