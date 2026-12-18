@@ -1,0 +1,58 @@
+/**
+ * Response shapes of the backend's `/api/v1` endpoints.
+ *
+ * These mirror `backend/app/api/v1/schemas.py`. The backend deliberately leaves
+ * out pickup address, exact location, pickup instructions, transport notes and
+ * the donor's identity from listings, and pickup-code data from claims, so
+ * those fields do not exist here either.
+ */
+
+export type AppRole = "donor" | "recipient" | "admin";
+
+export const APP_ROLES: readonly AppRole[] = ["donor", "recipient", "admin"];
+
+export function isAppRole(value: unknown): value is AppRole {
+  return typeof value === "string" && (APP_ROLES as readonly string[]).includes(value);
+}
+
+export interface MembershipSummary {
+  organisation_id: string;
+  member_role: string;
+  status: string;
+}
+
+export interface MeResponse {
+  id: string;
+  full_name: string;
+  role: string;
+  account_status: string;
+  memberships: MembershipSummary[];
+}
+
+export interface ListingSummary {
+  id: string;
+  title: string | null;
+  category: string | null;
+  quantity_total: number | null;
+  quantity_unit: string | null;
+  available_quantity: number | null;
+  allergens: string[];
+  safe_until: string | null;
+  pickup_start: string | null;
+  pickup_end: string | null;
+  status: string;
+  review_status: string;
+  organisation_id: string | null;
+  is_own: boolean;
+}
+
+export interface ClaimSummary {
+  id: string;
+  listing_id: string;
+  status: string;
+  quantity_reserved: number;
+  reserved_at: string;
+  expires_at: string;
+  collected_at: string | null;
+  side: "recipient" | "donor" | "organisation";
+}

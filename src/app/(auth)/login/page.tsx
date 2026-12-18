@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -9,84 +9,64 @@ import {
   Building2,
   Eye,
   EyeOff,
-  HeartHandshake,
   Leaf,
   ShieldCheck,
   Sparkles,
   UserCheck,
-  Users,
 } from "lucide-react";
-import { Button, buttonStyles } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { useApp } from "@/components/providers/app-provider";
-import { authErrorMessage, googleSignInUrl } from "@/lib/auth";
-import { cn } from "@/lib/utils";
-
-const roles = [
-  { id: "donor", label: "Donor", icon: HeartHandshake, email: "nusrat@greenharvest.org" },
-  { id: "recipient", label: "Recipient", icon: Users, email: "imran@hopekitchen.org" },
-  { id: "admin", label: "Administrator", icon: ShieldCheck, email: "admin@smartfoodexchange.org" },
-] as const;
-
-/** Google's "G" mark, as the sign-in button guidelines require. */
-function GoogleMark() {
-  return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden focusable="false">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.45c-.28 1.5-1.125 2.775-2.395 3.63v3.02h3.875c2.265-2.085 3.56-5.16 3.56-8.865z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-3.02c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.29v3.105C3.265 21.31 7.31 24 12 24z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.285 14.275c-.24-.72-.38-1.49-.38-2.275s.14-1.555.38-2.275V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.995-3.105z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.775c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.265 2.69 1.29 6.62l3.995 3.105c.945-2.835 3.59-4.945 6.715-4.945z"
-      />
-    </svg>
-  );
-}
+import { useSession } from "@/components/providers/session-provider";
+import { authErrorMessage } from "@/lib/auth";
+import { postSignInPath } from "@/lib/safe-redirect";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { notify, t } = useApp();
-  const [role, setRole] = useState<(typeof roles)[number]["id"]>("donor");
-  const [email, setEmail] = useState("nusrat@greenharvest.org");
-  const [password, setPassword] = useState("demo1234");
+  const { state, signIn, signOut } = useSession();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // The backend's OAuth callback is a top-level navigation, so it cannot
   // render an error itself. It redirects here with a coarse `?error=<slug>`.
   const authError = authErrorMessage(params.get("error"));
 
-  const selectRole = (next: (typeof roles)[number]) => {
-    setRole(next.id);
-    setEmail(next.email);
-    setPassword("demo1234");
-    setErrors({});
-  };
+  // Once Supabase has a session and the backend has said who this is, go to
+  // the page they asked for (if it is inside their own area) or their dashboard.
+  // The role comes from GET /api/v1/me, never from this form.
+  const signedInRole = state.status === "signed-in" ? state.user.role : null;
+  useEffect(() => {
+    if (signedInRole) router.replace(postSignInPath(signedInRole, params.get("next")));
+  }, [signedInRole, router, params]);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  useEffect(() => {
+    if (state.status !== "loading") setSubmitting(false);
+  }, [state.status]);
+
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
-    if (password.length < 6) next.password = "Password must be at least 6 characters.";
+    if (!password) next.password = "Enter your password.";
     setErrors(next);
+    setFormError(null);
     if (Object.keys(next).length > 0) return;
     setSubmitting(true);
-    setTimeout(() => {
-      notify(`Signed in as ${role === "admin" ? "administrator" : role}.`);
-      router.push(`/${role}/dashboard`);
-    }, 600);
+    const result = await signIn(email.trim(), password);
+    if (!result.ok) {
+      setSubmitting(false);
+      setFormError(result.message);
+      return;
+    }
+    setPassword("");
+    notify("Signed in.");
   };
 
   return (
@@ -149,7 +129,7 @@ function LoginForm() {
             </span>
           </div>
           <h2 className="text-h1 text-ink">{t("login")}</h2>
-          <p className="mt-1 text-small text-muted">Choose a workspace and sign in to continue.</p>
+          <p className="mt-1 text-small text-muted">Sign in with your account email and password.</p>
 
           {authError ? (
             <div
@@ -161,46 +141,40 @@ function LoginForm() {
             </div>
           ) : null}
 
-          {/* A real navigation, not a fetch: the backend answers with a 307 to
-              Google and the callback sets its cookie on a redirect. See
-              src/lib/auth.ts for why script cannot follow that chain. */}
-          <a href={googleSignInUrl()} className={cn(buttonStyles("outline", "md"), "mt-5 w-full")}>
-            <GoogleMark />
-            Continue with Google
-          </a>
+          {/* Google sign-in through the custom backend OAuth is not approved
+              (AUTH-01), so its button is not shown. Google through Supabase
+              Auth comes in a later session. */}
 
-          <div className="my-5 flex items-center gap-3" aria-hidden>
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-caption text-muted">or use the demo form</span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
+          {state.status === "unconfigured" ? (
+            <div role="status" className="mt-4 rounded-xl border border-line bg-cream p-3 text-caption text-muted">
+              Sign-in is not configured in this build. You can still look around the demo:{" "}
+              <Link href="/donor/dashboard" className="font-semibold text-primary hover:underline">donor</Link>,{" "}
+              <Link href="/recipient/dashboard" className="font-semibold text-primary hover:underline">recipient</Link> or{" "}
+              <Link href="/admin/dashboard" className="font-semibold text-primary hover:underline">administrator</Link>.
+            </div>
+          ) : null}
 
-          <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Account role">
-            {roles.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={role === item.id}
-                  onClick={() => selectRole(item)}
-                  className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-caption font-medium transition",
-                    role === item.id
-                      ? "border-primary bg-lightgreen text-primary"
-                      : "border-line bg-white text-muted hover:border-secondary hover:text-primary"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+          {state.status === "error" ? (
+            <div role="alert" className="mt-4 rounded-xl border border-risk-review/30 bg-risk-review-bg p-3">
+              <p className="text-caption text-risk-review">{state.message}</p>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="mt-2 text-caption font-semibold text-primary hover:underline"
+              >
+                Sign out and use another account
+              </button>
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit} noValidate className="mt-5">
             <div className="space-y-4">
+              {formError ? (
+                <div role="alert" className="flex items-start gap-2 rounded-xl border border-risk-review/30 bg-risk-review-bg p-3">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-risk-review" aria-hidden />
+                  <p className="text-caption text-risk-review">{formError}</p>
+                </div>
+              ) : null}
               <Field label={t("email")} htmlFor="email" required error={errors.email}>
                 <Input
                   id="email"
@@ -257,19 +231,18 @@ function LoginForm() {
                 </button>
               </div>
 
-              <Button type="submit" className="w-full" loading={submitting}>
-                Sign in as {roles.find((item) => item.id === role)?.label}
+              <Button
+                type="submit"
+                className="w-full"
+                loading={submitting}
+                disabled={state.status === "unconfigured"}
+              >
+                Sign in
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </form>
 
-          <div className="mt-4 rounded-xl border border-line bg-white p-3">
-            <p className="text-caption font-semibold text-ink">Demo credentials</p>
-            <p className="mt-0.5 text-caption text-muted">
-              {email} · password: demo1234. Choose a role above to load its demo account.
-            </p>
-          </div>
 
           <p className="mt-5 text-center text-small text-muted">
             New to Smart Food Exchange?{" "}

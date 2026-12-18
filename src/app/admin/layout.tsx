@@ -1,13 +1,14 @@
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { GuardedDashboardShell } from "@/components/auth/role-guard";
 import { currentAdmin } from "@/data/mock";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DashboardShell
+    <GuardedDashboardShell
       role="admin"
-      user={{ name: currentAdmin.name, subtitle: currentAdmin.role, color: "#245C45" }}
+      color="#245C45"
+      demoUser={{ name: currentAdmin.name, subtitle: currentAdmin.role }}
     >
       {children}
-    </DashboardShell>
+    </GuardedDashboardShell>
   );
 }

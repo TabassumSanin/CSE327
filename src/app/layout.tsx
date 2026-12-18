@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/app-provider";
+import { SessionProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/toaster";
 
 const dmSans = DM_Sans({
@@ -37,10 +38,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${dmSans.variable} ${fraunces.variable} ${hindSiliguri.variable}`}
     >
       <body className="font-sans antialiased">
-        <AppProvider>
-          {children}
-          <Toaster />
-        </AppProvider>
+        <SessionProvider>
+          <AppProvider>
+            {children}
+            <Toaster />
+          </AppProvider>
+        </SessionProvider>
       </body>
     </html>
   );

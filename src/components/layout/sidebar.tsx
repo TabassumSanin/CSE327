@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/lib/nav";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 
 const roleMeta = {
   admin: { title: "Administrator", subtitle: "Platform control", icon: ShieldCheck },
@@ -37,6 +38,8 @@ export function Sidebar({
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const { t, language } = useApp();
+  const { signOut } = useSession();
+  const router = useRouter();
   const meta = roleMeta[role];
   const RoleIcon = meta.icon;
 
@@ -101,16 +104,20 @@ export function Sidebar({
       </nav>
 
       <div className={cn("border-t border-line p-3", collapsed && "lg:px-2")}>
-        <Link
-          href="/"
+        <button
+          type="button"
+          onClick={async () => {
+            await signOut();
+            router.push("/login");
+          }}
           className={cn(
-            "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-label text-muted transition hover:bg-error hover:text-[#8C2F27]",
+            "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-label text-muted transition hover:bg-error hover:text-[#8C2F27]",
             collapsed && "lg:justify-center lg:px-2"
           )}
         >
           <LogOut className="h-[18px] w-[18px] shrink-0" />
           <span className={cn(collapsed && "lg:hidden")}>{t("logout")}</span>
-        </Link>
+        </button>
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}

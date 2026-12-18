@@ -1,15 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarClock,
   CheckCircle2,
+  Clock3,
   Filter,
+  Layers,
   Leaf,
   PackageCheck,
+  Radio,
   SearchX,
   Sparkles,
+  TriangleAlert,
   UtensilsCrossed,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
@@ -23,13 +27,288 @@ import { FoodCard } from "@/components/ui/food-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Modal } from "@/components/ui/modal";
-import { daysUntil } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
+import { useSession } from "@/components/providers/session-provider";
+import { api, ApiError, type ListingSummary } from "@/lib/api";
+import {
+  CATEGORY_LABELS,
+  browsableListings,
+  categoryLabel,
+  hoursLeft,
+  quantityText,
+  safeUntilText,
+  sortListings,
+  type ListingSort,
+} from "@/lib/api/listings";
+import { daysUntil, formatDateTime } from "@/lib/utils";
 import type { Donation } from "@/types";
 
 const PAGE_SIZE = 6;
 const categories = ["Prepared Food", "Packaged Food", "Produce", "Bakery", "Refrigerated", "Frozen"];
 
+/**
+ * "Available food" for recipients.
+ *
+ * With sign-in configured, this screen shows live listings from the backend
+ * (GET /api/v1/listings), limited by row-level security to what the signed-in
+ * person may see. Reserving and the detail page are not connected yet, so they
+ * are shown as "Coming soon" instead of changing sample data.
+ *
+ * Without sign-in configured (demo mode), the previous sample-data screen is
+ * shown unchanged.
+ */
 export default function AvailableFoodPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAvailableFood />;
+  return <LiveAvailableFood />;
+}
+
+const LIVE_PAGE_SIZE = 6;
+const liveCategories = Object.keys(CATEGORY_LABELS);
+
+function LiveAvailableFood() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { signOut } = useSession();
+  const [rows, setRows] = useState<ListingSummary[] | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
+  const [category, setCategory] = useState("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ListingSort>("safe_until");
+  const [expiringOnly, setExpiringOnly] = useState(false);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setRows(null);
+    setError(null);
+    api
+      .get<ListingSummary[]>("/listings", { signal: controller.signal })
+      .then((data) => {
+        setLoadedAt(Date.now());
+        setRows(Array.isArray(data) ? data : []);
+      })
+      .catch((caught: unknown) => {
+        if (caught instanceof DOMException && caught.name === "AbortError") return;
+        setError(caught instanceof ApiError ? caught : new ApiError("bad_response"));
+      });
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  const available = useMemo(() => (rows ? browsableListings(rows, loadedAt) : []), [rows, loadedAt]);
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    const matching = available.filter((item) => {
+      if (category !== "all" && item.category !== category) return false;
+      if (expiringOnly) {
+        const hours = hoursLeft(item.safe_until, loadedAt);
+        if (hours === null || hours >= 48) return false;
+      }
+      if (term) {
+        const haystack = `${item.title ?? ""} ${categoryLabel(item.category)}`.toLowerCase();
+        if (!haystack.includes(term)) return false;
+      }
+      return true;
+    });
+    return sortListings(matching, sort);
+  }, [available, category, expiringOnly, search, sort, loadedAt]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / LIVE_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visible = filtered.slice((currentPage - 1) * LIVE_PAGE_SIZE, currentPage * LIVE_PAGE_SIZE);
+
+  const expiringSoon = available.filter((item) => {
+    const hours = hoursLeft(item.safe_until, loadedAt);
+    return hours !== null && hours < 24;
+  }).length;
+  const categoryCount = new Set(available.map((item) => item.category ?? "")).size;
+
+  const reset = () => {
+    setCategory("all");
+    setSearch("");
+    setSort("safe_until");
+    setExpiringOnly(false);
+    setPage(1);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Available Food"
+        description="Food listings that are open for collection right now, from the live system."
+        actions={
+          <Badge tone="green">
+            <Radio className="h-3.5 w-3.5" aria-hidden /> Live data
+          </Badge>
+        }
+      />
+
+      {error ? (
+        <div role="alert" className="card mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-small text-ink">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-risk-review" aria-hidden />
+            {error.message}
+          </p>
+          {error.kind === "signed_out" ? (
+            <Button
+              onClick={async () => {
+                await signOut();
+                router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+              }}
+            >
+              Sign in again
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
+              Try again
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {!error && rows === null ? (
+        <p role="status" className="mt-5 text-small text-muted">
+          Loading listings…
+        </p>
+      ) : null}
+
+      {rows !== null ? (
+        <>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <StatCard label="Available Listings" value={available.length} icon={UtensilsCrossed} />
+            <StatCard label="Safe Time Under 24h" value={expiringSoon} icon={CalendarClock} tone="amber" hint="Collect these first" />
+            <StatCard label="Food Categories" value={categoryCount} icon={Layers} tone="blue" />
+          </div>
+
+          <div className="card mt-4 p-3 md:p-4">
+            <div className="space-y-3">
+              <Tabs
+                options={[
+                  { value: "all", label: "All food", count: available.length },
+                  ...liveCategories.map((item) => ({
+                    value: item,
+                    label: categoryLabel(item),
+                    count: available.filter((listing) => listing.category === item).length,
+                  })),
+                ]}
+                value={category}
+                onChange={(value) => { setCategory(value); setPage(1); }}
+              />
+              <div className="flex flex-col gap-2 lg:flex-row">
+                <SearchField
+                  value={search}
+                  onChange={(value) => { setSearch(value); setPage(1); }}
+                  placeholder="Search by food name or category..."
+                  className="flex-1"
+                  ariaLabel="Search available food"
+                />
+                <Select value={sort} onChange={(event) => setSort(event.target.value as ListingSort)} className="lg:w-48" aria-label="Sort available food">
+                  <option value="safe_until">Safe time ending soonest</option>
+                  <option value="quantity">Most available</option>
+                  <option value="title">Name A–Z</option>
+                </Select>
+                <Button variant="outline" onClick={reset}><Filter className="h-4 w-4" /> Reset</Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-caption text-ink">
+                  <input type="checkbox" checked={expiringOnly} onChange={(event) => { setExpiringOnly(event.target.checked); setPage(1); }} className="h-4 w-4 rounded accent-[#245C45]" />
+                  Safe time ends within 2 days
+                </label>
+                <p className="text-caption text-muted">{filtered.length} listing{filtered.length === 1 ? "" : "s"} found</p>
+              </div>
+            </div>
+          </div>
+
+          {visible.length ? (
+            <>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {visible.map((listing) => (
+                  <LiveListingCard key={listing.id} listing={listing} now={loadedAt} />
+                ))}
+              </div>
+              <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} totalItems={filtered.length} label="listings" />
+                <p className="flex items-center gap-1.5 text-caption text-muted">
+                  <Leaf className="h-3.5 w-3.5 text-secondary" /> Pickup address is shared after a claim is confirmed.
+                </p>
+              </div>
+            </>
+          ) : (
+            <div className="mt-4">
+              <EmptyState
+                icon={SearchX}
+                title={available.length ? "No listings match these filters" : "No food is available right now"}
+                description={available.length ? "Try clearing the filters." : "New listings appear here once donors publish them and they pass review."}
+                action={available.length ? <Button variant="outline" onClick={reset}>Clear filters</Button> : undefined}
+              />
+            </div>
+          )}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function LiveListingCard({ listing, now }: { listing: ListingSummary; now: number }) {
+  const title = listing.title ?? "Untitled listing";
+  const hours = hoursLeft(listing.safe_until, now);
+  const urgent = hours !== null && hours < 24;
+  const pickupWindow =
+    listing.pickup_start && listing.pickup_end
+      ? `${formatDateTime(listing.pickup_start)} – ${formatDateTime(listing.pickup_end)}`
+      : null;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card">
+      <div className="relative">
+        <PhotoPlaceholder alt={title} label={title} aspect="card" framed={false} className="rounded-none" sizes="(max-width: 768px) 100vw, 33vw" />
+        <span className="absolute left-3 top-3 rounded-lg border border-line bg-white/95 px-2.5 py-1 text-caption font-medium text-ink">
+          {categoryLabel(listing.category)}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="font-display line-clamp-1 text-h3 text-ink">{title}</h3>
+        {listing.allergens.length ? (
+          <p className="mt-1 text-caption text-muted">Allergens: {listing.allergens.join(", ")}</p>
+        ) : null}
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-caption">
+          <div className="rounded-lg bg-page px-2.5 py-2">
+            <dt className="flex items-center gap-1 text-muted">
+              <PackageCheck className="h-3.5 w-3.5" aria-hidden /> Available
+            </dt>
+            <dd className="mt-0.5 font-semibold text-ink">{quantityText(listing.available_quantity, listing.quantity_unit)}</dd>
+          </div>
+          <div className="rounded-lg bg-page px-2.5 py-2">
+            <dt className="flex items-center gap-1 text-muted">
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden /> Safe for
+            </dt>
+            <dd className={`mt-0.5 font-semibold ${urgent ? "text-risk-soon" : "text-ink"}`}>{safeUntilText(listing.safe_until, now)}</dd>
+          </div>
+        </dl>
+        {pickupWindow ? (
+          <p className="mt-3 flex items-start gap-1.5 text-caption text-muted">
+            <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>Pickup: {pickupWindow}</span>
+          </p>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+          <span className="flex items-center gap-1 text-caption text-muted">
+            <CheckCircle2 className="h-3.5 w-3.5 text-secondary" aria-hidden /> Passed review
+          </span>
+          <Button size="sm" variant="soft" disabled title="Reserving through the live system is coming soon">
+            Reserve · Coming soon
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function DemoAvailableFood() {
   const { donations, reserveFood } = useApp();
   const router = useRouter();
   const [category, setCategory] = useState("all");
