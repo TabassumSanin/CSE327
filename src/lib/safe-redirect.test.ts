@@ -1,27 +1,11 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-
-// Same resolver hook as src/lib/assessment.test.ts.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith(".") && !/\.[cm]?[jt]sx?$/.test(specifier)) {
-      try {
-        return nextResolve(specifier + ".ts", context);
-      } catch {
-        /* fall through to the default resolution */
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { isSafeRelativePath, postSignInPath } = await import("./safe-redirect");
+import { isSafeRelativePath, postSignInPath } from "./safe-redirect";
 
 /**
  * The `next` parameter after sign-in is attacker-controlled.
  *
- * Run with: node --experimental-strip-types --test src/lib/safe-redirect.test.ts
+ * Run with: npm test
  */
 
 test("accepts plain same-site paths", () => {

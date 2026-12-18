@@ -1,28 +1,11 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-
-// Same resolver hook as src/lib/assessment.test.ts.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith(".") && !/\.[cm]?[jt]sx?$/.test(specifier)) {
-      try {
-        return nextResolve(specifier + ".ts", context);
-      } catch {
-        /* fall through to the default resolution */
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { NOT_GIVEN, browsableListings, categoryLabel, hoursLeft, quantityText, safeUntilText, sortListings } =
-  await import("./listings");
+import { NOT_GIVEN, browsableListings, categoryLabel, hoursLeft, quantityText, safeUntilText, sortListings } from "./listings";
 
 /**
  * Tests for the "Available food" listing helpers.
  *
- * Run with: node --experimental-strip-types --test src/lib/api/listings.test.ts
+ * Run with: npm test
  */
 
 const NOW = Date.parse("2026-12-18T12:00:00Z");

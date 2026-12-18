@@ -1,28 +1,11 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-
-// Same resolver hook as src/lib/assessment.test.ts: lets extensionless
-// relative imports load the .ts file under Node's test runner.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith(".") && !/\.[cm]?[jt]sx?$/.test(specifier)) {
-      try {
-        return nextResolve(specifier + ".ts", context);
-      } catch {
-        /* fall through to the default resolution */
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { ApiError, buildApiUrl, createApiClient, normaliseOrigin } = await import("./client");
+import { ApiError, buildApiUrl, createApiClient, normaliseOrigin } from "./client";
 
 /**
  * Tests for the /api/v1 client.
  *
- * Run with: node --experimental-strip-types --test src/lib/api/client.test.ts
+ * Run with: npm test
  */
 
 const TOKEN = "header.payload.signature";
