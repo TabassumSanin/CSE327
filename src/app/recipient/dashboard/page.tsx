@@ -11,7 +11,9 @@ import {
   UtensilsCrossed,
   Users,
 } from "lucide-react";
+import { LiveRecipientDashboard } from "@/components/recipient/live-recipient-dashboard";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -22,7 +24,14 @@ import { currentRecipient } from "@/data/mock";
 import { daysUntil, formatDate, isExpired } from "@/lib/utils";
 import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function RecipientDashboardPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoRecipientDashboard />;
+  return <LiveRecipientDashboard />;
+}
+
+function DemoRecipientDashboard() {
   const { donations, reservations, notifications } = useApp();
 
   const available = donations.filter(

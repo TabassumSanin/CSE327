@@ -32,7 +32,7 @@ import { formatDateTime } from "@/lib/utils";
 /** Wait a moment after a countdown ends, so the server's clock has passed the deadline too. */
 const EXPIRY_RELOAD_DELAY_MS = 1500;
 
-const STATUS: Record<string, { badge: string; label: string }> = {
+export const RECIPIENT_STATUS: Record<string, { badge: string; label: string }> = {
   provisional: { badge: "provisional", label: "Needs confirmation" },
   reserved: { badge: "confirmed", label: "Confirmed" },
   on_the_way: { badge: "in-progress", label: "On the way" },
@@ -242,7 +242,7 @@ function ReservationCard({
   onCancel: () => void;
   onHoldEnded: (claimId: string) => void;
 }) {
-  const status = STATUS[claim.status] ?? { badge: claim.status, label: claim.status };
+  const status = RECIPIENT_STATUS[claim.status] ?? { badge: claim.status, label: claim.status };
   const tab = claimTab(claim.status);
   const deadline = deadlineText(claim);
 
