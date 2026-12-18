@@ -4,7 +4,8 @@
  * These mirror `backend/app/api/v1/schemas.py`. The backend deliberately leaves
  * out pickup address, exact location, pickup instructions, transport notes and
  * the donor's identity from listings, and pickup-code data from claims, so
- * those fields do not exist here either.
+ * those fields do not exist there either. Only PickupDetails and PickupCode,
+ * for the recipient of a confirmed reservation, carry them.
  */
 
 export type AppRole = "donor" | "recipient" | "admin";
@@ -88,4 +89,18 @@ export interface PendingListing {
   submitted_at: string;
   donor_name: string;
   organisation_name: string | null;
+}
+
+/** GET /claims/{id}/pickup: the recipient's own confirmed reservation only. */
+export interface PickupDetails {
+  pickup_address: string | null;
+  pickup_instructions: string | null;
+  pickup_start: string | null;
+  pickup_end: string | null;
+}
+
+/** POST /claims/{id}/pickup-code: the only response that carries a code. */
+export interface PickupCode {
+  code: string;
+  expires_at: string;
 }

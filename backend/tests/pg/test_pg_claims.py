@@ -54,6 +54,10 @@ FUNCTIONS = [
     "app_private.pending_listings()",
     "app_private.approve_listing(uuid)",
     "app_private.reject_listing(uuid,text)",
+    # Collection session 1
+    "app_private.claim_pickup_details(uuid)",
+    "app_private.issue_pickup_code(uuid,text)",
+    "app_private.complete_claim(uuid,text)",
 ]
 
 MISMATCHES = text(

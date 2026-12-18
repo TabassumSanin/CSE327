@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.api.v1.schemas import (
     ClaimCancelIn,
+    ClaimCompleteIn,
     ClaimCreateIn,
     ClaimOut,
     ListingCreateIn,
@@ -29,7 +30,10 @@ from app.api.v1.schemas import (
     MembershipOut,
     MeOut,
     PendingListingOut,
+    PickupCodeOut,
+    PickupDetailsOut,
 )
+from app.claims import pickup
 from app.claims import service as claims
 from app.identity.context import RequestContext, require_role
 from app.identity.errors import bad_request, not_found
@@ -210,6 +214,39 @@ def cancel_claim(
     result = claims.cancel_claim(context.session, claim_id, body.reason)
     if result != "cancelled":
         return _stale(result)
+    return _claim_out(context, claim_id)
+
+
+@router.get("/claims/{claim_id}/pickup", response_model=PickupDetailsOut)
+def read_pickup_details(
+    claim_id: uuid.UUID,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    return PickupDetailsOut(**pickup.pickup_details(context.session, claim_id))
+
+
+@router.post("/claims/{claim_id}/pickup-code", response_model=PickupCodeOut)
+def issue_pickup_code(
+    claim_id: uuid.UUID,
+    response: Response,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    code, expires_at = pickup.issue_code(context.session, claim_id)
+    response.headers["Cache-Control"] = "no-store"
+    return PickupCodeOut(code=code, expires_at=expires_at)
+
+
+@router.post("/claims/{claim_id}/complete", response_model=ClaimOut)
+def complete_claim(
+    claim_id: uuid.UUID,
+    body: ClaimCompleteIn,
+    context: RequestContext = Depends(donor_only, scope="function"),
+):
+    result = pickup.complete_claim(context.session, claim_id, body.code)
+    if result != "completed":
+        # Returned, not raised, so the failed attempt is committed.
+        code, detail = pickup.REFUSALS.get(result, (409, "Conflict"))
+        return JSONResponse(status_code=code, content={"detail": detail})
     return _claim_out(context, claim_id)
 
 

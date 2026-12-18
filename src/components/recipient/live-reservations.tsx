@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck, Clock, Package, PackageCheck, Radio, SearchX, Truck } from "lucide-react";
 import { ApiErrorNotice } from "@/components/recipient/api-error-notice";
+import { PickupPanel } from "@/components/recipient/pickup-panel";
 import { useApp } from "@/components/providers/app-provider";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -31,7 +32,7 @@ import { formatDateTime } from "@/lib/utils";
 /** Wait a moment after a countdown ends, so the server's clock has passed the deadline too. */
 const EXPIRY_RELOAD_DELAY_MS = 1500;
 
-const STATUS: Record<string, { badge: string; label: string }> = {
+export const RECIPIENT_STATUS: Record<string, { badge: string; label: string }> = {
   provisional: { badge: "provisional", label: "Needs confirmation" },
   reserved: { badge: "confirmed", label: "Confirmed" },
   on_the_way: { badge: "in-progress", label: "On the way" },
@@ -241,7 +242,7 @@ function ReservationCard({
   onCancel: () => void;
   onHoldEnded: (claimId: string) => void;
 }) {
-  const status = STATUS[claim.status] ?? { badge: claim.status, label: claim.status };
+  const status = RECIPIENT_STATUS[claim.status] ?? { badge: claim.status, label: claim.status };
   const tab = claimTab(claim.status);
   const deadline = deadlineText(claim);
 
@@ -266,6 +267,8 @@ function ReservationCard({
       </dl>
       {claim.status === "provisional" ? <HoldCountdown claim={claim} onEnded={onHoldEnded} /> : null}
       {deadline ? <p className="mt-2 text-caption text-muted">{deadline}</p> : null}
+      {claim.status === "reserved" ? <PickupPanel claim={claim} /> : null}
+      {claim.collected_at ? <p className="mt-2 text-caption text-muted">Collected {formatDateTime(claim.collected_at)}</p> : null}
       {tab === "pending" || tab === "confirmed" ? (
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           {tab === "pending" ? (

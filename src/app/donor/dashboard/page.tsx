@@ -13,7 +13,9 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { LiveDonorDashboard } from "@/components/donor/live-donor-dashboard";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { AreaChart, DonutChart } from "@/components/ui/charts";
@@ -24,7 +26,14 @@ import { currentDonor } from "@/data/mock";
 import { formatDate, getExpiryLabel } from "@/lib/utils";
 import { computeImpactStats, formatEstimatedMeals } from "@/lib/impact";
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function DonorDashboardPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoDonorDashboard />;
+  return <LiveDonorDashboard />;
+}
+
+function DemoDonorDashboard() {
   const { donations, reservations, notifications, notify } = useApp();
 
   const myDonations = donations.filter((item) => item.donor.id === currentDonor.id);

@@ -54,6 +54,7 @@ export const API_ERROR_MESSAGES: Record<ApiErrorKind, string> = {
 /**
  * The backend's fixed `detail` texts that the UI explains, with the wording
  * shown. They come from `backend/app/claims/service.py`,
+ * `backend/app/claims/pickup.py`,
  * `backend/app/listings/service.py` and `backend/app/identity/context.py`. A text missing here is not shown.
  */
 const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
@@ -70,6 +71,12 @@ const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   ["This reservation is not waiting for confirmation", "This reservation is not waiting for confirmation."],
   ["The pickup window has ended", "The pickup window has ended."],
   ["This reservation is no longer active", "This reservation is no longer active."],
+  ["This reservation is not confirmed", "This reservation is not confirmed."],
+  // backend/app/claims/pickup.py
+  ["That pickup code is not correct", "That code is not correct. Check it with the recipient and try again."],
+  ["Too many wrong codes. The recipient must get a new code", "Too many wrong codes. Ask the recipient to get a new code."],
+  ["The recipient has not created a pickup code yet", "The recipient has not created a pickup code yet."],
+  ["This reservation is not ready for collection", "This reservation is not ready for collection."],
   // backend/app/listings/service.py
   ["Some listing details are not valid", "Some details are not valid. Check the form and try again."],
   ["A temperature is required for refrigerated or frozen food", "Enter the temperature for refrigerated or frozen food."],
