@@ -88,6 +88,11 @@ const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   ["This listing is past its safe time or pickup window", "This food is past its safe time or pickup window, so it cannot be approved."],
   ["This listing is missing required details", "This listing is missing required details, so it cannot be approved."],
   ["A rejection reason is required", "Enter a reason for rejecting."],
+  // backend/app/memberships/service.py
+  ["This organisation cannot be joined", "This organisation cannot be joined right now. Choose another one."],
+  ["You already have a request or an organisation", "You already have an open request or an organisation."],
+  ["Request not found", "This request could not be found."],
+  ["This request has already been decided", "This request has already been decided."],
   // backend/app/identity/context.py
   ["Not an active member of this organisation", "You are not an active member of this organisation."],
   ["Account is not active", "Your account is not active. Please contact an administrator."],

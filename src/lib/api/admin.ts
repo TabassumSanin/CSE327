@@ -1,12 +1,20 @@
 /**
- * Rules behind the live admin dashboard and reservations. Pure functions only.
+ * Rules behind the live admin pages and membership requests. Pure functions only.
  * Every number comes from the rows the backend returned.
  */
 
 import { categoryLabel } from "./listings";
-import type { AdminClaim, AdminOverview } from "./types";
+import type { AdminClaim, AdminOverview, MembershipSummary } from "./types";
 
 const COLORS = ["#245C45", "#E0A13C", "#6FA88C", "#C8694A", "#8A9A5B", "#B7C9BE"];
+
+/** What a recipient still has to do about their organisation. */
+export function organisationStep(memberships: MembershipSummary[]): "member" | "waiting" | "rejected" | "ask" {
+  const has = (status: string) => memberships.some((item) => item.status === status);
+  if (has("active")) return "member";
+  if (has("pending")) return "waiting";
+  return has("rejected") ? "rejected" : "ask";
+}
 
 /** Category shares in whole percent, for the donut chart. */
 export function categoryShares(categories: AdminOverview["categories"]) {

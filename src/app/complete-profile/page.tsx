@@ -72,41 +72,31 @@ function CompleteProfileForm() {
       ) : null}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <button
-          type="button"
-          disabled={submitting !== null}
-          onClick={() => void chooseRole("donor")}
-          className="rounded-2xl border border-line bg-white p-5 text-left shadow-card transition hover:border-primary/30 hover:shadow-soft disabled:opacity-60"
-        >
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-lightgreen text-primary">
             <HeartHandshake className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-h3 text-ink">Donor</h2>
           <p className="mt-1 text-small text-muted">List surplus food for verified redistribution.</p>
           <span className="mt-4 inline-flex">
-            <Button type="button" loading={submitting === "donor"} disabled={submitting === "recipient"}>
+            <Button type="button" loading={submitting === "donor"} disabled={submitting === "recipient"} onClick={() => void chooseRole("donor")}>
               Continue as donor
             </Button>
           </span>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          disabled={submitting !== null}
-          onClick={() => void chooseRole("recipient")}
-          className="rounded-2xl border border-line bg-white p-5 text-left shadow-card transition hover:border-primary/30 hover:shadow-soft disabled:opacity-60"
-        >
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-cream text-primary">
             <Building2 className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-h3 text-ink">Recipient</h2>
           <p className="mt-1 text-small text-muted">Reserve available food for your organisation or community.</p>
           <span className="mt-4 inline-flex">
-            <Button type="button" variant="secondary" loading={submitting === "recipient"} disabled={submitting === "donor"}>
+            <Button type="button" variant="secondary" loading={submitting === "recipient"} disabled={submitting === "donor"} onClick={() => void chooseRole("recipient")}>
               Continue as recipient
             </Button>
           </span>
-        </button>
+        </div>
       </div>
 
       <p className="mt-6 text-caption text-muted">

@@ -2,6 +2,7 @@
 
 import { Building2, Radio } from "lucide-react";
 import { useSession } from "@/components/providers/session-provider";
+import { JoinOrganisation } from "@/components/recipient/join-organisation";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Avatar, InfoRow } from "@/components/ui/table";
@@ -26,6 +27,7 @@ export function LiveProfile() {
           </Badge>
         }
       />
+      <JoinOrganisation />
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <SectionCard title="Account">
           <div className="mb-3 flex items-center gap-3">
@@ -48,14 +50,18 @@ export function LiveProfile() {
                     <p className="break-words text-label font-semibold text-ink">{item.organisation_name || "Organisation not shown"}</p>
                     <p className="text-caption text-muted">{MEMBER_ROLES[item.member_role] ?? item.member_role}</p>
                   </div>
-                  {item.organisation_verified ? <StatusBadge status="verified" /> : null}
+                  {item.status !== "active" ? (
+                    <StatusBadge status={item.status} />
+                  ) : item.organisation_verified ? (
+                    <StatusBadge status="verified" />
+                  ) : null}
                 </li>
               ))}
             </ul>
           ) : (
             <p className="py-6 text-small text-muted">
               {user.role === "recipient"
-                ? "You are not in an organisation yet. An administrator must add you before you can reserve food."
+                ? "You are not in an organisation yet."
                 : "You are not in an organisation. You can still donate food."}
             </p>
           )}

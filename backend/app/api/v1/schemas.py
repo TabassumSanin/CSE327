@@ -161,6 +161,38 @@ class PendingListingOut(BaseModel):
     organisation_name: str | None
 
 
+class JoinableOrganisationOut(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+class MembershipRequestIn(BaseModel):
+    """The person is the caller; only the organisation is chosen."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    organisation_id: uuid.UUID
+
+
+class MembershipRequestOut(BaseModel):
+    organisation_id: uuid.UUID
+    status: str
+
+
+class PendingMembershipOut(BaseModel):
+    """An open request. The person's phone and email are left out."""
+
+    id: uuid.UUID
+    full_name: str
+    organisation_name: str
+    requested_at: datetime
+
+
+class MembershipDecisionOut(BaseModel):
+    id: uuid.UUID
+    status: str
+
+
 class AdminCategoryOut(BaseModel):
     category: str | None
     count: int

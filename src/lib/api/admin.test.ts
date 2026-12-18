@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminClaimStatus, categoryShares, filterAdminClaims } from "./admin";
+import { adminClaimStatus, categoryShares, filterAdminClaims, organisationStep } from "./admin";
 import type { AdminClaim } from "./types";
 
 const claim = (changes: Partial<AdminClaim>): AdminClaim => ({
@@ -15,6 +15,26 @@ const claim = (changes: Partial<AdminClaim>): AdminClaim => ({
   recipient_name: "Rana",
   recipient_organisation_name: null,
   ...changes,
+});
+
+describe("organisationStep", () => {
+  const member = (status: string) => ({
+    organisation_id: status,
+    member_role: "staff",
+    status,
+    organisation_name: null,
+    organisation_verified: true,
+  });
+
+  it.each([
+    [[], "ask"],
+    [["left"], "ask"],
+    [["rejected"], "rejected"],
+    [["rejected", "pending"], "waiting"],
+    [["pending", "active"], "member"],
+  ])("for %j gives %s", (statuses, expected) => {
+    expect(organisationStep((statuses as string[]).map(member))).toBe(expected);
+  });
 });
 
 describe("admin pages", () => {
