@@ -13,7 +13,9 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { LiveReports } from "@/components/admin/live-reports";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { AreaChart, BarChart, DonutChart, ProgressBar } from "@/components/ui/charts";
@@ -29,7 +31,14 @@ import {
 } from "@/data/mock";
 import { formatDate, isValidDate } from "@/lib/utils";
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminReportsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminReports />;
+  return <LiveReports />;
+}
+
+function DemoAdminReports() {
   const { donations, reservations, users, notify } = useApp();
   const [preset, setPreset] = useState("6m");
   const [fromDate, setFromDate] = useState("");

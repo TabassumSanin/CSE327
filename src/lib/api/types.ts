@@ -23,6 +23,8 @@ export interface MembershipSummary {
   /** Null when the organisation is not visible to the caller. */
   organisation_name: string | null;
   organisation_verified: boolean;
+  /** Only for the caller's own rejected request. */
+  rejection_reason?: string | null;
 }
 
 export interface MeResponse {
@@ -156,4 +158,83 @@ export interface PendingMembership {
   full_name: string;
   organisation_name: string;
   requested_at: string;
+}
+
+/** GET /demands: the recipient's own food demands. */
+export interface DemandSummary {
+  id: string;
+  category: string | null;
+  quantity_needed: number;
+  quantity_unit: string;
+  urgency: string;
+  dietary_needs: string[];
+  needed_by: string | null;
+  transport: string | null;
+  status: string;
+  expires_at: string;
+  created_at: string;
+}
+
+/** GET /matches: a suggestion, with its score and parts from 0 to 100. */
+export interface SuggestedMatch {
+  listing_id: string;
+  demand_id: string;
+  score: number;
+  shelf_life: number;
+  quantity: number;
+  dietary: number;
+  priority: number;
+  ask_donor: string[];
+  title: string | null;
+  category: string | null;
+  available_quantity: number;
+  quantity_unit: string | null;
+  safe_until: string;
+  pickup_end: string;
+}
+
+/** GET /notifications: what others did with the caller's food or requests. */
+export interface NotificationItem {
+  id: string;
+  action: string;
+  subject: string | null;
+  created_at: string;
+}
+
+/** GET /admin/users, for administrators only. No emails or phones. */
+export interface AdminUser {
+  id: string;
+  full_name: string;
+  role: string;
+  account_status: string;
+  organisations: string | null;
+  created_at: string;
+}
+
+/** GET /admin/donations, for administrators only. No pickup address. */
+export interface AdminDonation {
+  id: string;
+  title: string | null;
+  category: string | null;
+  quantity_total: number | null;
+  quantity_unit: string | null;
+  available_quantity: number | null;
+  status: string;
+  review_status: string;
+  safe_until: string | null;
+  submitted_at: string;
+  donor_name: string;
+}
+
+/** GET /admin/report, for administrators only. Completed pickups only. */
+export interface AdminReport {
+  pickups: number;
+  kg: number;
+  meals: number;
+  without_weight: number;
+  kg_per_meal: number;
+  donors: number;
+  recipients: number;
+  organisations: number;
+  months: { month: string; pickups: number; kg: number }[];
 }

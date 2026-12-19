@@ -107,6 +107,7 @@ export function LiveFoodDetail({ listingId }: { listingId: string }) {
               label="Safe until"
               value={listing.safe_until ? `${formatDateTime(listing.safe_until)} (${safeUntilText(listing.safe_until, loadedAt)})` : NOT_GIVEN}
             />
+            <InfoRow label="Food check" value="Not AI-checked. An administrator approved it." />
             <InfoRow label="Pickup from" value={when(listing.pickup_start)} />
             <InfoRow label="Pickup until" value={when(listing.pickup_end)} />
           </dl>

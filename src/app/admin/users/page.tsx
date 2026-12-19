@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Eye, Pencil, Power, Search, ShieldCheck, UserCheck, Users, Mail, Phone, MapPin, FileText } from "lucide-react";
+import { LiveUsers } from "@/components/admin/live-users";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +21,14 @@ import { formatDate } from "@/lib/utils";
 
 const PER_PAGE = 6;
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminUsersPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminUsers />;
+  return <LiveUsers />;
+}
+
+function DemoAdminUsers() {
   const { users, updateUserStatus, updateUser, notify } = useApp();
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("all");

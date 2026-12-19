@@ -37,6 +37,11 @@ _REJECT = text(
     " CAST(:reason AS text))"
 )
 
+_CANCEL = text(
+    "SELECT app_private.cancel_listing(CAST(:listing_id AS uuid),"
+    " CAST(:reason AS text))"
+)
+
 # MESSAGE keys raised by the functions (SQLSTATE P0001).
 _ERRORS: dict[str, HTTPException] = {
     "listing_not_donor": forbidden(),
@@ -59,6 +64,8 @@ _ERRORS: dict[str, HTTPException] = {
     "listing_not_pending": conflict("This listing is not waiting for review"),
     "listing_too_late": conflict("This listing is past its safe time or pickup window"),
     "listing_incomplete": conflict("This listing is missing required details"),
+    "listing_not_open": conflict("This listing can no longer be cancelled"),
+    "listing_bad_cancel_reason": unprocessable("A cancellation reason is required"),
     "listing_bad_reason": unprocessable("A rejection reason is required"),
 }
 
@@ -98,3 +105,7 @@ def approve_listing(session: Session, listing_id: uuid.UUID) -> None:
 
 def reject_listing(session: Session, listing_id: uuid.UUID, reason: str) -> None:
     _call(session, _REJECT, {"listing_id": str(listing_id), "reason": reason})
+
+
+def cancel_listing(session: Session, listing_id: uuid.UUID, reason: str) -> None:
+    _call(session, _CANCEL, {"listing_id": str(listing_id), "reason": reason})

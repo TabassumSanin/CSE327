@@ -20,25 +20,28 @@ export const UNITS = ["kg", "g", "litre", "ml", "pieces", "packs", "boxes", "bag
 export const ALLERGENS = ["Gluten", "Milk", "Eggs", "Nuts", "Mustard", "Soy", "Fish", "None"] as const;
 
 /**
- * Longest safe time in hours after preparation. DEMO VALUES, not approved
- * food-safety rules. They mirror app_private.submit_listing, which decides.
+ * Longest safe time in hours after preparation (SRS 4.2.4, BR-SRS-47).
+ * It mirrors app_private.submit_listing, which decides.
  */
-const ROOM_HOURS: Record<string, number> = {
-  cooked_meals: 4,
-  bakery: 48,
-  raw_produce: 48,
-  beverages: 24,
+const SAFE_HOURS: Record<string, number> = {
+  cooked_meals: 2,
+  bakery: 12,
+  raw_produce: 24,
+  beverages: 6,
   packaged: 4320,
 };
+/** Cooked food kept at 60 °C or hotter, or at 5 °C or colder. */
+const COOKED_KEPT_HOURS = 4;
 
-export function safeHours(category: string, storage: string): number | null {
-  const room = ROOM_HOURS[category];
-  if (room === undefined) return null;
-  if (storage === "ambient") return room;
-  if (storage === "hot_holding") return Math.min(8, room);
-  if (storage === "refrigerated") return 72;
-  if (storage === "frozen") return 720;
-  return null;
+export function safeHours(category: string, storage: string, temperature = ""): number | null {
+  const hours = SAFE_HOURS[category];
+  if (hours === undefined || !(storage in STORAGE_LABELS)) return null;
+  if (category !== "cooked_meals") return hours;
+  const given = temperature.trim() !== "";
+  const degrees = Number(temperature);
+  const keptHot = storage === "hot_holding" && (!given || degrees >= 60);
+  const keptCold = needsTemperature(storage) && given && degrees <= 5;
+  return keptHot || keptCold ? COOKED_KEPT_HOURS : hours;
 }
 
 export function needsTemperature(storage: string): boolean {
@@ -46,8 +49,8 @@ export function needsTemperature(storage: string): boolean {
 }
 
 /** The latest safe time allowed for what was entered, or null when not known yet. */
-export function latestSafeTime(category: string, storage: string, preparedAt: string): Date | null {
-  const hours = safeHours(category, storage);
+export function latestSafeTime(category: string, storage: string, preparedAt: string, temperature = ""): Date | null {
+  const hours = safeHours(category, storage, temperature);
   const prepared = new Date(preparedAt).getTime();
   if (hours === null || Number.isNaN(prepared)) return null;
   return new Date(prepared + hours * 3_600_000);
@@ -142,7 +145,7 @@ export function checkListingForm(form: ListingForm, now: number = Date.now()): F
   if (Number.isNaN(prepared)) errors.preparedAt = "Enter when the food was prepared.";
   else if (prepared > now) errors.preparedAt = "The preparation time cannot be in the future.";
 
-  const latest = latestSafeTime(form.category, form.storage, form.preparedAt);
+  const latest = latestSafeTime(form.category, form.storage, form.preparedAt, form.temperature);
   if (Number.isNaN(safe)) errors.safeUntil = "Enter until when the food is safe.";
   else if (safe <= now) errors.safeUntil = "The safe time must be in the future.";
   else if (latest && safe > latest.getTime()) {
@@ -209,4 +212,9 @@ export function donationStatus(
   if (row.status === "published" && (row.available_quantity ?? 0) > 0) return { badge: "available", label: "Available" };
   if (row.status === "published") return { badge: "reserved", label: "Nothing left to reserve" };
   return { badge: row.status, label: row.status };
+}
+
+/** The donor can withdraw food that is waiting for review or published, until its safe time. */
+export function canCancelDonation(row: Pick<ListingSummary, "status" | "review_status" | "available_quantity" | "safe_until">): boolean {
+  return ["pending-review", "available", "reserved"].includes(donationStatus(row).badge);
 }

@@ -29,6 +29,8 @@ class MembershipOut(BaseModel):
     # Read through RLS: NULL / false when the organisation row is hidden.
     organisation_name: str | None = None
     organisation_verified: bool = False
+    # Only the caller's own rejected request.
+    rejection_reason: str | None = None
 
 
 class MeOut(BaseModel):
@@ -282,3 +284,127 @@ class ClaimCompleteIn(BaseModel):
     code: Annotated[
         str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")
     ]
+
+
+class ReasonIn(BaseModel):
+    """A written reason, which the SRS asks for on these actions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Annotated[str, _text(1, 500)]
+
+
+class ListingCancelOut(BaseModel):
+    id: uuid.UUID
+    status: str
+
+
+class DemandCreateIn(BaseModel):
+    """POST /api/v1/demands. The organisation is the caller's own."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    category: Literal["cooked_meals", "bakery", "packaged", "raw_produce", "beverages"]
+    quantity: Annotated[Decimal, Field(gt=0, le=100000, decimal_places=2)]
+    unit: Literal["kg", "g", "litre", "ml", "pieces", "packs", "boxes", "bags", "trays"]
+    urgency: Literal["low", "normal", "high", "urgent"] = "normal"
+    dietary_needs: Annotated[
+        list[Annotated[str, _text(1, 50)]], Field(max_length=12)
+    ] = Field(default_factory=list)
+    needed_by: AwareDatetime | None = None
+    transport: Literal["van", "bike", "on_foot"] | None = None
+
+
+class DemandCreatedOut(BaseModel):
+    id: uuid.UUID
+    status: str
+
+
+class DemandOut(BaseModel):
+    id: uuid.UUID
+    category: str | None
+    quantity_needed: float
+    quantity_unit: str
+    urgency: str
+    dietary_needs: list[str]
+    needed_by: datetime | None
+    transport: str | None
+    status: str
+    expires_at: datetime
+    created_at: datetime
+
+
+class MatchOut(BaseModel):
+    """A suggestion with its score and the parts it was made from (0 to 100)."""
+
+    listing_id: uuid.UUID
+    demand_id: uuid.UUID
+    score: int
+    shelf_life: int
+    quantity: int
+    dietary: int
+    priority: int
+    ask_donor: list[str]
+    title: str | None
+    category: str | None
+    available_quantity: float
+    quantity_unit: str | None
+    safe_until: datetime
+    pickup_end: datetime
+
+
+class NotificationOut(BaseModel):
+    id: str
+    action: str
+    subject: str | None
+    created_at: datetime
+
+
+class AdminUserRowOut(BaseModel):
+    """No email or phone."""
+
+    id: uuid.UUID
+    full_name: str
+    role: str
+    account_status: str
+    organisations: str | None
+    created_at: datetime
+
+
+class AccountStatusOut(BaseModel):
+    id: uuid.UUID
+    account_status: str
+
+
+class AdminDonationRowOut(BaseModel):
+    """No pickup address."""
+
+    id: uuid.UUID
+    title: str | None
+    category: str | None
+    quantity_total: float | None
+    quantity_unit: str | None
+    available_quantity: float | None
+    status: str
+    review_status: str
+    safe_until: datetime | None
+    submitted_at: datetime
+    donor_name: str
+
+
+class ReportMonthOut(BaseModel):
+    month: str
+    pickups: int
+    kg: float
+
+
+class AdminReportOut(BaseModel):
+    pickups: int
+    kg: float
+    meals: int
+    without_weight: int
+    kg_per_meal: float
+    donors: int
+    recipients: int
+    organisations: int
+    months: list[ReportMonthOut]

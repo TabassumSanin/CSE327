@@ -8,6 +8,7 @@ import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReasonDialog } from "@/components/ui/reason-dialog";
 import { Avatar } from "@/components/ui/table";
 import { api, ApiError, type PendingMembership } from "@/lib/api";
 import { useApiData } from "@/lib/use-api-data";
@@ -19,21 +20,23 @@ export function LiveApprovals() {
   const { data, error, reload } = useApiData<PendingMembership[]>("/admin/memberships/pending");
   const [actionError, setActionError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<PendingMembership | null>(null);
   const inFlight = useRef(false);
 
-  const decide = async (row: PendingMembership, action: "approve" | "reject") => {
+  const decide = async (row: PendingMembership, action: "approve" | "reject", reason?: string) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(`${row.id}:${action}`);
     setActionError(null);
     try {
-      await api.post(`/admin/memberships/${row.id}/${action}`);
+      await api.post(`/admin/memberships/${row.id}/${action}`, reason === undefined ? undefined : { reason });
       notify(action === "approve" ? `${row.full_name} can now reserve food.` : "Request rejected.");
     } catch (caught) {
       setActionError(caught instanceof ApiError ? caught : new ApiError("bad_response"));
     } finally {
       inFlight.current = false;
       setBusy(null);
+      setRejecting(null);
       reload();
     }
   };
@@ -79,7 +82,7 @@ export function LiveApprovals() {
                 <Button size="sm" loading={busy === `${row.id}:approve`} disabled={busy !== null} onClick={() => decide(row, "approve")}>
                   Approve
                 </Button>
-                <Button size="sm" variant="outline" loading={busy === `${row.id}:reject`} disabled={busy !== null} onClick={() => decide(row, "reject")}>
+                <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => { setActionError(null); setRejecting(row); }}>
                   Reject
                 </Button>
               </div>
@@ -87,6 +90,16 @@ export function LiveApprovals() {
           ))}
         </ul>
       )}
+      {rejecting ? (
+        <ReasonDialog
+          title="Reject this request?"
+          description={`${rejecting.full_name}, ${rejecting.organisation_name}. They will see your reason.`}
+          confirmLabel="Reject request"
+          busy={busy !== null}
+          onClose={() => setRejecting(null)}
+          onConfirm={(reason) => void decide(rejecting, "reject", reason)}
+        />
+      ) : null}
     </>
   );
 }

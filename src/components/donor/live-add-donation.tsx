@@ -47,7 +47,7 @@ export function LiveAddDonation() {
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, event.target.value),
   });
 
-  const latest = latestSafeTime(form.category, form.storage, form.preparedAt);
+  const latest = latestSafeTime(form.category, form.storage, form.preparedAt, form.temperature);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();

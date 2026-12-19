@@ -13,6 +13,7 @@ listing and claim request (D4).
 from __future__ import annotations
 
 import uuid
+from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import JSONResponse
@@ -21,31 +22,43 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.admin import service as admin
 from app.api.v1.schemas import (
+    AccountStatusOut,
     AdminClaimOut,
+    AdminDonationRowOut,
     AdminOverviewOut,
+    AdminReportOut,
+    AdminUserRowOut,
     ClaimCancelIn,
     ClaimCompleteIn,
     ClaimCreateIn,
     ClaimOut,
+    DemandCreatedOut,
+    DemandCreateIn,
+    DemandOut,
     JoinableOrganisationOut,
+    ListingCancelOut,
     ListingCreateIn,
     ListingOut,
     ListingRejectIn,
     ListingReviewOut,
+    MatchOut,
     MembershipDecisionOut,
     MembershipOut,
     MembershipRequestIn,
     MembershipRequestOut,
     MeOut,
+    NotificationOut,
     PendingListingOut,
     PendingMembershipOut,
     PickupCodeOut,
     PickupDetailsOut,
     ProfileCreateIn,
     ProfileOut,
+    ReasonIn,
 )
 from app.claims import pickup
 from app.claims import service as claims
+from app.demands import service as demands
 from app.identity.context import (
     RequestContext,
     get_session_factory,
@@ -57,6 +70,7 @@ from app.identity.provisioning import create_own_profile
 from app.identity.supabase_jwt import VerifiedToken
 from app.listings import service as listings
 from app.memberships import service as memberships_service
+from app.notifications import service as notifications
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -68,11 +82,13 @@ recipient_only = require_role("recipient")
 # Listings session 1: the functions re-check both roles.
 donor_only = require_role("donor")
 admin_only = require_role("admin")
+donor_or_recipient = require_role("donor", "recipient")
 
 # The organisation row is read through RLS (P3 verified, P4 own active
 # membership). If it is hidden, the name is NULL and verified is false.
 _MY_MEMBERSHIPS = text(
     "SELECT m.organisation_id, m.member_role::text AS member_role,"
+    " CASE WHEN m.status = 'rejected' THEN m.decision_note END AS rejection_reason,"
     " m.status::text AS status, o.name AS organisation_name,"
     " COALESCE(o.verification_status = 'verified' AND o.deactivated_at IS NULL,"
     " false) AS organisation_verified"
@@ -143,9 +159,7 @@ def read_me(context: RequestContext = Depends(any_signed_in_role, scope="functio
     )
 
 
-@router.post(
-    "/profile", response_model=ProfileOut, status_code=status.HTTP_201_CREATED
-)
+@router.post("/profile", response_model=ProfileOut, status_code=status.HTTP_201_CREATED)
 def create_profile(
     body: ProfileCreateIn,
     token: VerifiedToken = Depends(get_verified_token),
@@ -353,9 +367,12 @@ def approve_membership(
 )
 def reject_membership(
     membership_id: uuid.UUID,
+    body: ReasonIn,
     context: RequestContext = Depends(admin_only, scope="function"),
 ):
-    memberships_service.decide(context.session, membership_id, approve=False)
+    memberships_service.decide(
+        context.session, membership_id, approve=False, reason=body.reason
+    )
     return MembershipDecisionOut(id=membership_id, status="rejected")
 
 
@@ -398,3 +415,103 @@ def reject_listing(
 ):
     listings.reject_listing(context.session, listing_id, body.reason)
     return ListingReviewOut(id=listing_id, review_status="rejected")
+
+
+@router.post("/listings/{listing_id}/cancel", response_model=ListingCancelOut)
+def cancel_listing(
+    listing_id: uuid.UUID,
+    body: ReasonIn,
+    context: RequestContext = Depends(donor_only, scope="function"),
+):
+    listings.cancel_listing(context.session, listing_id, body.reason)
+    return ListingCancelOut(id=listing_id, status="cancelled")
+
+
+@router.get("/demands", response_model=list[DemandOut])
+def read_my_demands(
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    return [DemandOut(**row) for row in demands.mine(context.session)]
+
+
+@router.post(
+    "/demands", response_model=DemandCreatedOut, status_code=status.HTTP_201_CREATED
+)
+def create_demand(
+    body: DemandCreateIn,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    return DemandCreatedOut(id=demands.create(context.session, body), status="open")
+
+
+@router.post("/demands/{demand_id}/close", response_model=DemandCreatedOut)
+def close_demand(
+    demand_id: uuid.UUID,
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    demands.close(context.session, demand_id)
+    return DemandCreatedOut(id=demand_id, status="closed")
+
+
+@router.get("/matches", response_model=list[MatchOut])
+def read_suggested_matches(
+    context: RequestContext = Depends(recipient_only, scope="function"),
+):
+    """Worked out when asked for. Nothing is stored and no food is reserved."""
+    return [
+        MatchOut(
+            **asdict(match),
+            title=food["title"],
+            category=food["category"],
+            available_quantity=food["available_quantity"],
+            quantity_unit=food["quantity_unit"],
+            safe_until=food["safe_until"],
+            pickup_end=food["pickup_end"],
+        )
+        for match, food in demands.suggestions(context.session, context.user.id)
+    ]
+
+
+@router.get("/notifications", response_model=list[NotificationOut])
+def read_notifications(
+    context: RequestContext = Depends(donor_or_recipient, scope="function"),
+):
+    return [NotificationOut(**row) for row in notifications.mine(context.session)]
+
+
+@router.get("/admin/users", response_model=list[AdminUserRowOut])
+def read_admin_users(context: RequestContext = Depends(admin_only, scope="function")):
+    return [AdminUserRowOut(**row) for row in admin.users(context.session)]
+
+
+@router.post("/admin/users/{user_id}/suspend", response_model=AccountStatusOut)
+def suspend_user(
+    user_id: uuid.UUID,
+    body: ReasonIn,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    admin.set_account_status(context.session, user_id, True, body.reason)
+    return AccountStatusOut(id=user_id, account_status="suspended")
+
+
+@router.post("/admin/users/{user_id}/reactivate", response_model=AccountStatusOut)
+def reactivate_user(
+    user_id: uuid.UUID,
+    body: ReasonIn,
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    admin.set_account_status(context.session, user_id, False, body.reason)
+    return AccountStatusOut(id=user_id, account_status="active")
+
+
+@router.get("/admin/donations", response_model=list[AdminDonationRowOut])
+def read_admin_donations(
+    context: RequestContext = Depends(admin_only, scope="function"),
+):
+    rows = admin.donations(context.session)
+    return [AdminDonationRowOut(**row) for row in rows]
+
+
+@router.get("/admin/report", response_model=AdminReportOut)
+def read_admin_report(context: RequestContext = Depends(admin_only, scope="function")):
+    return admin.report(context.session)

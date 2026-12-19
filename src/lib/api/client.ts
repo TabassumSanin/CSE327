@@ -72,6 +72,7 @@ const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   ["The pickup window has ended", "The pickup window has ended."],
   ["This reservation is no longer active", "This reservation is no longer active."],
   ["This reservation is not confirmed", "This reservation is not confirmed."],
+  ["You already have 3 active reservations", "You already have 3 active reservations. Collect or cancel one first."],
   // backend/app/claims/pickup.py
   ["That pickup code is not correct", "That code is not correct. Check it with the recipient and try again."],
   ["Too many wrong codes. The recipient must get a new code", "Too many wrong codes. Ask the recipient to get a new code."],
@@ -88,6 +89,18 @@ const KNOWN_DETAILS: ReadonlyMap<string, string> = new Map([
   ["This listing is past its safe time or pickup window", "This food is past its safe time or pickup window, so it cannot be approved."],
   ["This listing is missing required details", "This listing is missing required details, so it cannot be approved."],
   ["A rejection reason is required", "Enter a reason for rejecting."],
+  ["This listing can no longer be cancelled", "This donation can no longer be cancelled."],
+  // backend/app/demands/service.py
+  ["Posting a demand needs a verified organisation", "Join a verified organisation before posting a demand."],
+  ["Some demand details are not valid", "Some details are not valid. Check the form and try again."],
+  ["The needed-by time must be in the future", "The needed-by time must be in the future."],
+  ["You already have 3 open demands", "You already have 3 open demands. Close one before posting another."],
+  ["This demand is no longer open", "This demand is no longer open."],
+  // backend/app/admin/service.py
+  ["User not found", "This user could not be found."],
+  ["An administrator account cannot be suspended here", "An administrator account cannot be suspended here."],
+  ["This account has already been changed", "This account has already been changed."],
+  ["A reason is required", "Enter a reason."],
   // backend/app/memberships/service.py
   ["This organisation cannot be joined", "This organisation cannot be joined right now. Choose another one."],
   ["You already have a request or an organisation", "You already have an open request or an organisation."],

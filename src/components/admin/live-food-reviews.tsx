@@ -142,6 +142,7 @@ export function LiveFoodReviews() {
                     </div>
                     <StatusBadge status={late ? "expired" : "pending-review"} label={late ? "Too late to approve" : "Waiting"} />
                   </div>
+                  <div className="mt-2"><Badge tone="outline">Not AI-checked</Badge></div>
                   {row.description ? <p className="mt-2 break-words text-small text-muted">{row.description}</p> : null}
                   <dl className="mt-3 grid grid-cols-2 gap-2 text-caption">
                     {facts.map(([label, value]) => (

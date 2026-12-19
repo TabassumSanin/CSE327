@@ -65,6 +65,17 @@ FUNCTIONS = [
     "app_private.request_membership(uuid)",
     "app_private.pending_memberships()",
     "app_private.decide_membership(uuid,boolean)",
+    "app_private.cancel_listing(uuid,text)",
+    "app_private.create_demand(text,numeric,text,text,text[],timestamp with time zone"
+    ",text)",
+    "app_private.my_demands()",
+    "app_private.close_demand(uuid)",
+    "app_private.decide_membership(uuid,boolean,text)",
+    "app_private.admin_users()",
+    "app_private.set_account_status(uuid,boolean,text)",
+    "app_private.admin_report()",
+    "app_private.admin_donations()",
+    "app_private.my_notifications()",
 ]
 
 MISMATCHES = text(
@@ -567,6 +578,7 @@ def test_me_names_a_verified_active_organisation(client, key):
             "status": "active",
             "organisation_name": "Hope Community Kitchen",
             "organisation_verified": True,
+            "rejection_reason": None,
         }
     ]
 

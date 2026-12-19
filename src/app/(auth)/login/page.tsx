@@ -270,13 +270,15 @@ function LoginForm() {
                   />
                   Remember me
                 </label>
-                <button
-                  type="button"
-                  onClick={() => notify("Password reset link sent to your email (demo).", "info")}
-                  className="text-caption font-semibold text-primary hover:underline"
-                >
-                  Forgot password?
-                </button>
+                {state.status === "unconfigured" ? (
+                  <button
+                    type="button"
+                    onClick={() => notify("Password reset link sent to your email (demo).", "info")}
+                    className="text-caption font-semibold text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                ) : null}
               </div>
 
               <Button

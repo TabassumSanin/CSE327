@@ -102,7 +102,8 @@ def my_request(client, key, name="New Recipient"):
 
 def decide(client, key, membership, action, user=ADMIN):
     path = f"/admin/memberships/{membership}/{action}"
-    return call(client, key, user, "POST", path)
+    body = {"reason": "Not known to this organisation"} if action == "reject" else None
+    return call(client, key, user, "POST", path, body)
 
 
 def actions(owner_engine, membership):
@@ -160,6 +161,7 @@ def test_reject_then_ask_again(client, key, person):
     assert decide(client, key, row["id"], "reject").status_code == 200
     (member,) = call(client, key, person, "GET", "/me").json()["memberships"]
     assert member["status"] == "rejected"
+    assert member["rejection_reason"] == "Not known to this organisation"
     assert decide(client, key, row["id"], "approve").status_code == 409
     assert ask(client, key, person).status_code == 201
     assert my_request(client, key)[0]["id"] == row["id"]
