@@ -88,12 +88,20 @@ const categoryImageJpgs: Record<string, string> = {
   Bakery: "/images/food-bakery.jpg",
   Refrigerated: "/images/food-refrigerated.jpg",
   Frozen: "/images/food-frozen.jpg",
+  // Labels of the live database categories (CATEGORY_LABELS in lib/api/listings.ts).
+  "Cooked meals": "/images/food-prepared.jpg",
+  "Packaged food": "/images/food-packaged.jpg",
+  "Raw produce": "/images/food-produce.jpg",
+  Beverages: "/images/food-refrigerated.jpg",
 };
+
+/** A drawing for a missing or new category, so no picture is ever broken. */
+const DEFAULT_CATEGORY_IMAGE = "/images/food-packaged.svg";
 
 export function categorySlug(category: string) {
   return categoryImageSlugs[category] ?? category.toLowerCase().replace(/\s+/g, "-");
 }
 
 export function categoryImageSrc(category: string) {
-  return categoryImageJpgs[category] ?? `/images/food-${categorySlug(category)}.svg`;
+  return categoryImageJpgs[category] ?? DEFAULT_CATEGORY_IMAGE;
 }
