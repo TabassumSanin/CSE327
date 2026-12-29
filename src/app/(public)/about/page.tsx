@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
   Globe2,
   HeartHandshake,
   Leaf,
@@ -25,8 +24,8 @@ export default function AboutPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-body text-muted">
             Smart Food Exchange is a food redistribution platform that brings surplus food donors and
-            verified recipients together. We combine clear food-safety checks, AI-assisted matching,
-            and full reservation tracking to make sharing food trustworthy and efficient.
+            registered recipients together. It uses food-safety rules, a review by an administrator, and
+            rule-based suggestions. It is a CSE 327 student project from North South University.
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Link href="/register?role=donor" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-btn text-white hover:bg-[#1d4c39]">
@@ -43,8 +42,8 @@ export default function AboutPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { icon: Target, title: "Our mission", text: "Reduce avoidable food waste while improving food access for communities that need it most." },
-            { icon: ShieldCheck, title: "Our standard", text: "Every donation passes automated safety rules. Flagged food is manually reviewed before matching." },
-            { icon: Sparkles, title: "Our method", text: "Eligible recipients are matched by urgency and match score, with transparent provisional holds." },
+            { icon: ShieldCheck, title: "Our standard", text: "Safe-time rules apply to every donation, and an administrator reviews it before recipients see it." },
+            { icon: Sparkles, title: "Our method", text: "Fixed rules suggest food by time left, quantity, dietary needs and urgency. A suggestion never reserves food." },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -84,10 +83,10 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { value: "12,480", label: "Donations shared", icon: HeartHandshake },
-              { value: "48.2t", label: "Food redistributed", icon: Leaf },
-              { value: "320+", label: "Active donors", icon: Building2 },
-              { value: "1,150", label: "Verified recipients", icon: Users },
+              { value: "4", label: "Stages, from donation to collection", icon: HeartHandshake },
+              { value: "Every", label: "Listing is reviewed by an administrator", icon: ShieldCheck },
+              { value: "3", label: "Roles: donor, recipient and administrator", icon: Users },
+              { value: "2", label: "Languages: English and Bangla", icon: Globe2 },
             ].map((stat) => {
               const Icon = stat.icon;
               return (
@@ -108,17 +107,16 @@ export default function AboutPage() {
             <span className="text-caption font-semibold uppercase tracking-wider text-secondary">Our values</span>
             <h2 className="mt-1 text-h1 text-ink">Built around trust</h2>
             <p className="mt-2 text-small text-muted">
-              Smart Food Exchange is designed as a transparent, bilingual platform for academic and
-              community use. We keep the human review step visible because automated checks are a
-              safety aid, not a guarantee.
+              Smart Food Exchange is designed for academic and community use. A person reviews every
+              listing, because rules are a safety aid, not a guarantee.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
-              { icon: ShieldCheck, title: "Safety first", text: "Clear verification states and manual review queues." },
-              { icon: Globe2, title: "Accessible", text: "English and Bengali interfaces, responsive on any device." },
-              { icon: Sparkles, title: "Fair matching", text: "Urgency and eligibility come before convenience." },
-              { icon: Leaf, title: "Sustainability", text: "Less waste, lower emissions, stronger communities." },
+              { icon: ShieldCheck, title: "Safety first", text: "An administrator approves or rejects every listing." },
+              { icon: Globe2, title: "Accessible", text: "English and Bangla home page, for phones and computers." },
+              { icon: Sparkles, title: "Fair matching", text: "The same fixed rules score every suggestion." },
+              { icon: Leaf, title: "Sustainability", text: "Our aim is less waste and more shared food." },
             ].map((value) => {
               const Icon = value.icon;
               return (

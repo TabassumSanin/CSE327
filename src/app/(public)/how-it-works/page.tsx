@@ -27,32 +27,32 @@ const steps: ProcessStep[] = [
     stage: "Donation",
     title: "Donors share surplus food",
     description:
-      "A donor creates a donation with food details, quantity, preparation and expiry times, storage conditions, allergens, photos, and pickup instructions.",
-    details: ["Food and quantity details", "Photos and storage information", "Pickup instructions"],
+      "A donor lists the food with its quantity, preparation time, safe time, storage, allergens and pickup details.",
+    details: ["Food and quantity details", "Storage and allergen information", "Pickup instructions"],
   },
   {
     icon: ClipboardCheck,
     stage: "Safety",
-    title: "Platform verifies food information",
+    title: "Rules and an administrator check the food",
     description:
-      "Automated checks compare the donation against food safety rules for expiry, storage temperature, packaging, and allergen completeness.",
-    details: ["Expiry and preparation checks", "Temperature and storage checks", "Flagged items require manual review"],
+      "Fixed rules limit the safe time for each food type and require allergen information. An administrator then approves or rejects every listing.",
+    details: ["Safe-time limit by food type", "Temperature required for cold food", "An administrator reviews every listing"],
   },
   {
     icon: Sparkles,
     stage: "Matching",
-    title: "AI matches eligible recipients",
+    title: "Fixed rules suggest food to recipients",
     description:
-      "Approved listings are suggested to eligible recipients by urgency and match score. A suggestion never reserves food — the recipient's submitted claim creates the provisional hold.",
-    details: ["Eligibility filtering", "Urgency-first prioritisation", "Claim creates the provisional hold"],
+      "A recipient posts a demand and sees approved food that fits it. The score uses time left, quantity, dietary needs and urgency, not AI. Distance is not included yet. A suggestion never reserves food.",
+    details: ["Same food category", "Clear score for each suggestion", "Only a reservation holds the food"],
   },
   {
     icon: Truck,
     stage: "Collection",
     title: "Recipients confirm and collect",
     description:
-      "Recipients confirm or decline. Confirmed reservations move to transport coordination. After collection, recipients confirm the actual quantity collected.",
-    details: ["Recipient confirmation window", "Transport coordination", "Collected quantity confirmation"],
+      "A recipient reserves food and confirms within a short time. They then see the pickup address and get a code. The donor enters the code when the food is collected.",
+    details: ["Limited time to confirm", "Pickup address and code", "The donor confirms the handover"],
   },
 ];
 
@@ -61,26 +61,26 @@ const reservationStages: ReservationStage[] = [
     icon: Sparkles,
     status: "Provisional",
     title: "Provisional reservation",
-    description: "The recipient's submitted claim places a time-limited hold on the quantity.",
+    description: "The recipient's request holds the food for a short time.",
   },
   {
     icon: BellRing,
     status: "Awaiting reply",
     title: "Awaiting confirmation",
-    description: "The recipient confirms or declines within the confirmation window.",
+    description: "The recipient confirms or cancels before the hold ends.",
   },
   {
     icon: Truck,
-    status: "In progress",
-    title: "Confirmed & in progress",
-    description: "Transport is coordinated and collection begins.",
+    status: "Confirmed",
+    title: "Ready for pickup",
+    description: "The recipient sees the pickup address and gets a pickup code.",
   },
   {
     icon: PackageCheck,
     status: "Completed",
     title: "Completed",
     description:
-      "The recipient confirms the collected quantity, which counts as redistribution.",
+      "The donor enters the pickup code, and the collected quantity is recorded.",
   },
 ];
 
@@ -89,19 +89,19 @@ const roles = [
     icon: UserCheck,
     title: "For donors",
     description:
-      "Share surplus food, track verification, follow reservations, and measure your contribution.",
+      "List surplus food, follow its review and reservations, and see your history.",
   },
   {
     icon: HeartHandshake,
     title: "For recipients",
     description:
-      "Browse eligible food, receive AI matches, manage reservations, and confirm collections.",
+      "Browse approved food, post a demand, see suggestions, and collect reserved food.",
   },
   {
     icon: ClipboardCheck,
     title: "For administrators",
     description:
-      "Review flagged food, approve accounts, monitor reservations, and export impact reports.",
+      "Review every listing, approve requests to join organisations, manage users, and see reports.",
   },
 ];
 
@@ -116,8 +116,8 @@ export default function HowItWorksPage() {
               From surplus food to a confirmed collection.
             </h1>
             <p className="mt-4 max-w-2xl text-body text-muted">
-              Every donation follows a clear verification and matching process. Recipients only see
-              eligible, available food, and only confirmed collected quantities count as redistributed.
+              Every donation follows a clear review and reservation process. Recipients only see approved,
+              available food, and only collected food counts as redistributed.
             </p>
             <Link href="/register" className={buttonStyles("primary", "lg", "mt-7")}>
               Create an account <ArrowRight className="h-4 w-4" />
@@ -144,10 +144,9 @@ export default function HowItWorksPage() {
         <div className="grid gap-9 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-14">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <p className="text-caption font-semibold text-secondary">The donation journey</p>
-            <h2 className="mt-1 text-h1 text-ink">Four checks before a collection</h2>
+            <h2 className="mt-1 text-h1 text-ink">Four stages, from donation to collection</h2>
             <p className="mt-2 text-small text-muted">
-              Each stage keeps food safety, recipient eligibility, and collection status visible to
-              everyone involved.
+              Donors, recipients and administrators can follow each stage.
             </p>
           </div>
 
@@ -161,17 +160,17 @@ export default function HowItWorksPage() {
             <p className="text-caption font-semibold text-secondary">Reservation flow</p>
             <h2 className="mt-1 text-h1 text-ink">A hold is not a guarantee</h2>
             <p className="mt-2 text-small text-muted">
-              The platform tracks reservations independently from donations. Quantities held by active
-              provisional reservations are excluded from available stock.
+              A new reservation holds the food only for a short time. The recipient must confirm it before
+              the hold ends.
             </p>
           </div>
 
           <ReservationStepper stages={reservationStages} className="mt-8" />
 
           <div className="mt-6 rounded-2xl border border-[#F0DFA8] bg-warning/50 p-4 text-small text-[#6F530C] md:p-5">
-            <strong className="font-semibold text-[#7A5A0B]">Declined or expired?</strong> The held
-            quantity is released for future eligible matching if the donation is still valid. A single
-            donation can be split across multiple recipients, each tracked independently.
+            <strong className="font-semibold text-[#7A5A0B]">Cancelled or expired?</strong> The food
+            becomes available to other recipients if it is still safe. If a recipient takes only part of
+            a donation, another recipient can reserve the rest after that pickup.
           </div>
         </div>
       </section>

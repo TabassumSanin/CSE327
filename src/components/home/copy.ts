@@ -4,13 +4,13 @@ export const homeCopy = {
   en: {
     hero: {
       headline: "Leftover food from tonight's event can feed someone tonight.",
-      body: "A wedding kitchen in Uttara has 45 kg of biryani left at 10:15 PM. List it, and the matching agent offers it to a registered kitchen within 5 km before the food cools.",
+      body: "Restaurants, kitchens and event hosts can list surplus food here. After an administrator approves it, a registered recipient can reserve and collect it.",
       primary: "Donate Food",
       secondary: "Find Food",
-      safety: "Every listing gets a safety check before it is matched. Flagged food waits for an admin.",
-      photoLabel: "Biryani trays at a wedding in Uttara",
+      safety: "An administrator reviews every food before recipients can see it.",
+      photoLabel: "Fried rice in catering trays",
       photoCaption:
-        "Radisson Banquet Hall, Uttara · 45 kg left at 10:15 PM · collected by a community kitchen in Mirpur",
+        "Stock photo, used as an example",
     },
     statsLabel: "Sample data for demonstration",
     statsNote: "Counts below come from the demo data set, not live production figures.",
@@ -29,48 +29,48 @@ export const homeCopy = {
         {
           title: "Post the food",
           description:
-            "Add the dish, weight, preparation time and pickup window. Photos help the safety check.",
-          detail: "About two minutes on a phone.",
+            "Add the food, quantity, storage, allergens, preparation time and pickup window.",
+          detail: "You can use a phone or a computer.",
         },
         {
-          title: "Run the safety check",
+          title: "Check the food",
           description:
-            "The risk agent reads storage, temperature and allergen details. Unclear listings go to an admin.",
-          detail: "Most checks finish before the donor closes the page.",
+            "Fixed rules limit the safe time for each food type. Then an administrator approves or rejects the food.",
+          detail: "Recipients cannot see the food before it is approved.",
         },
         {
-          title: "Match a recipient",
+          title: "Find a recipient",
           description:
-            "The matching agent ranks eligible kitchens by urgency and distance. Dhanmondi surplus usually stays inside 5 km.",
-          detail: "The recipient gets a provisional hold, not an open claim.",
+            "Recipients browse approved food, or post a demand and see suggestions. Fixed rules score each suggestion by time left, quantity, dietary needs and urgency.",
+          detail: "A suggestion never reserves food.",
         },
         {
-          title: "Collect and close",
+          title: "Reserve and collect",
           description:
-            "The recipient confirms a time, collects, and records the actual weight. The record stays for reports.",
-          detail: "Donor, recipient and time are written to the audit trail.",
+            "The recipient reserves the food, confirms, and gets a pickup code. The donor enters the code when the food is collected.",
+          detail: "The donor, recipient, quantity and time are recorded.",
         },
       ],
     },
     benefits: {
-      title: "Built for the way a Dhaka kitchen actually works",
-      description: "No spreadsheets, no phone tree, no guessing who is allowed to collect.",
-      featureTitle: "The safety check runs before the match",
+      title: "Built for sharing food in Dhaka",
+      description: "One place to list, review, reserve and collect surplus food.",
+      featureTitle: "Every food is checked before recipients see it",
       featureBody:
-        "Expiry, hot or cold holding, allergens and packaging are checked when a listing is posted. If something is missing, the food is held for an admin, not offered to a recipient.",
+        "The form asks for storage, allergens and times, and limits the safe time by food type. An administrator makes the final decision.",
       bullets: [
-        "Temperature and holding time are compared with the food category.",
-        "Missing allergen details start a review, not an automatic rejection.",
-        "Every decision is written to the audit trail.",
+        "The safe-time limit depends on the type of food. For cooked food, it also depends on storage and temperature.",
+        "A listing cannot be sent without allergen information.",
+        "Approvals, rejections and pickups are recorded.",
       ],
       safetyTitle: "Community Food Safety",
       safetyText:
-        "Automated checks are a safety aid, not a guarantee. Flagged donations always wait for an admin review.",
+        "Rules and admin review are a safety aid, not a guarantee. Always check the food before you eat or serve it.",
       items: [
         {
-          title: "A short trip",
+          title: "Clear pickup details",
           description:
-            "Most matches stay within 5 km. A Dhanmondi bakery can hand over in Mohammadpur without a cold chain breaking.",
+            "The listing shows the pickup time. The recipient sees the address after confirming the reservation.",
         },
         {
           title: "One record per pickup",
@@ -80,7 +80,7 @@ export const homeCopy = {
         {
           title: "English and Bangla",
           description:
-            "The toggle sits in the header. Both scripts are checked at 390 px before release.",
+            "The switch is at the top of the page. Some pages are still only in English.",
         },
       ],
     },
@@ -88,8 +88,8 @@ export const homeCopy = {
       title: "What moves through the exchange",
       description:
         "Each category takes a different route: hot food needs a fast pickup, packaged food can wait.",
-      photoLabel: "Crates of spinach, tomatoes and gourds at a Savar depot",
-      photoCaption: "Farm to City depot, Savar · harvested 5 November · 55 kg of fruit and vegetables",
+      photoLabel: "Crates of fruit and vegetables outside a shop",
+      photoCaption: "Stock photo, used as an example",
       sample: "Sample data for demonstration",
       labels: {
         "Prepared Food": "Prepared food",
@@ -109,9 +109,9 @@ export const homeCopy = {
       } as Record<string, string>,
     },
     featured: {
-      title: "Listed in Dhaka this week",
+      title: "Sample listings",
       description:
-        "Three sample listings. Each card carries the risk agent's result and the reason behind it.",
+        "Three examples of how food can look on the platform. They are not real donations.",
       note: "Sample listings from the demo data set.",
       cta: "See all available food",
       view: "View details",
@@ -124,37 +124,37 @@ export const homeCopy = {
       risks: {
         "DON-1001": {
           level: "safe" as const,
-          reason: "Cooked at 8:00 AM and held above 60°C. Collect by 8 PM.",
+          reason: "Kept hot, above 60°C. Hot food should be collected quickly.",
         },
         "DON-1011": {
           level: "soon" as const,
-          reason: "Ripe fruit from Savar. Best collected before 8 November.",
+          reason: "Ripe fruit. Best collected soon.",
         },
         "DON-1005": {
           level: "review" as const,
-          reason: "Two hours of cold-chain log are missing. An admin is checking before this is offered.",
+          reason: "The cold storage record is not complete. An admin must check it first.",
         },
       } as Record<string, { level: "safe" | "soon" | "review"; reason: string }>,
     },
     cta: {
       headline:
-        "Have extra food? List it in two minutes. A registered recipient nearby can collect it.",
-      body: "Restaurants, bakeries, farms and event hosts across Dhaka can post surplus. The listing shows the pickup window before anyone confirms.",
+        "Have extra food? List it here, and a registered recipient can collect it.",
+      body: "Restaurants, bakeries, farms and event hosts can post surplus food. The listing shows the pickup time before anyone confirms.",
       primary: "List surplus food",
-      secondary: "Find food nearby",
+      secondary: "Find food",
       note: "This is a CSE 327 demonstration. Figures on this page are sample data.",
     },
   },
   bn: {
     hero: {
       headline: "আজ রাতের অনুষ্ঠানের বাড়তি খাবার আজ রাতেই কারও পাতে যেতে পারে।",
-      body: "উত্তরার একটি বিবাহের রান্নাঘরে রাত ১০:১৫-এ ৪৫ কেজি বিরিয়ানি বাকি থাকে। তালিকা করলে ম্যাচিং এজেন্ট খাবার ঠান্ডা হওয়ার আগেই ৫ কিলোমিটারের মধ্যে নিবন্ধিত একটি রান্নাঘরে তা পৌঁছে দেয়।",
+      body: "রেস্তোরাঁ, রান্নাঘর ও অনুষ্ঠান আয়োজকরা এখানে বাড়তি খাবার তালিকা করতে পারেন। অ্যাডমিন অনুমোদন দিলে নিবন্ধিত গ্রহীতা খাবারটি সংরক্ষণ করে সংগ্রহ করতে পারেন।",
       primary: "খাবার দান করুন",
       secondary: "খাবার খুঁজুন",
-      safety: "ম্যাচিংয়ের আগে প্রতিটি তালিকায় নিরাপত্তা যাচাই হয়। সন্দেহজনক খাবার অ্যাডমিনের জন্য অপেক্ষা করে।",
-      photoLabel: "উত্তরার বিবাহবাড়িতে বিরিয়ানির ট্রে",
+      safety: "গ্রহীতারা দেখার আগে একজন অ্যাডমিন প্রতিটি খাবার পর্যালোচনা করেন।",
+      photoLabel: "ক্যাটারিং ট্রেতে ফ্রাইড রাইস",
       photoCaption:
-        "র‍্যাডিসন ব্যাঙ্কুয়েট হল, উত্তরার · রাত ১০:১৫-এ ৪৫ কেজি বাকি · মিরপুরের একটি কমিউনিটি রান্নাঘর সংগ্রহ করে",
+        "উদাহরণ হিসেবে ব্যবহৃত স্টক ছবি",
     },
     statsLabel: "প্রদর্শনের জন্য নমুনা তথ্য",
     statsNote: "নিচের সংখ্যাগুলো ডেমো ডেটা সেট থেকে নেওয়া, সরাসরি ব্যবহারের হিসাব নয়।",
@@ -173,48 +173,48 @@ export const homeCopy = {
         {
           title: "খাবার তালিকা করুন",
           description:
-            "খাবারের নাম, ওজন, তৈরির সময় ও পিকআপের সময় লিখুন। ছবি নিরাপত্তা যাচাইয়ে সাহায্য করে।",
-          detail: "ফোনে প্রায় দুই মিনিট লাগে।",
+            "খাবারের নাম, পরিমাণ, সংরক্ষণ, অ্যালার্জেন, তৈরির সময় ও পিকআপের সময় লিখুন।",
+          detail: "ফোন বা কম্পিউটার, দুটোতেই করা যায়।",
         },
         {
-          title: "নিরাপত্তা যাচাই",
+          title: "খাবার যাচাই",
           description:
-            "রিস্ক এজেন্ট সংরক্ষণ, তাপমাত্রা ও অ্যালার্জেন দেখে। অস্পষ্ট তালিকা অ্যাডমিনের কাছে যায়।",
-          detail: "বেশিরভাগ যাচাই দাতার পৃষ্ঠা বন্ধ করার আগেই শেষ হয়।",
+            "নির্দিষ্ট নিয়ম অনুযায়ী প্রতিটি ধরনের খাবারের নিরাপদ সময় সীমিত থাকে। এরপর অ্যাডমিন অনুমোদন বা প্রত্যাখ্যান করেন।",
+          detail: "অনুমোদনের আগে গ্রহীতারা খাবারটি দেখতে পান না।",
         },
         {
-          title: "গ্রহীতা মিলিয়ে দিন",
+          title: "গ্রহীতা খুঁজে পাওয়া",
           description:
-            "ম্যাচিং এজেন্ট জরুরি অবস্থা ও দূরত্ব অনুযায়ী যোগ্য রান্নাঘর সাজায়। ধানমন্ডির বাড়তি খাবার সাধারণত ৫ কিমি ভেতরেই থাকে।",
-          detail: "গ্রহীতা সাময়িক সংরক্ষণ পান, খোলা দাবি নয়।",
+            "গ্রহীতারা অনুমোদিত খাবার দেখেন, অথবা চাহিদা পোস্ট করে পরামর্শ পান। বাকি সময়, পরিমাণ, খাদ্যাভ্যাস ও জরুরি প্রয়োজন দেখে নির্দিষ্ট নিয়মে স্কোর দেওয়া হয়।",
+          detail: "পরামর্শ মানেই খাবার সংরক্ষিত নয়।",
         },
         {
-          title: "সংগ্রহ ও সমাপ্তি",
+          title: "সংরক্ষণ ও সংগ্রহ",
           description:
-            "গ্রহীতা সময় নিশ্চিত করেন, খাবার নেন এবং প্রকৃত ওজন লিখেন। রেকর্ডটি প্রতিবেদনের জন্য থাকে।",
-          detail: "দাতা, গ্রহীতা ও সময় অডিট ট্রেইলে লেখা থাকে।",
+            "গ্রহীতা খাবার সংরক্ষণ করে নিশ্চিত করেন এবং একটি পিকআপ কোড পান। খাবার নেওয়ার সময় দাতা কোডটি লেখেন।",
+          detail: "দাতা, গ্রহীতা, পরিমাণ ও সময়ের রেকর্ড থাকে।",
         },
       ],
     },
     benefits: {
-      title: "ঢাকার রান্নাঘর যেভাবে কাজ করে, সেভাবেই বানানো",
-      description: "স্প্রেডশিট নেই, ফোনের চেইন নেই, কে সংগ্রহ করতে পারবে তা নিয়ে অনুমান নেই।",
-      featureTitle: "ম্যাচিংয়ের আগেই নিরাপত্তা যাচাই চলে",
+      title: "ঢাকায় খাবার ভাগ করে নেওয়ার জন্য তৈরি",
+      description: "বাড়তি খাবার তালিকা, পর্যালোচনা, সংরক্ষণ ও সংগ্রহ, সব এক জায়গায়।",
+      featureTitle: "গ্রহীতারা দেখার আগেই প্রতিটি খাবার যাচাই হয়",
       featureBody:
-        "তালিকা দেওয়ার সময় মেয়াদ, গরম বা ঠান্ডা সংরক্ষণ, অ্যালার্জেন ও প্যাকেজিং দেখা হয়। কিছু বাকি থাকলে খাবার গ্রহীতার কাছে না গিয়ে অ্যাডমিনের কাছে থাকে।",
+        "ফর্মে সংরক্ষণ, অ্যালার্জেন ও সময় লিখতে হয়, এবং খাবারের ধরন অনুযায়ী নিরাপদ সময় সীমিত থাকে। শেষ সিদ্ধান্ত নেন অ্যাডমিন।",
       bullets: [
-        "তাপমাত্রা ও সংরক্ষণের সময় খাবারের বিভাগের সাথে মেলানো হয়।",
-        "অ্যালার্জেনের তথ্য না থাকলে স্বয়ংক্রিয় প্রত্যাখ্যান নয়, পর্যালোচনা শুরু হয়।",
-        "প্রতিটি সিদ্ধান্ত অডিট ট্রেইলে লেখা থাকে।",
+        "নিরাপদ সময়ের সীমা খাবারের ধরনের ওপর নির্ভর করে। রান্না করা খাবারের ক্ষেত্রে সংরক্ষণ ও তাপমাত্রাও দেখা হয়।",
+        "অ্যালার্জেনের তথ্য ছাড়া তালিকা পাঠানো যায় না।",
+        "অনুমোদন, প্রত্যাখ্যান ও পিকআপের রেকর্ড থাকে।",
       ],
       safetyTitle: "কমিউনিটি খাদ্য নিরাপত্তা",
       safetyText:
-        "স্বয়ংক্রিয় যাচাই নিরাপত্তার সহায়ক, নিশ্চয়তা নয়। চিহ্নিত অনুদান সর্বদা অ্যাডমিনের পর্যালোচনার জন্য অপেক্ষা করে।",
+        "নিয়ম ও অ্যাডমিনের পর্যালোচনা নিরাপত্তায় সাহায্য করে, কিন্তু নিশ্চয়তা দেয় না। খাওয়ার বা পরিবেশনের আগে সবসময় খাবার দেখে নিন।",
       items: [
         {
-          title: "কাছের পথ",
+          title: "পিকআপের স্পষ্ট তথ্য",
           description:
-            "বেশিরভাগ ম্যাচ ৫ কিমির মধ্যে থাকে। ধানমন্ডির বেকারি থেকে মোহাম্মদপুরে খাবার পৌঁছায়, কোল্ড চেইন না ভেঙে।",
+            "তালিকায় পিকআপের সময় দেখা যায়। সংরক্ষণ নিশ্চিত করার পর গ্রহীতা ঠিকানা দেখতে পান।",
         },
         {
           title: "প্রতিটি পিকআপের রেকর্ড",
@@ -224,7 +224,7 @@ export const homeCopy = {
         {
           title: "ইংরেজি ও বাংলা",
           description:
-            "টগল হেডারে আছে। প্রকাশের আগে ৩৯০ পিক্সেলে দুই ভাষাই পরীক্ষা করা হয়েছে।",
+            "ভাষা বদলানোর বোতাম পৃষ্ঠার উপরে আছে। কিছু পৃষ্ঠা এখনও শুধু ইংরেজিতে।",
         },
       ],
     },
@@ -232,8 +232,8 @@ export const homeCopy = {
       title: "এক্সচেঞ্জে কী কী আসে",
       description:
         "প্রতিটি বিভাগের পথ আলাদা: গরম খাবারে দ্রুত পিকআপ দরকার, প্যাকেটজাত খাবার অপেক্ষা করতে পারে।",
-      photoLabel: "সাভারের ডিপোতে পালং, টমেটো ও লাউয়ের কাঠি",
-      photoCaption: "ফার্ম টু সিটি ডিপো, সাভার · ৫ নভেম্বরে তোলা · ৫৫ কেজি ফল ও সবজি",
+      photoLabel: "দোকানের সামনে ফল ও সবজির ক্রেট",
+      photoCaption: "উদাহরণ হিসেবে ব্যবহৃত স্টক ছবি",
       sample: "প্রদর্শনের জন্য নমুনা তথ্য",
       labels: {
         "Prepared Food": "প্রস্তুত খাবার",
@@ -253,8 +253,8 @@ export const homeCopy = {
       } as Record<string, string>,
     },
     featured: {
-      title: "এই সপ্তাহে ঢাকায় তালিকাভুক্ত",
-      description: "তিনটি নমুনা তালিকা। প্রতিটি কার্ডে রিস্ক এজেন্টের ফলাফল ও কারণ আছে।",
+      title: "নমুনা তালিকা",
+      description: "প্ল্যাটফর্মে খাবার কেমন দেখাতে পারে, তার তিনটি উদাহরণ। এগুলো আসল অনুদান নয়।",
       note: "ডেমো ডেটা সেট থেকে নমুনা তালিকা।",
       cta: "সব খাবার দেখুন",
       view: "বিস্তারিত দেখুন",
@@ -267,24 +267,24 @@ export const homeCopy = {
       risks: {
         "DON-1001": {
           level: "safe" as const,
-          reason: "সকাল ৮টায় রান্না, ৬০°সে-এর উপরে রাখা। রাত ৮টার মধ্যে সংগ্রহ করুন।",
+          reason: "৬০°সে-এর উপরে গরম রাখা। গরম খাবার দ্রুত সংগ্রহ করা উচিত।",
         },
         "DON-1011": {
           level: "soon" as const,
-          reason: "সাভার থেকে পাকা ফল। ৮ নভেম্বরের আগে সংগ্রহ করা ভালো।",
+          reason: "পাকা ফল। শিগগির সংগ্রহ করা ভালো।",
         },
         "DON-1005": {
           level: "review" as const,
-          reason: "কোল্ড-চেইনের লগে দুই ঘণ্টার ফাঁক। অ্যাডমিন যাচাই করার আগে এটি কাউকে দেওয়া হবে না।",
+          reason: "ঠান্ডা সংরক্ষণের রেকর্ড সম্পূর্ণ নয়। আগে অ্যাডমিনকে যাচাই করতে হবে।",
         },
       } as Record<string, { level: "safe" | "soon" | "review"; reason: string }>,
     },
     cta: {
       headline:
-        "বাড়তি খাবার আছে? দুই মিনিটে তালিকা করুন। কাছের নিবন্ধিত গ্রহীতা সংগ্রহ করতে পারবেন।",
-      body: "ঢাকার রেস্তোরাঁ, বেকারি, খামার ও অনুষ্ঠান আয়োজকরা উদ্বৃত্ত খাবার দিতে পারেন। কেউ নিশ্চিত করার আগেই তালিকায় পিকআপের সময় দেখা যায়।",
+        "বাড়তি খাবার আছে? এখানে তালিকা করুন, নিবন্ধিত গ্রহীতা সংগ্রহ করতে পারবেন।",
+      body: "রেস্তোরাঁ, বেকারি, খামার ও অনুষ্ঠান আয়োজকরা উদ্বৃত্ত খাবার দিতে পারেন। কেউ নিশ্চিত করার আগেই তালিকায় পিকআপের সময় দেখা যায়।",
       primary: "বাড়তি খাবার তালিকা করুন",
-      secondary: "কাছের খাবার খুঁজুন",
+      secondary: "খাবার খুঁজুন",
       note: "এটি CSE 327-এর একটি প্রদর্শনী। এই পৃষ্ঠার সংখ্যাগুলো নমুনা তথ্য।",
     },
   },

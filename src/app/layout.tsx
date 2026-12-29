@@ -28,7 +28,7 @@ const hindSiliguri = Hind_Siliguri({
 export const metadata: Metadata = {
   title: "Smart Food Waste Exchange Platform",
   description:
-    "A food redistribution platform for Dhaka. Donors list surplus food, automated checks flag safety risks, and eligible recipients are matched to nearby pickups.",
+    "A food redistribution platform for Dhaka. Donors list surplus food, an administrator reviews it, and registered recipients reserve and collect it.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
