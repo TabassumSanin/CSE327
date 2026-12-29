@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   Eye,
   EyeOff,
   Leaf,
@@ -122,7 +121,7 @@ function LoginForm() {
           <div className="mt-8 max-w-md space-y-3">
             {[
               { icon: ShieldCheck, text: "Verified food safety review workflow" },
-              { icon: Sparkles, text: "AI-assisted recipient matching" },
+              { icon: Sparkles, text: "Rule-based recipient matching" },
               { icon: Leaf, text: "Measurable redistribution impact" },
             ].map((item) => {
               const Icon = item.icon;
@@ -135,22 +134,6 @@ function LoginForm() {
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        <div className="relative rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-          <p className="text-small italic text-[#E7F2EB]">
-            “Before this platform, coordinating surplus food took dozens of phone calls. Now we see
-            verified donations and confirmed collections in one place.”
-          </p>
-          <div className="mt-3 flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-primary">
-              <Building2 className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="text-caption font-semibold text-white">Nusrat Jahan</p>
-              <p className="text-[11px] text-[#CFE5D8]">Green Harvest Kitchen</p>
-            </div>
           </div>
         </div>
       </div>
@@ -278,7 +261,11 @@ function LoginForm() {
                   >
                     Forgot password?
                   </button>
-                ) : null}
+                ) : (
+                  <Link href="/forgot-password" className="text-caption font-semibold text-primary hover:underline">
+                    Forgot password?
+                  </Link>
+                )}
               </div>
 
               <Button
