@@ -13,6 +13,7 @@ const PAGES = [
   "src/components/home/copy.ts",
   "src/app/(public)/how-it-works/page.tsx",
   "src/app/(public)/about/page.tsx",
+  "src/app/(public)/contact/page.tsx",
   "src/components/layout/public-footer.tsx",
   "src/app/layout.tsx",
 ];
@@ -24,6 +25,7 @@ const NOT_TRUE = [
   /nearby/i,
   /radisson/i,
   /12,480|48\.2t|320\+|1,150/,
+  /24\/7|Message sent|smartfoodexchange\.org|\+880/,
   /এজেন্ট|র‍্যাডিসন|কিমি|কিলোমিটার/,
 ];
 
