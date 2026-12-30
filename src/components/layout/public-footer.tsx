@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Leaf, Mail, MapPin, Phone } from "lucide-react";
+import { Leaf, Mail, MapPin } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const copy = {
   en: {
@@ -34,7 +35,7 @@ const copy = {
     find: "খাবার খুঁজুন",
     login: "লগ ইন",
     reach: "যোগাযোগ",
-    address: "নর্থ সাউথ ইউনিভার্সিটি, বাশুন্ডহারা আর/এ, ঢাকা ১২২৯",
+    address: "নর্থ সাউথ ইউনিভার্সিটি, বসুন্ধরা আ/এ, ঢাকা ১২২৯",
     built:
       "2026 Smart Food Exchange. Built by Nasib Talukder, Sanin Tabassum, and Shajuti Das Ety for CSE 327, North South University.",
     location: "ঢাকা, বাংলাদেশ",
@@ -100,11 +101,13 @@ export function PublicFooter() {
         </nav>
 
         <div>
-          <h3 className="text-label font-semibold text-ink">Contact</h3>
+          <h2 className="text-label font-semibold text-ink">{c.reach}</h2>
           <ul className="mt-3 space-y-2 text-small text-muted">
-            <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" /> North South University, Dhaka 1212</li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-secondary" /> +880 1700 000 111</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-secondary" /> hello@smartfoodexchange.org</li>
+            <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" /> {c.address}</li>
+            <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 shrink-0 text-secondary" />
+              <a href={`mailto:${CONTACT_EMAIL}`} className="break-all transition-colors hover:text-primary">{CONTACT_EMAIL}</a>
+            </li>
           </ul>
         </div>
       </div>
