@@ -20,7 +20,7 @@ RECIPIENT_CALLS = [
 ADMIN_CALLS = [
     ("GET", "/api/v1/admin/memberships/pending", None),
     ("POST", f"/api/v1/admin/memberships/{ID}/approve", None),
-    ("POST", f"/api/v1/admin/memberships/{ID}/reject", None),
+    ("POST", f"/api/v1/admin/memberships/{ID}/reject", {"reason": "No"}),
 ]
 
 
@@ -74,12 +74,14 @@ def test_request_and_decisions_pass_the_right_values():
     assert created.json() == {"organisation_id": ID, "status": "pending"}
     client = client_for(session, "admin")
     for action, stored in [("approve", "active"), ("reject", "rejected")]:
-        response = client.post(f"/api/v1/admin/memberships/{ID}/{action}")
+        path = f"/api/v1/admin/memberships/{ID}/{action}"
+        body = {"reason": " Unknown person "} if action == "reject" else None
+        response = client.post(path, json=body)
         assert response.json() == {"id": ID, "status": stored}
     assert session.params == [
         {"organisation_id": ID},
-        {"membership_id": ID, "approve": True},
-        {"membership_id": ID, "approve": False},
+        {"membership_id": ID, "approve": True, "reason": None},
+        {"membership_id": ID, "approve": False, "reason": "Unknown person"},
     ]
 
 

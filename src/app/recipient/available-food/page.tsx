@@ -280,6 +280,7 @@ function LiveListingCard({ listing, now }: { listing: ListingSummary; now: numbe
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display line-clamp-1 text-h3 text-ink">{title}</h3>
+        <div className="mt-1.5"><Badge tone="outline">Not AI-checked</Badge></div>
         {listing.allergens.length ? (
           <p className="mt-1 text-caption text-muted">Allergens: {listing.allergens.join(", ")}</p>
         ) : null}

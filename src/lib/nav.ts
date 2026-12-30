@@ -74,7 +74,7 @@ export const mobileNav: Record<string, NavItem[]> = {
     recipientNav[4],
     recipientNav[8],
   ],
-  admin: [adminNav[0], adminNav[2], adminNav[3], adminNav[4], adminNav[7]],
+  admin: [adminNav[0], adminNav[1], adminNav[2], adminNav[3], adminNav[4]],
 };
 
 export const foodCategories = [
@@ -85,3 +85,10 @@ export const foodCategories = [
   { name: "Refrigerated", bn: "ফ্রিজে রাখা খাবার", image: "/images/food-refrigerated.svg", icon: Package },
   { name: "Frozen", bn: "হিমায়িত খাবার", image: "/images/food-frozen.svg", icon: Package },
 ];
+
+/** Menu items that still show only sample data, so a signed-in person does not get them. */
+const SAMPLE_ONLY = new Set(["/admin/settings"]);
+
+export function visibleNav(items: NavItem[], demo: boolean): NavItem[] {
+  return demo ? items : items.filter((item) => !SAMPLE_ONLY.has(item.href));
+}

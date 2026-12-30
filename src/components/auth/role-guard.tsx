@@ -62,6 +62,8 @@ export function GuardedDashboardShell({
   useEffect(() => {
     if (state.status === "signed-out") {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    } else if (state.status === "needs-profile") {
+      router.replace(`/complete-profile?next=${encodeURIComponent(pathname)}`);
     } else if (state.status === "signed-in" && state.user.role !== role) {
       router.replace(dashboardFor(state.user.role));
     }

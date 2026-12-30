@@ -195,15 +195,17 @@ def test_reject_shows_the_reason_to_the_donor_only(client, key, owner_engine):
 @pytest.mark.parametrize(
     ("category", "storage", "temperature", "hours"),
     [
-        ("cooked_meals", "ambient", None, 4),
-        ("bakery", "ambient", None, 48),
-        ("raw_produce", "ambient", None, 48),
-        ("beverages", "ambient", None, 24),
+        ("cooked_meals", "ambient", None, 2),
+        ("bakery", "ambient", None, 12),
+        ("raw_produce", "ambient", None, 24),
+        ("beverages", "ambient", None, 6),
         ("packaged", "ambient", None, 4320),
         ("cooked_meals", "hot_holding", "65", 4),
-        ("bakery", "hot_holding", "65", 8),
-        ("cooked_meals", "refrigerated", "4", 72),
-        ("cooked_meals", "frozen", "-18", 720),
+        ("cooked_meals", "hot_holding", "50", 2),
+        ("bakery", "hot_holding", "65", 12),
+        ("cooked_meals", "refrigerated", "4", 4),
+        ("cooked_meals", "refrigerated", "9", 2),
+        ("cooked_meals", "frozen", "-18", 4),
     ],
 )
 def test_safe_time_limits(
@@ -216,7 +218,8 @@ def test_safe_time_limits(
         "storage": storage,
         "temperature": temperature,
         "prepared_at": prepared,
-        "pickup_end": prepared + timedelta(hours=2, minutes=30),
+        "pickup_start": prepared + timedelta(hours=1, minutes=5),
+        "pickup_end": prepared + timedelta(hours=1, minutes=45),
     }
     ok = submit(client, key, safe_until=limit, **common)
     assert ok.status_code == 201, ok.text

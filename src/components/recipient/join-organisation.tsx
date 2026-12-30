@@ -31,10 +31,11 @@ export function JoinOrganisation() {
       </div>
     );
   }
-  return <RequestForm rejected={step === "rejected"} />;
+  const rejected = state.user.memberships.find((item) => item.status === "rejected");
+  return <RequestForm rejected={Boolean(rejected)} reason={rejected?.rejection_reason ?? ""} />;
 }
 
-function RequestForm({ rejected }: { rejected: boolean }) {
+function RequestForm({ rejected, reason }: { rejected: boolean; reason: string }) {
   const { notify } = useApp();
   const { retry } = useSession();
   const { data, error, reload } = useApiData<JoinableOrganisation[]>("/organisations/joinable");
@@ -71,6 +72,11 @@ function RequestForm({ rejected }: { rejected: boolean }) {
         {rejected ? "Your last request was not approved. You can ask again. " : ""}
         Food is reserved for an organisation. Choose yours and an administrator will check your request.
       </p>
+      {reason ? (
+        <p className="mt-3 break-words rounded-xl bg-risk-review-bg p-3 text-caption text-ink">
+          <span className="font-semibold">Reason:</span> {reason}
+        </p>
+      ) : null}
       {error ? <ApiErrorNotice error={error} onRetry={reload} /> : null}
       {sendError ? <ApiErrorNotice error={sendError} /> : null}
       {data === null ? (

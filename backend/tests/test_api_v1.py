@@ -115,6 +115,7 @@ def test_me_returns_profile_and_memberships():
                     "status": "active",
                     "organisation_name": "Hope Community Kitchen",
                     "organisation_verified": True,
+                    "rejection_reason": None,
                 }
             ],
             "listings": [],
@@ -130,6 +131,7 @@ def test_me_returns_profile_and_memberships():
             "status": "active",
             "organisation_name": "Hope Community Kitchen",
             "organisation_verified": True,
+            "rejection_reason": None,
         }
     ]
 
@@ -147,6 +149,7 @@ def test_membership_with_hidden_organisation_is_unnamed_and_unverified():
                         "status": "pending",
                         "organisation_name": None,
                         "organisation_verified": False,
+                        "rejection_reason": None,
                     }
                 ],
                 "listings": [],

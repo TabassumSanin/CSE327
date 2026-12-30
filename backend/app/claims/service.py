@@ -42,6 +42,7 @@ _ERRORS: dict[str, HTTPException] = {
     "claim_not_eligible": forbidden("This organisation cannot reserve food"),
     "claim_listing_not_found": not_found("Listing not found"),
     "claim_listing_unavailable": conflict("This listing can no longer be reserved"),
+    "claim_limit_reached": conflict("You already have 3 active reservations"),
     "claim_listing_reserved": conflict("This listing is already reserved"),
     "claim_bad_quantity": unprocessable("That quantity is not available"),
     "claim_not_found": not_found("Reservation not found"),

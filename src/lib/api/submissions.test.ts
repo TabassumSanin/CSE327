@@ -65,15 +65,19 @@ test("refuses bad quantities, temperatures and times", () => {
 });
 
 test("the safe time limit follows food and storage", () => {
-  assert.equal(safeHours("cooked_meals", "ambient"), 4);
+  assert.equal(safeHours("cooked_meals", "ambient"), 2);
   assert.equal(safeHours("cooked_meals", "hot_holding"), 4);
-  assert.equal(safeHours("bakery", "hot_holding"), 8);
-  assert.equal(safeHours("cooked_meals", "frozen"), 720);
+  assert.equal(safeHours("cooked_meals", "hot_holding", "50"), 2);
+  assert.equal(safeHours("cooked_meals", "refrigerated", "4"), 4);
+  assert.equal(safeHours("cooked_meals", "refrigerated", "9"), 2);
+  assert.equal(safeHours("bakery", "hot_holding"), 12);
+  assert.equal(safeHours("raw_produce", "refrigerated", "4"), 24);
+  assert.equal(safeHours("beverages", "ambient"), 6);
   assert.equal(safeHours("other", "frozen"), null);
-  assert.equal(latestSafeTime("bakery", "ambient", at(-2))?.toISOString(), at(46));
+  assert.equal(latestSafeTime("bakery", "ambient", at(-2))?.toISOString(), at(10));
   assert.equal(latestSafeTime("bakery", "ambient", ""), null);
-  assert.deepEqual(errorsOf({ category: "bakery", safeUntil: at(46) }), []);
-  assert.deepEqual(errorsOf({ category: "bakery", safeUntil: at(47) }), ["safeUntil"]);
+  assert.deepEqual(errorsOf({ category: "bakery", safeUntil: at(10), pickupEnd: at(9) }), []);
+  assert.deepEqual(errorsOf({ category: "bakery", safeUntil: at(11), pickupEnd: at(9) }), ["safeUntil"]);
 });
 
 test("None is never combined with another allergen", () => {

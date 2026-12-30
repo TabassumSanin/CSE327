@@ -11,7 +11,9 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
+import { LiveMatches } from "@/components/recipient/live-matches";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/charts";
@@ -25,7 +27,14 @@ function matchStatusPill(status: Match["status"]) {
   return "border-line bg-page text-muted";
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function SuggestedMatchesPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoSuggestedMatches />;
+  return <LiveMatches />;
+}
+
+function DemoSuggestedMatches() {
   const { matches, demands, respondToMatch } = useApp();
 
   const suggested = matches.filter((item) => item.status === "suggested");

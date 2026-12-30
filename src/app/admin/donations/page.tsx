@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Eye, Package, Pencil, Search, CalendarClock, CheckCircle2, Clock, Layers } from "lucide-react";
+import { LiveAdminDonations } from "@/components/admin/live-donations";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { SearchField } from "@/components/ui/search-field";
@@ -19,7 +21,14 @@ import { categoryImageSrc, formatDate, formatDateTime, isExpired, isValidDate } 
 
 const PER_PAGE = 6;
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function AdminDonationsPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoAdminDonations />;
+  return <LiveAdminDonations />;
+}
+
+function DemoAdminDonations() {
   const { donations, updateDonation, notify } = useApp();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");

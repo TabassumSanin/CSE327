@@ -15,14 +15,14 @@ from sqlalchemy.engine import Result, RowMapping
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from app.identity.errors import conflict, forbidden, not_found
+from app.identity.errors import conflict, forbidden, not_found, unprocessable
 
 _JOINABLE = text("SELECT * FROM app_private.joinable_organisations()")
 _REQUEST = text("SELECT app_private.request_membership(CAST(:organisation_id AS uuid))")
 _PENDING = text("SELECT * FROM app_private.pending_memberships()")
 _DECIDE = text(
     "SELECT app_private.decide_membership(CAST(:membership_id AS uuid),"
-    " CAST(:approve AS boolean))"
+    " CAST(:approve AS boolean), CAST(:reason AS text))"
 )
 
 # MESSAGE keys raised by the functions (SQLSTATE P0001).
@@ -32,6 +32,7 @@ _ERRORS: dict[str, HTTPException] = {
     "member_no_organisation": conflict("This organisation cannot be joined"),
     "member_exists": conflict("You already have a request or an organisation"),
     "member_not_found": not_found("Request not found"),
+    "member_bad_reason": unprocessable("A rejection reason is required"),
     "member_not_pending": conflict("This request has already been decided"),
 }
 
@@ -67,5 +68,11 @@ def pending_memberships(session: Session) -> Sequence[RowMapping]:
     return _call(session, _PENDING).mappings().all()
 
 
-def decide(session: Session, membership_id: uuid.UUID, approve: bool) -> None:
-    _call(session, _DECIDE, {"membership_id": str(membership_id), "approve": approve})
+def decide(
+    session: Session, membership_id: uuid.UUID, approve: bool, reason: str | None = None
+) -> None:
+    _call(
+        session,
+        _DECIDE,
+        {"membership_id": str(membership_id), "approve": approve, "reason": reason},
+    )

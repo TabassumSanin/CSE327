@@ -12,7 +12,9 @@ import {
   ShoppingBasket,
   Truck,
 } from "lucide-react";
+import { LiveDemand } from "@/components/recipient/live-demand";
 import { useApp } from "@/components/providers/app-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { PageHeader, SectionCard } from "@/components/ui/page-header";
 import { Field, Input, Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -42,7 +44,14 @@ function urgencyLabel(urgency: Urgency): string {
   return urgencyOptions.find((option) => option.value === urgency)?.label ?? urgency;
 }
 
+/** Live data when sign-in is configured; otherwise (demo mode) the sample-data screen, unchanged. */
 export default function PostDemandPage() {
+  const { state } = useSession();
+  if (state.status === "unconfigured") return <DemoPostDemand />;
+  return <LiveDemand />;
+}
+
+function DemoPostDemand() {
   const { demands, createDemand, closeDemand, notify } = useApp();
   const myDemands = demands.filter((item) => item.recipient === currentRecipient.organization);
   const openDemands = myDemands.filter((item) => item.status === "open");

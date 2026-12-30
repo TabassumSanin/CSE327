@@ -4,7 +4,7 @@
  */
 
 import { categoryLabel } from "./listings";
-import type { AdminClaim, AdminOverview, MembershipSummary } from "./types";
+import type { AdminClaim, AdminOverview, AdminUser, MembershipSummary } from "./types";
 
 const COLORS = ["#245C45", "#E0A13C", "#6FA88C", "#C8694A", "#8A9A5B", "#B7C9BE"];
 
@@ -51,4 +51,21 @@ export function filterAdminClaims(claims: AdminClaim[], search: string, status: 
         (value ?? "").toLowerCase().includes(text)
       )
   );
+}
+
+export function filterUsers(users: AdminUser[], search: string, role: string, status: string): AdminUser[] {
+  const text = search.trim().toLowerCase();
+  return users.filter(
+    (user) =>
+      (role === "all" || user.role === role) &&
+      (status === "all" || user.account_status === status) &&
+      `${user.full_name} ${user.organisations ?? ""}`.toLowerCase().includes(text)
+  );
+}
+
+/** "2026-12" becomes "Dec". */
+export function monthLabel(month: string): string {
+  const date = new Date(`${month}-01T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return month;
+  return date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 }

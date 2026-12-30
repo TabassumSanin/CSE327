@@ -13,25 +13,54 @@ import { Tabs } from "@/components/ui/tabs";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { NotificationCard } from "@/components/ui/notification-card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ApiErrorNotice } from "@/components/recipient/api-error-notice";
+import type { NotificationItem } from "@/lib/api";
+import { notificationText } from "@/lib/api/notifications";
+import { useApiData } from "@/lib/use-api-data";
+import { formatDateTime } from "@/lib/utils";
 import type { Role } from "@/types";
 
 type NotificationRole = Extract<Role, "donor" | "recipient">;
 
-/** Notifications are sample data only, so a signed-in person sees that they are not available yet. */
+/** Live notifications when sign-in is configured; otherwise (demo mode) the sample-data screen. */
 export function NotificationCenter({ role }: { role: NotificationRole }) {
   const { state } = useSession();
   if (state.status === "unconfigured") return <DemoNotificationCenter role={role} />;
+  return <LiveNotifications role={role} />;
+}
+
+/** What others did with this person's food or requests in the last 30 days (GET /api/v1/notifications). */
+function LiveNotifications({ role }: { role: NotificationRole }) {
+  const { data, error, reload } = useApiData<NotificationItem[]>("/notifications");
   return (
     <>
-      <PageHeader title="Notifications" description="Updates about your food and reservations." />
-      <div className="mt-5">
-        <EmptyState
-          icon={BellOff}
-          title="Notifications are not available yet"
-          description="Check your reservations for the latest status."
-          action={<Link href={`/${role}/reservations`} className={buttonStyles()}>View reservations</Link>}
-        />
-      </div>
+      <PageHeader title="Notifications" description="Updates about your food and reservations from the last 30 days." />
+      {error ? <ApiErrorNotice error={error} onRetry={reload} /> : null}
+      {data === null ? (
+        error ? null : <p role="status" className="mt-5 text-small text-muted">Loading notifications…</p>
+      ) : data.length === 0 ? (
+        <div className="mt-5">
+          <EmptyState icon={BellOff} title="No notifications yet" description="Updates appear here when something happens to your food or requests." />
+        </div>
+      ) : (
+        <ul className="mt-5 grid gap-3">
+          {data.map((item) => {
+            const text = notificationText(item, role);
+            return (
+              <li key={item.id} className="card flex gap-3 p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lightgreen text-primary">
+                  <Bell className="h-4 w-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-label font-semibold text-ink">{text.title}</h2>
+                  <p className="break-words text-small text-muted">{text.message}</p>
+                  <p className="mt-1 text-caption text-muted">{formatDateTime(item.created_at)}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }

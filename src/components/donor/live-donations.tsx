@@ -1,24 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, HeartHandshake, PackageCheck, Plus, Radio, SearchX, XCircle } from "lucide-react";
+import { useApp } from "@/components/providers/app-provider";
 import { ApiErrorNotice } from "@/components/recipient/api-error-notice";
 import { Badge, StatusBadge } from "@/components/ui/badge";
-import { buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReasonDialog } from "@/components/ui/reason-dialog";
 import { StatCard } from "@/components/ui/stat-card";
 import { api, ApiError, type ListingSummary } from "@/lib/api";
 import { NOT_GIVEN, categoryLabel, quantityText } from "@/lib/api/listings";
-import { donationStatus } from "@/lib/api/submissions";
+import { canCancelDonation, donationStatus } from "@/lib/api/submissions";
 import { formatDateTime } from "@/lib/utils";
 
 /** The signed-in donor's own listings (GET /api/v1/listings, own rows only). */
 export function LiveDonations() {
+  const { notify } = useApp();
   const [rows, setRows] = useState<ListingSummary[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [cancelling, setCancelling] = useState<ListingSummary | null>(null);
+  const [failure, setFailure] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
@@ -42,6 +49,24 @@ export function LiveDonations() {
   }, [reload]);
 
   const items = useMemo(() => (rows ?? []).map((row) => ({ row, status: donationStatus(row) })), [rows]);
+  const cancel = async (row: ListingSummary, reason: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setFailure(null);
+    try {
+      await api.post(`/listings/${row.id}/cancel`, { reason });
+      notify("Donation cancelled.");
+    } catch (caught) {
+      setFailure(caught instanceof ApiError ? caught : new ApiError("bad_response"));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+      setCancelling(null);
+      reload();
+    }
+  };
+
   const count = (badge: string) => items.filter((item) => item.status.badge === badge).length;
 
   return (
@@ -61,6 +86,7 @@ export function LiveDonations() {
         }
       />
       {error ? <ApiErrorNotice error={error} onRetry={reload} /> : null}
+      {failure ? <ApiErrorNotice error={failure} /> : null}
       {rows === null ? (
         error ? null : <p role="status" className="mt-5 text-small text-muted">Loading donations…</p>
       ) : (
@@ -100,6 +126,14 @@ export function LiveDonations() {
                       <span className="font-semibold">Reason:</span> {row.rejection_reason}
                     </p>
                   ) : null}
+                  {canCancelDonation(row) ? (
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
+                      <Badge tone="outline">Not AI-checked</Badge>
+                      <Button size="sm" variant="outline" onClick={() => { setFailure(null); setCancelling(row); }}>
+                        Cancel donation
+                      </Button>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -115,6 +149,16 @@ export function LiveDonations() {
           )}
         </>
       )}
+      {cancelling ? (
+        <ReasonDialog
+          title="Cancel this donation?"
+          description={`${cancelling.title || "This donation"}. It leaves the platform, and any active reservation for it is cancelled.`}
+          confirmLabel="Cancel donation"
+          busy={busy}
+          onClose={() => setCancelling(null)}
+          onConfirm={(reason) => void cancel(cancelling, reason)}
+        />
+      ) : null}
     </>
   );
 }

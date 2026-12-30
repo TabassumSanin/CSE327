@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { useApp } from "@/components/providers/app-provider";
 import { useSession } from "@/components/providers/session-provider";
 import type { NavItem } from "@/lib/nav";
-import { adminNav, donorNav, recipientNav } from "@/lib/nav";
+import { adminNav, donorNav, recipientNav, visibleNav } from "@/lib/nav";
 import { Modal } from "@/components/ui/modal";
 
 const roleLinks = [
@@ -62,7 +62,10 @@ export function Topbar({
     setSearchOpen(false);
   }, [pathname]);
 
-  const allNav = useMemo(() => [...adminNav, ...donorNav, ...recipientNav], []);
+  const allNav = useMemo(
+    () => (state.status === "unconfigured" ? [...adminNav, ...donorNav, ...recipientNav] : visibleNav(nav, false)),
+    [nav, state.status]
+  );
   const matches = useMemo(
     () =>
       allNav
@@ -186,33 +189,37 @@ export function Topbar({
                       <UserRound className="h-4 w-4" /> {t("profile")}
                     </Link>
                   )}
-                  <Link
-                    href={role === "admin" ? "/admin/settings" : `/${role}/profile`}
-                    role="menuitem"
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-small text-ink hover:bg-lightgreen hover:text-primary"
-                  >
-                    <Settings className="h-4 w-4" /> {t("settings")}
-                  </Link>
-                </div>
-                <div className="border-t border-line p-1.5">
-                  <p className="px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">
-                    Demo role switcher
-                  </p>
-                  {roleLinks.map((link) => (
+                  {state.status === "unconfigured" ? (
                     <Link
-                      key={link.href}
-                      href={link.href}
+                      href={role === "admin" ? "/admin/settings" : `/${role}/profile`}
                       role="menuitem"
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-small hover:bg-lightgreen hover:text-primary",
-                        link.href.startsWith(`/${role}/`) ? "text-primary" : "text-muted"
-                      )}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-small text-ink hover:bg-lightgreen hover:text-primary"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                      {link.label}
+                      <Settings className="h-4 w-4" /> {t("settings")}
                     </Link>
-                  ))}
+                  ) : null}
                 </div>
+                {state.status === "unconfigured" ? (
+                  <div className="border-t border-line p-1.5">
+                    <p className="px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                      Demo role switcher
+                    </p>
+                    {roleLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        role="menuitem"
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-lg px-3 py-2 text-small hover:bg-lightgreen hover:text-primary",
+                          link.href.startsWith(`/${role}/`) ? "text-primary" : "text-muted"
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="border-t border-line p-1.5">
                   <button
                     type="button"

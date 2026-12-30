@@ -7,7 +7,7 @@ import { useApp } from "@/components/providers/app-provider";
 const copy = {
   en: {
     blurb:
-      "Surplus food from Dhaka kitchens, bakeries and farms, matched to registered recipients nearby.",
+      "A student project that connects surplus food in Dhaka with registered recipients.",
     platform: "Platform",
     about: "About",
     howItWorks: "How it works",
@@ -24,7 +24,7 @@ const copy = {
   },
   bn: {
     blurb:
-      "ঢাকার রেস্তোরাঁ, বেকারি ও খামারের উদ্বৃত্ত খাবার কাছাকাছি নিবন্ধিত গ্রহীতাদের সাথে মিলিয়ে দেওয়া হয়।",
+      "একটি শিক্ষার্থী প্রকল্প, যা ঢাকার বাড়তি খাবার নিবন্ধিত গ্রহীতাদের কাছে পৌঁছাতে সাহায্য করে।",
     platform: "প্ল্যাটফর্ম",
     about: "পরিচিতি",
     howItWorks: "কীভাবে কাজ করে",
